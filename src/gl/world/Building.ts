@@ -17,8 +17,9 @@ import {
 import { ui, type LightState, type LookRoles } from '../../tokens';
 import type { LookRig } from '../look/LookRig';
 import { fadeBoards, frameBoards } from './Boards';
-import { concreteTexture, MODULE } from './concrete';
+import { concreteTexture, MODULE, walnutTexture } from './concrete';
 import { archWall, Batch, eyedSlab, Kit, type Finishes } from './kit';
+import { Atrium } from './Atrium';
 import { PLAN } from './Plan';
 
 export { PLAN };
@@ -44,8 +45,9 @@ export class Building {
   private readonly deskLamp = new PointLight(0xffffff, 0, 3.2, 1.7);
   private readonly maps = { wall: concreteTexture('wall', 7), floor: concreteTexture('floor', 23) };
   private amount = 1;
+  readonly atrium: Atrium;
 
-  constructor(private readonly rig: LookRig) {
+  constructor(private readonly rig: LookRig, invalidate: () => void) {
     const { facade, door, hub, wall, stair, shop, garden, end } = PLAN;
     const F = PLAN.forecourt;
 
@@ -55,12 +57,13 @@ export class Building {
       rig.bind(material.color, pick);
       return material;
     };
-    const concrete = standard((r) => r.concreteWall, { map: this.maps.wall, roughness: 0.93 });
-    const floor = standard((r) => r.concreteFloor, { map: this.maps.floor, roughness: 0.6 });
+    const concrete = standard((r) => r.concreteWall, { map: this.maps.wall, roughness: .81 });
+    const floor = standard((r) => r.concreteFloor, { map: this.maps.floor, roughness: .43 });
     const stone = standard((r) => r.stonePale, { map: concreteTexture('stone', 41), roughness: 0.82 });
     const frame = standard((r) => r.frame, { roughness: 0.95 });
-    const brass = standard((r) => r.inlayBrass, { roughness: 0.36, metalness: 1 });
-    const walnut = standard((r) => r.walnut, { roughness: 0.5 });
+    const brass = standard((r) => r.inlayBrass, { roughness: .31, metalness: .68 });
+    const wood = walnutTexture();
+    const walnut = standard((r) => r.walnut, { map: wood, roughness: .46 });
     const felt = standard((r) => r.felt, { roughness: 1 });
     // Foliage shades itself: darker than its leaf colour in the open.
     const leaf = new MeshStandardMaterial({ roughness: 1 });
@@ -118,7 +121,7 @@ export class Building {
     // Garden walls either side of the façade, set back from it. The west one stops short: the horizon is open beside the door.
     k.concrete.slab(-10.6, -facade.halfWidth, F, 5.55, 8.6, 9.2);
     k.concrete.slab(facade.halfWidth, garden.east + wall, F, 5.55, 8.6, 9.2);
-    k.slits('z', facade.front, -4.5, 0.2, 5.4, 1, 0.12);
+
     // Two cypresses at the door.
     for (const [side, x] of [-9.0, 9.2].entries()) {
       k.concrete.slab(x - 0.7, x + 0.7, F, F + 0.7, 11.6, 13);
@@ -264,9 +267,11 @@ export class Building {
     }
     k.into(this.group, this.finishes);
 
+    this.atrium = new Atrium(rig, this, invalidate);
+
     // ---------- Light the architecture gives ----------
-    this.lamp(0, 3.2, 8.2, 'slitLight', { day: 1.5, dusk: 6, night: 6 }, 12);
-    this.lamp(hub.x, 12.5, hub.z, 'cofferPanel', { day: 16, dusk: 30, night: 16 }, 30);
+    this.lamp(0, 3.2, 8.2, 'slitLight', { day: 5.5, dusk: 6, night: 6 }, 12);
+    this.lamp(hub.x, 12.5, hub.z, 'cofferPanel', { day: 27, dusk: 33, night: 22 }, 30);
     this.lamp(hub.west + 1, 4, hub.z + 7.6, 'slitLight', { day: 0.6, dusk: 5, night: 8 }, 13);
     this.lamp(hub.west + 1, 4, hub.z - 7.6, 'slitLight', { day: 0.6, dusk: 5, night: 8 }, 13);
     this.lamp(end.x + 3.5, 2.6, end.z + 0.8, 'slitLight', { day: 0.3, dusk: 3, night: 7 }, 9);
@@ -277,7 +282,19 @@ export class Building {
     desk.slab(d.x - 0.95, d.x + 0.95, d.top - 0.045, d.top, d.z - 0.42, d.z + 0.42);
     desk.slab(d.x - 0.9, d.x - 0.85, 0, d.top - 0.045, d.z - 0.36, d.z + 0.36);
     desk.slab(d.x + 0.85, d.x + 0.9, 0, d.top - 0.045, d.z - 0.36, d.z + 0.36);
-    const deskWood = new MeshStandardMaterial({ roughness: 0.5 });
+    const trim = new Batch();
+    for (const dx of [-.875, .875]) {
+      const x = d.x + dx;
+      trim.slab(x - .032, x + .032, .025, .072, d.z - .364, d.z + .364);
+      for (let i = 0; i < 17; i++) {
+        const z = d.z - .32 + .04 * i;
+        desk.slab(x - .029, x + .029, .078, d.top - .056, z, z + .018);
+      }
+    }
+    desk.slab(d.x - .845, d.x + .845, .545, .696, d.z - .347, d.z - .25);
+    trim.slab(d.x - .948, d.x + .948, d.top - .052, d.top - .045, d.z - .418, d.z + .418);
+    this.group.add(trim.mesh(new MeshStandardMaterial({ color: ui.brass, roughness: .3, metalness: .61 })));
+    const deskWood = new MeshStandardMaterial({ map: wood, roughness: .38 });
     rig.bind(deskWood.color, (r) => r.walnut);
     this.group.add(desk.mesh(deskWood));
     // A reading lamp's worth of light, for when the desk is all there is.
@@ -294,8 +311,8 @@ export class Building {
       this.rig.level(levels, (v) => material.color.copy(tone).multiplyScalar(v));
       return material;
     };
-    const concrete = make((r) => r.concreteWall, { map: this.maps.wall, roughness: 0.93 });
-    const floor = make((r) => r.concreteFloor, { map: this.maps.floor, roughness: 0.6 });
+    const concrete = make((r) => r.concreteWall, { map: this.maps.wall, roughness: .81 });
+    const floor = make((r) => r.concreteFloor, { map: this.maps.floor, roughness: .43 });
     this.mass.push(concrete, floor);
     return { concrete, floor };
   }
@@ -326,20 +343,23 @@ export class Building {
   /** 1 as built; 0 as the glasses show it. Light stays. */
   setMass(amount: number): void {
     this.amount = amount;
+    this.atrium.setMass(amount);
     const solid = amount > 0.999;
     for (const material of this.mass) {
       if (material.transparent === solid) {
         material.transparent = !solid;
         material.needsUpdate = true;
       }
+      material.visible = amount > .001;
       material.opacity = amount;
       material.depthWrite = amount > 0.5;
     }
-    // In the glasses the building's own lines of light stay, drawn low, so what is on your desk leads.
-    const lines = 0.22 + 0.78 * amount;
+    // Fade the distant strips completely so they never cross the desk instruments.
     for (const material of this.lines) {
       material.transparent = !solid;
-      material.opacity = lines;
+      material.visible = amount > .001;
+      material.opacity = amount;
+      material.depthWrite = amount > 0.5;
     }
     for (const lamp of this.lamps) lamp.light.intensity = lamp.level * lamp.gain * amount;
     fadeBoards(amount);
@@ -351,7 +371,7 @@ export class Building {
     this.mass.push(...materials);
   }
 
-  /** Adds lights that stay in the glasses, drawn low. */
+  /** Architectural lights fade with the building as the desk takes over. */
   addLines(...materials: Material[]): void {
     this.lines.push(...materials);
   }

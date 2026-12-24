@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferAttribute, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Vector3, type Material } from 'three';
+import { BoxGeometry, BufferAttribute, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, Sphere, Vector3, type Material } from 'three';
 import { clamp, lerp } from '../../math';
 import type { LookRig } from '../look/LookRig';
 
@@ -58,14 +58,17 @@ export class Relief {
     const normal = pin.getAttribute('normal');
     const colours = new Float32Array(position.count * 3);
     for (let i = 0; i < position.count; i++) {
-      const v = normal.getY(i) > 0.5 ? 1 : position.getY(i) > 0.5 ? 0.6 : 0.14;
+      // Preserve a luminous cap and a dark joint between neighbouring pins.
+      const cap = normal.getY(i) > 0.5;
+      const v = cap ? 1 : position.getY(i) > 0.5 ? 0.38 + 0.09 * normal.getX(i) : 0.012;
       colours.set([v, v, v], i * 3);
     }
     pin.setAttribute('color', new BufferAttribute(colours, 3));
     const pinMaterial = lit({ day: 1.15, dusk: 1.2, night: 1.2 });
     pinMaterial.vertexColors = true;
     this.pins = new InstancedMesh(pin, pinMaterial, n * n);
-    this.pins.frustumCulled = false;
+    // Bound all future heights, so the market does not draw while looking away from the pit.
+    this.pins.boundingSphere = new Sphere(new Vector3(0, high * 0.5, 0), Math.hypot(size * 0.71, high));
     this.group.add(this.pins);
 
     // Your line, and the two posts that hold it.
@@ -110,10 +113,10 @@ export class Relief {
         const hills = 0.1 + 0.07 * Math.sin(i * 0.9 + j * 1.7) * Math.sin(j * 0.6 - i * 0.4);
         const value = this.crest[i] * Math.exp(-d * d) + hills * Math.exp(-((d / 2.6) ** 2));
         const height = this.high * lerp(0.03, Math.max(value, 0.03), come);
-        this.matrix.makeScale(pitch * 0.8, height, pitch * 0.8);
+        this.matrix.makeScale(pitch * 0.72, height, pitch * 0.72);
         this.matrix.setPosition((i / (n - 1) - 0.5) * (this.size - pitch), 0, across * (this.size - pitch));
         this.pins.setMatrixAt(index, this.matrix);
-        this.pins.setColorAt(index, this.shade.setScalar(0.3 + 0.7 * clamp(height / this.high)));
+        this.pins.setColorAt(index, this.shade.setScalar(0.045 + 1.4 * clamp(height / this.high)));
         index++;
       }
     }

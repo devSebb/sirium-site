@@ -6,6 +6,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
+  RingGeometry,
   SphereGeometry,
   Sprite,
   SpriteMaterial,
@@ -17,7 +18,7 @@ import {
 import { approach, clamp } from '../../math';
 import { identity, stateColour, STEP_EASE } from '../../tokens';
 import { buildBody, buildHead, FIGURE } from './figure';
-import { createBodyMaterials, createSharedUniforms } from './lightMaterial';
+import { createBodyMaterial, createCoreMaterial, createCrownMaterial, createSharedUniforms } from './lightMaterial';
 
 /**
  * What the Steward is doing. In the product each comes from a real signal;
@@ -57,6 +58,7 @@ const POSES: Record<StewardState, Pose> = {
   unbound: { open: 0, pitch: -0.04, spin: 0, glow: 0, mind: 0, waiting: 0, presence: 0.5 },
 };
 
+const MAX_DRAG = 0.26;
 const KEYS = ['open', 'pitch', 'spin', 'glow', 'mind', 'waiting', 'presence'] as const;
 
 /** A soft round glow, drawn once. Glow is drawn; nothing blooms. */
@@ -109,15 +111,17 @@ export class Companion {
   private readonly turn = new Group();
   private readonly headPivot = new Group();
   private readonly shared = createSharedUniforms();
-  private readonly open = { value: 0 };
-  private readonly coreMaterial = new MeshBasicMaterial();
   private readonly lineMaterial = new MeshBasicMaterial();
-  private readonly core = new Mesh(new SphereGeometry(0.034, 32, 20), this.coreMaterial);
+  private readonly core = new Mesh(new SphereGeometry(0.036, 28, 18), createCoreMaterial(this.shared));
   private readonly halo: Sprite;
   private readonly pool: Mesh;
   private readonly poolMaterial: MeshBasicMaterial;
   private readonly shade: Mesh;
   private readonly shadeMaterial: MeshBasicMaterial;
+  private readonly crown = new Mesh(
+    new RingGeometry(0.163, 0.201, 72, 1, -0.85, Math.PI + 1.7),
+    createCrownMaterial(this.shared),
+  );
 
   private readonly cBody = new Color();
   private readonly cRim = new Color();
@@ -134,28 +138,28 @@ export class Companion {
   private readonly unbound = new Color(stateColour.unbound);
 
   constructor(glow: Texture) {
-    const body = createBodyMaterials(this.shared, { pleated: true, pale: 0, opens: this.open, fade: FIGURE.fade });
-    const head = createBodyMaterials(this.shared, { pleated: false, pale: 0.5, opens: null, fade: [-10, -9] });
+    this.shared.uFade.value.set(...FIGURE.fade);
     const bodyGeometry = buildBody();
-    const headGeometry = buildHead();
+    const bodyFar = new Mesh(bodyGeometry, createBodyMaterial(this.shared, 'back'));
+    const bodyLight = new Mesh(bodyGeometry, createBodyMaterial(this.shared, 'mantle'));
+    const headLight = new Mesh(buildHead(), createBodyMaterial(this.shared, 'mask'));
+    // Composite over the model and the translucent drawing, then the
+    // face, the core spill and the agents. Opaque depth still occludes it.
+    bodyFar.renderOrder = 1;
+    bodyLight.renderOrder = 2;
+    headLight.renderOrder = 3;
 
-    // The mind first, solid. Then the far side of the body, then the near side over both: a lantern with its light inside.
-    this.core.renderOrder = -3;
-    const bodyFar = new Mesh(bodyGeometry, body.far);
-    bodyFar.renderOrder = -2;
-    const bodyLight = new Mesh(bodyGeometry, body.light);
-    // The head is one layer: its depth goes down first, so the back of it never shows through the face.
-    const headDepth = new Mesh(headGeometry, head.depth);
-    headDepth.renderOrder = -1;
-    const headLight = new Mesh(headGeometry, head.light);
-    // The pleats are moved in the shader, so the meshes' own bounds do not hold them.
-    bodyFar.frustumCulled = bodyLight.frustumCulled = false;
+    // Keep the moving hem inside the culling volume, and skip both
+    // layers of glass entirely when the camera looks away.
+    bodyGeometry.computeBoundingSphere();
+    bodyGeometry.boundingSphere!.radius += Math.hypot(MAX_DRAG, 0.3 * MAX_DRAG);
 
     this.headPivot.position.set(0, FIGURE.neck, 0);
     const headOffset = new Group();
     headOffset.position.set(FIGURE.chin[0], FIGURE.chin[1] - FIGURE.neck, FIGURE.chin[2]);
-    headOffset.add(headDepth, headLight);
+    headOffset.add(headLight);
     this.headPivot.add(headOffset);
+    this.crown.position.set(0, 1.667, -0.064);
 
     this.core.position.set(...FIGURE.core);
 
@@ -165,12 +169,12 @@ export class Companion {
     ring.rotation.set(Math.PI / 2 + 0.12, 0, 0.06);
 
     this.halo = new Sprite(
-      new SpriteMaterial({ map: glow, blending: AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }),
+      new SpriteMaterial({ map: glow, blending: AdditiveBlending, depthWrite: false, transparent: true }),
     );
     this.halo.position.set(FIGURE.core[0], FIGURE.core[1], FIGURE.core[2]);
     this.halo.renderOrder = 4;
 
-    this.turn.add(this.core, bodyFar, bodyLight, this.headPivot, ring, this.halo);
+    this.turn.add(this.core, bodyFar, bodyLight, this.headPivot, this.crown, ring, this.halo);
     this.lean.add(this.turn);
 
     // On the ground it hovers over: by day the shade of it, by night the light it throws.
@@ -316,8 +320,8 @@ export class Companion {
 
     let turn = wantYaw - this.yaw;
     turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-    // The body turns most of the way; the head leads.
-    const bodyStep = turn * k * 0.7;
+    // The head leads in motion. In a cut both must face the target on the first frame.
+    const bodyStep = turn * (k === 1 ? 1 : k * 0.7);
     this.yaw += bodyStep;
     const headWant = clamp(turn - bodyStep, -0.7, 0.7);
     const dy = headWant - this.headYaw;
@@ -340,18 +344,20 @@ export class Companion {
     this.lean.rotation.set(clamp(this.velocity.z * 0.03, -max, max), 0, clamp(-this.velocity.x * 0.03, -max, max));
     this.turn.rotation.y = this.yaw;
     this.headPivot.rotation.set(FIGURE.restTilt + pose.pitch + this.headPitch, this.headYaw, 0);
+    this.crown.rotation.y = this.headYaw * 0.56;
+    this.crown.scale.setScalar(1 + pose.open * 0.055 + voice * 0.025);
     const cos = Math.cos(this.yaw);
     const sin = Math.sin(this.yaw);
     this.drag.set(this.velocity.x * cos - this.velocity.z * sin, 0, this.velocity.x * sin + this.velocity.z * cos).multiplyScalar(-0.085);
-    if (this.drag.length() > 0.26) this.drag.setLength(0.26);
+    this.drag.clampLength(0, MAX_DRAG);
     shared.uDrag.value.copy(this.drag);
     shared.uThink.value = this.reduced ? 0 : clamp(pose.spin);
     shared.uClimb.value = this.climb - 0.15;
 
     // Colour. The body keeps its identity; only the mind takes a state colour.
     this.tmp.copy(this.unbound).multiplyScalar(0.5);
-    this.cBody.copy(this.smoke).lerp(this.tmp, dim);
-    this.cRim.copy(this.mintDay).lerp(this.mint, night).lerp(this.unbound, dim);
+    this.cBody.copy(this.smoke).lerp(this.mint, 0.015 + 0.08 * night).lerp(this.tmp, dim);
+    this.cRim.copy(this.mintDay).lerp(this.mint, 0.25 + 0.75 * night).lerp(this.unbound, dim);
     this.tmp.copy(this.mint).lerp(this.white, 0.45);
     this.cLine.copy(this.mintDay).multiplyScalar(0.8).lerp(this.tmp, night).lerp(this.unbound, dim);
     this.cCore.copy(this.mintDay).lerp(this.mint, night).lerp(this.amber, pose.waiting);
@@ -362,21 +368,19 @@ export class Companion {
     shared.uCoreColor.value.copy(this.cCore);
     shared.uNight.value = night;
     shared.uOpacity.value = pose.presence;
-    this.open.value = pose.open;
+    shared.uOpen.value = pose.open;
     const glow = pose.glow * (1 + voice * 0.7);
     shared.uCoreGlow.value = glow * pose.mind;
 
     // The mind itself.
     this.core.scale.setScalar(Math.max(pose.mind, 0.0001) * (1 + voice * 0.06));
     this.core.visible = pose.mind > 0.01;
-    this.coreMaterial.color.copy(this.cCore).lerp(this.white, 0.12 + 0.16 * night).multiplyScalar(1 + 0.22 * glow);
-    this.group.updateMatrixWorld(true);
     this.core.getWorldPosition(this.heart);
-    shared.uCore.value.copy(this.heart);
+
     const halo = this.halo.material;
     halo.color.copy(this.cCore);
-    halo.opacity = pose.mind * glow * (0.16 + 0.5 * night);
-    this.halo.scale.setScalar(0.34 + 0.16 * glow + 0.22 * pose.open);
+    halo.opacity = pose.mind * glow * (0.24 + 0.27 * night);
+    this.halo.scale.setScalar(0.29 + 0.16 * glow + 0.09 * pose.open);
 
     this.tmp.copy(this.cRim).lerp(this.white, 0.3).multiplyScalar(0.55 + 0.7 * pose.mind * (0.5 + 0.5 * night));
     this.lineMaterial.color.copy(this.tmp);
@@ -387,8 +391,8 @@ export class Companion {
     this.shadeMaterial.opacity = pose.presence * 0.5 * (1 - night);
     this.pool.position.set(this.position.x, this.ground + 0.012, this.position.z);
     this.pool.scale.setScalar(this.scale);
-    this.poolMaterial.color.copy(this.cCore);
-    this.poolMaterial.opacity = pose.presence * (0.05 + 0.25 * night) * (0.5 + 0.5 * pose.mind);
+    this.poolMaterial.color.copy(this.cRim);
+    this.poolMaterial.opacity = pose.presence * (0.10 + 0.35 * night) * (0.5 + 0.5 * pose.mind);
 
     this.labelAnchor.set(0, (FIGURE.crown + 0.06) * this.scale, 0).add(this.position);
   }

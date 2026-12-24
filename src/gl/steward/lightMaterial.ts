@@ -1,65 +1,33 @@
-import { BackSide, Color, FrontSide, NormalBlending, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { BackSide, Color, DoubleSide, FrontSide, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { look } from '../../tokens';
 
 /**
- * The material of the Steward's body.
- *
- * By day it is smoked glass, a tint that darkens what stands behind it, with light on
- * every crease and a denser edge, so it reads against pale concrete and takes the sun.
- * By night, and in the glasses, it is a lantern: the same creases and the same edge,
- * emitted. One uniform, uNight, moves between them.
- *
- * The far side is drawn first and the near side over it, so it reads as a volume with
- * light in it, not a card. The pleats are in the surface; here they are only lit.
- *
- * Output is premultiplied: alpha 0 with colour adds light, alpha 1 covers.
- * Nothing here moves on its own; every change comes in through a uniform.
+ * The Steward is a fluted glass lantern. Its face is pale, like the stone
+ * around the mint light on the agents' deck. The two sides of the glass
+ * share a shader and are composited around the solid core.
  */
-
 const vertexShader = /* glsl */ `
 attribute float around;
 uniform vec3 uDrag;
 uniform vec2 uHang;
-uniform float uSway;
+uniform float uMantle;
 varying vec3 vNormalW;
 varying vec3 vPosW;
 varying vec3 vObj;
 varying float vAround;
-
 void main() {
   vObj = position;
   vAround = around;
-  // The pleats trail behind as it travels: not at all at the shoulder, most at the hem.
+  // Trailing glass. Curve both the silhouette and the reflected light.
   float low = clamp((uHang.x - position.y) / (uHang.x - uHang.y), 0.0, 1.0);
-  vec3 p = position;
-  p.xz += uDrag.xz * low * low * uSway;
-  p.y += length(uDrag.xz) * low * low * 0.3 * uSway;
+  vec3 bend = vec3(uDrag.x, length(uDrag.xz) * 0.3, uDrag.z) * uMantle;
+  vec3 p = position + bend * low * low;
+  vec3 n = normal;
+  n.y += dot(n, bend) * 2.0 * low / (uHang.x - uHang.y);
   vec4 world = modelMatrix * vec4(p, 1.0);
   vPosW = world.xyz;
-  vNormalW = normalize(mat3(modelMatrix) * normal);
+  vNormalW = normalize(mat3(modelMatrix) * n);
   gl_Position = projectionMatrix * viewMatrix * world;
-}
-`;
-
-const shape = /* glsl */ `
-uniform float uOpen;
-uniform vec2 uOpenSize;
-uniform vec2 uFade;
-uniform float uCoreY;
-varying vec3 vObj;
-
-// How much of the body is here at all: it thins away toward its hem.
-float bodyFade() {
-  return smoothstep(uFade.x, uFade.y, vObj.y);
-}
-// The front pleats part when it listens, showing the mind.
-float chestOpen() {
-  vec2 q = vec2(vObj.x / uOpenSize.x, (vObj.y - uCoreY) / uOpenSize.y);
-  return uOpen * (1.0 - smoothstep(0.8, 1.0, length(q))) * smoothstep(0.0, 0.03, vObj.z);
-}
-float chestLip() {
-  vec2 q = vec2(vObj.x / uOpenSize.x, (vObj.y - uCoreY) / uOpenSize.y);
-  float r = length(q);
-  return uOpen * smoothstep(0.78, 0.96, r) * (1.0 - smoothstep(0.96, 1.14, r)) * smoothstep(0.0, 0.03, vObj.z);
 }
 `;
 
@@ -68,101 +36,143 @@ uniform vec3 uBody;
 uniform vec3 uRim;
 uniform vec3 uLine;
 uniform vec3 uCoreColor;
-uniform vec3 uCore;
-uniform vec3 uFillDir;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
+uniform vec3 uShell;
+uniform vec3 uBrass;
 uniform float uCoreGlow;
 uniform float uNight;
 uniform float uOpacity;
 uniform float uPleats;
-uniform float uLines;
+uniform float uMantle;
 uniform float uChest;
-uniform float uPale;
 uniform float uBack;
 uniform float uThink;
 uniform float uClimb;
 uniform vec2 uHang;
+uniform float uOpen;
+uniform vec2 uFade;
+uniform float uCoreY;
 
 varying vec3 vNormalW;
 varying vec3 vPosW;
 varying float vAround;
-${shape}
+varying vec3 vObj;
+const float TAU = 6.2831853;
 
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+// Subpixel lines lose energy with distance instead of aliasing.
+float stroke(float d, float w) {
+  float pixel = max(fwidth(d), 0.00001);
+  return (1.0 - smoothstep(max(w - pixel * 0.5, 0.0), w + pixel * 0.65, abs(d))) * min(1.0, 2.0 * w / pixel);
+}
+float gauss(float v) {
+  return exp(-v*v);
 }
 
 void main() {
   vec3 N = normalize(vNormalW) * (1.0 - 2.0 * uBack);
   vec3 V = normalize(cameraPosition - vPosW);
-  float ndv = clamp(dot(N, V), 0.0, 1.0);
-  float fres = pow(1.0 - ndv, 2.4);
+  float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.6);
+  vec3 R = reflect(-V, N);
+  vec3 reflection = mat3(viewMatrix) * R;
+  vec3 normalV = mat3(viewMatrix) * N;
+  float window = gauss((reflection.x + 0.58) / 0.175) * smoothstep(-0.15, 0.32, reflection.y);
+  float slit = gauss((reflection.x - 0.72) / 0.115) * smoothstep(-0.8, -0.25, reflection.y);
+  float sky = smoothstep(0.18, 0.92, reflection.y);
+  float lit = max(0.0, dot(N, normalize(uSunDir)));
+  float key = clamp(dot(normalV, vec3(-0.74, 0.49, 0.44)), 0.0, 1.0);
+  vec3 pearl = mix(uShell, uRim, 0.04 + 0.47 * uNight);
+  vec3 glint = uSunColor * (window * 0.56 + slit * 0.46 + pow(lit, 8.0) * 0.16) + uLine * sky * 0.1;
+  vec3 brass = uBrass * (0.28 + 1.8 * key + 1.45 * sky) + uSunColor * (window + slit + 0.35 * fres);
+  vec3 rgb;
+  float alpha;
+  float y = vObj.y;
+  float x = abs(vObj.x);
 
-  // The pleats: light runs along each crest, and the folds between are in their own shade.
-  float fold = uLines * (1.0 - smoothstep(uChest - 0.3, uChest, vObj.y));
-  float crest = 0.5 + 0.5 * cos(vAround * uPleats * 6.2831853);
-  float ridge = pow(crest, 5.0) * fold;
-  float shade = 1.0 - 0.55 * (1.0 - crest) * fold;
-  // Every fold has an edge of its own; together they must not outshine the shoulders.
-  fres *= 1.0 - 0.5 * fold;
+  if (uMantle < 0.5) {
+    // A polished Cycladic mask. The crown is engraved into the same
+    // surface as the face so the lines follow its tilt and curvature.
+    float rim = smoothstep(0.059, 0.093, x - max(0.0, y - 0.18) * 0.26);
+    float front = smoothstep(-0.016, 0.043, vObj.z);
+    float mask = front * (1.0 - rim);
+    float light = 0.11 + 0.88 * key + 0.15 * lit * (1.0 - uNight);
+    vec3 stone = pearl * (light + fres * 0.48) + glint * 0.26;
+    vec3 temple = uBody * (0.35 + light) + uRim * (0.08 + 1.6 * fres) + glint * 0.9;
+    float flute = cos(vAround * 38.0 * TAU + y * 26.0);
+    temple += uLine * (0.16 * flute + 0.17) * smoothstep(0.12, 0.23, y);
+    rgb = mix(temple, stone, mask) + uRim * (0.05 + 0.45 * fres);
+    float diadem = y - 0.191 - 0.37 * x;
+    float inlay = stroke(diadem, 0.003) + stroke(diadem - 0.011, 0.0009);
+    float jewel = length(vec2(vObj.x * 1.65, y - 0.204));
+    float border = stroke(jewel - 0.013, 0.003) * front;
+    rgb *= 1.0 - 0.48 * gauss((diadem + 0.001) / 0.007);
+    rgb = mix(rgb, brass, clamp(inlay + border, 0.0, 1.0));
+    rgb += (uRim + 0.36) * gauss(jewel / 0.009) * front;
+    alpha = 0.985;
+  } else {
+    float front = smoothstep(0.0, 0.055, vObj.z);
+    float fold = 1.0 - smoothstep(uChest - 0.38, uChest, y);
+    float flutes = vAround * uPleats;
+    float crest = 0.5 + 0.5 * cos(flutes * TAU);
+    float ridge = pow(crest, 8.0) * fold;
+    float pleat = mix(1.0, 0.18 + 0.82 * crest, fold);
+    float hung = clamp((y - uHang.y) / (uHang.x - uHang.y), 0.0, 1.0);
+    float climb = uThink * gauss((hung - uClimb) / 0.086) * (0.18 + 0.82 * crest);
 
-  // When it thinks, light climbs the pleats from the hem.
-  float hung = clamp((vObj.y - uHang.y) / (uHang.x - uHang.y), 0.0, 1.0);
-  float climb = uThink * uLines * exp(-pow((hung - uClimb) / 0.11, 2.0)) * (0.35 + 0.65 * crest);
+    // The core sits behind the chest. As the figure listens the aperture
+    // lengthens, opening the drapery around it.
+    vec2 q = vec2(vObj.x, y - uCoreY);
+    float d = length(q);
+    float iris = length(q / mix(vec2(0.055), vec2(0.071, 0.173), uOpen));
+    float opening = front * (1.0 - smoothstep(0.82, 1.02, iris));
+    float lip = stroke(iris - 1.04, 0.032) * front;
+    float glow = uCoreGlow * gauss(d / 0.092) * front;
+    float spoke = atan(q.y, q.x + 0.00001);
+    float sunburst = 0.5 + 0.5 * cos(spoke * 36.0) * (1.0 - smoothstep(0.055, 0.18, fwidth(spoke)));
+    float ray = stroke(sin(spoke * 6.0), 0.051) * (1.0 - smoothstep(0.083, 0.098, d))
+      * smoothstep(0.078, 0.08, d);
+    float dial = (stroke(d - 0.077, 0.001) + stroke(d - 0.068, 0.004) * sunburst + ray)
+      * (1.0 - uOpen) * front;
 
-  float open = chestOpen();
-  float lip = chestLip();
+    // A succession of scooped folds, like the drape between the clasps
+    // of a chiton. The pleats below catch the reflected ceiling slits.
+    float shawl = y - 0.93 - 0.465 * smoothstep(0.0, 0.24, x);
+    float mantle = smoothstep(0.0, 0.052, shawl) * (1.0 - smoothstep(1.39, 1.485, y));
+    float ribs = 0.5 + 0.5 * cos(shawl * 96.0);
+    float edging = stroke(shawl, 0.0024) + stroke(shawl - 0.017, 0.0009);
+    float bands = stroke(y - 1.492, 0.004) + stroke(y - 1.507, 0.0015);
+    float opacity = mix(0.80, 0.53, uNight) + 0.15 * fres + 0.12 * crest;
+    vec3 jade = uBody * (0.36 + 1.18 * key) * pleat;
+    jade += glint * (0.32 + 0.36 * pleat);
+    jade += uRim * (0.78 * fres + (0.135 + 0.16 * uNight) * pleat);
+    jade += pearl * (0.093 + 0.08 * uNight) * (0.45 + 0.55 * key) * (1.0 - 0.52 * crest * fold);
+    jade += uLine * (0.16 + 0.13 * uNight) * (1.0 - hung) * (1.0 - hung);
+    float fine = pow(0.5 + 0.5 * cos(flutes * TAU * 3.0), 6.0) *
+      (1.0 - smoothstep(0.08, 0.18, fwidth(flutes)));
+    jade += uLine * (0.71 + 0.86 * uNight) * ridge;
+    jade += (uLine + pearl) * fold * fine * (0.11 + 0.16 * crest);
+    jade += uBrass * 0.16 * ridge * (0.5 + 0.5 * cos(flutes * TAU / 3.0));
+    jade += mantle * uRim * (0.12 * ribs + 0.24 * pow(ribs, 6.0));
+    jade *= 1.0 - 0.66 * gauss((y - 1.48) / 0.062);
+    jade *= 1.0 - 0.54 * gauss((shawl - 0.006) / 0.02);
+    jade *= 1.0 - 0.65 * gauss((d - 0.065) / 0.016) * front * (1.0 - uOpen);
+    rgb = mix(jade, brass, clamp(edging + bands + dial, 0.0, 1.0));
+    rgb += uCoreColor * (glow * 0.94 + lip * 0.75 * uCoreGlow);
+    rgb += uLine * (1.38 * climb + 0.36 * lip * uOpen);
+    rgb = mix(rgb, uBody * 0.58 + uCoreColor * glow, opening);
 
-  // The mind lights the body around it.
-  float dc = distance(vPosW, uCore);
-  float glow = uCoreGlow * exp(-dc * dc / (2.0 * 0.125 * 0.125));
+    // Each fold tapers to its own point. Keep this in model space so
+    // the desk miniature and the full-height figure fade identically.
+    float fringe = uFade.x + 0.048 + 0.094 * (1.0 - crest) + 0.045 * cos(vAround * TAU * 3.0);
+    float fade = smoothstep(fringe, fringe + (uFade.y - uFade.x), y);
+    float assembled = 1.0 - smoothstep(0.49, 1.05, d);
+    float reach = mix(assembled, 1.0, smoothstep(0.5, 1.0, uOpacity));
+    alpha = opacity * fade * reach * (1.0 - opening * 0.95) * mix(1.0, 0.47, uBack);
+  }
 
-  // Day: smoked glass that takes the room's light.
-  float wrap = dot(N, normalize(uFillDir)) * 0.5 + 0.5;
-  vec3 ground = mix(uBody, uRim, uPale);
-  vec3 dayColour = mix(ground * (0.55 + 0.45 * wrap) * shade, uRim, clamp(fres * 0.85 + ridge * 0.5 + climb * 0.7, 0.0, 1.0));
-  dayColour += uCoreColor * glow * 0.5;
-  dayColour += uSunColor * pow(max(dot(N, normalize(uSunDir)), 0.0), 3.0) * 0.2 * (1.0 - uBack);
-  float dayAlpha = clamp(mix(0.36, 0.92, fres) + ridge * 0.3 + climb * 0.3, 0.0, 1.0);
-
-  // Night: a lantern.
-  vec3 nightColour = uRim * (0.045 + uPale * 0.1 + 1.1 * fres) * shade + uLine * (ridge * 0.34 + climb) + uCoreColor * glow * 0.85;
-  float nightAlpha = 0.08 + 0.18 * fres;
-
-  vec3 rgb = mix(dayColour * dayAlpha, nightColour, uNight);
-  float alpha = mix(dayAlpha, nightAlpha, uNight);
-
-  // Without a mind it is only what is near where the mind sits; with one, it is whole. So it builds out from there.
-  float reach = mix(smoothstep(1.2, 0.45, dc), 1.0, smoothstep(0.5, 1.0, uOpacity));
-  float keep = uOpacity * bodyFade() * (1.0 - open) * reach * mix(1.0, 0.5, uBack);
-  rgb *= keep;
-  alpha *= keep;
-  rgb += uRim * lip * uOpacity * mix(0.55, 1.4, uNight);
-  alpha += lip * uOpacity * (1.0 - uNight) * 0.5;
-
-  rgb += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
-  gl_FragColor = vec4(max(rgb, 0.0), clamp(alpha, 0.0, 1.0));
-
+  gl_FragColor = vec4(max(rgb, 0.0), clamp(alpha * uOpacity, 0.0, 1.0));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-}
-`;
-
-// Depth only, for a part that is one layer: you never see the back of its head through its face.
-const depthFragment = /* glsl */ `
-${shape}
-void main() {
-  if (bodyFade() < 0.5 || chestOpen() > 0.5) discard;
-  gl_FragColor = vec4(0.0);
-}
-`;
-
-const depthVertex = /* glsl */ `
-varying vec3 vObj;
-void main() {
-  vObj = position;
-  gl_Position = projectionMatrix * viewMatrix * (modelMatrix * vec4(position, 1.0));
 }
 `;
 
@@ -172,75 +182,117 @@ export function createSharedUniforms() {
     uRim: { value: new Color() },
     uLine: { value: new Color() },
     uCoreColor: { value: new Color() },
-    uCore: { value: new Vector3() },
-    uFillDir: { value: new Vector3(-0.35, 0.85, 0.4) },
     uSunDir: { value: new Vector3(0.8, 0.4, 0.4) },
     uSunColor: { value: new Color() },
+    uShell: { value: new Color(look.day.hermesShell) },
+    uBrass: { value: new Color(look.day.inlayBrass) },
     uCoreGlow: { value: 0.5 },
     uNight: { value: 0 },
     uOpacity: { value: 1 },
-    uPleats: { value: 26 },
-    uChest: { value: 1.3 },
-    /** The shoulder and the hem: what hangs between them trails, and light climbs it. */
+    uPleats: { value: 24 },
+    uChest: { value: 1.35 },
     uHang: { value: new Vector2(1.4, 0.3) },
-    /** How far the hem trails behind, in the body's own space. */
     uDrag: { value: new Vector3() },
     uThink: { value: 0 },
     uClimb: { value: 0 },
-    uOpenSize: { value: new Vector2(0.056, 0.19) },
+    uOpen: { value: 0 },
     uCoreY: { value: 0 },
+    uFade: { value: new Vector2() },
   };
 }
 
-export type SharedUniforms = ReturnType<typeof createSharedUniforms>;
+type SharedUniforms = ReturnType<typeof createSharedUniforms>;
 
-interface PartOptions {
-  /** Whether this part is pleated: it trails, and light runs on its creases. */
-  pleated: boolean;
-  /** How far its ground is lifted from smoke toward the colour of its edge: the head is paler than the pleats. */
-  pale: number;
-  /** Whether this part can open at the chest. */
-  opens: { value: number } | null;
-  /** The height band over which this part fades in, in its own space. */
-  fade: [number, number];
-}
-
-export interface BodyMaterials {
-  /** The near side. */
-  light: ShaderMaterial;
-  /** The far side, seen through the near one. */
-  far: ShaderMaterial;
-  /** Depth alone, for a part that should be one layer. */
-  depth: ShaderMaterial;
-}
-
-export function createBodyMaterials(shared: SharedUniforms, options: PartOptions): BodyMaterials {
-  const own = {
-    uLines: { value: options.pleated ? 1 : 0 },
-    uSway: { value: options.pleated ? 1 : 0 },
-    uPale: { value: options.pale },
-    uOpen: options.opens ?? { value: 0 },
-    uFade: { value: new Vector2(...options.fade) },
-  };
-  const make = (back: boolean): ShaderMaterial =>
-    new ShaderMaterial({
-      name: back ? 'StewardFar' : 'StewardLight',
-      vertexShader,
-      fragmentShader,
-      uniforms: { ...shared, ...own, uBack: { value: back ? 1 : 0 } },
-      transparent: true,
-      premultipliedAlpha: true,
-      blending: NormalBlending,
-      depthWrite: false,
-      side: back ? BackSide : FrontSide,
-    });
-  const depth = new ShaderMaterial({
-    name: 'StewardDepth',
-    vertexShader: depthVertex,
-    fragmentShader: depthFragment,
-    uniforms: { uOpenSize: shared.uOpenSize, uCoreY: shared.uCoreY, uOpen: own.uOpen, uFade: own.uFade },
-    colorWrite: false,
-    side: FrontSide,
+export function createBodyMaterial(shared: SharedUniforms, part: 'mask' | 'back' | 'mantle') {
+  return new ShaderMaterial({
+    name: 'Steward-' + part,
+    vertexShader,
+    fragmentShader,
+    uniforms: {
+      ...shared,
+      uMantle: { value: part === 'mask' ? 0 : 1 },
+      uBack: { value: part === 'back' ? 1 : 0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: part === 'back' ? BackSide : FrontSide,
   });
-  return { light: make(false), far: make(true), depth };
+}
+
+/** The mind is visible through the open chest and shines through the glass at rest. */
+export function createCoreMaterial(shared: SharedUniforms) {
+  return new ShaderMaterial({
+    name: 'StewardCore',
+    uniforms: shared,
+    vertexShader: /* glsl */ `
+      varying vec3 vNormal;
+      void main() {
+        vNormal = normalMatrix * normal;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uCoreColor;
+      uniform float uCoreGlow;
+      varying vec3 vNormal;
+      void main() {
+        vec3 n = normalize(vNormal);
+        float edge = pow(1.0 - abs(n.z), 2.0);
+        float fire = max(0.0, dot(n, vec3(-0.26, 0.31, 0.91)));
+        vec3 glass = uCoreColor * (0.12 + edge * 1.75 + pow(fire, 4.0) * (0.9 + uCoreGlow));
+        glass += vec3(1.0) * (pow(fire, 24.0) * 0.95 + 0.25 * edge);
+        gl_FragColor = vec4(glass, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
+/** A small double arc behind the mask, cut with the five lights of the standing team. */
+export function createCrownMaterial(shared: SharedUniforms) {
+  return new ShaderMaterial({
+    name: 'StewardCrown',
+    side: DoubleSide,
+    forceSinglePass: true,
+    uniforms: shared,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      varying vec2 vPoint;
+      void main(){
+        vPoint = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uOpacity;
+      uniform float uNight;
+      uniform vec3 uBrass;
+      uniform vec3 uLine;
+      uniform float uOpen;
+      varying vec2 vPoint;
+      float stroke(float d, float width) {
+        float aa = max(fwidth(d), 0.00001);
+        return (1.0 - smoothstep(max(width - 0.5*aa, 0.0), width + 0.65*aa, abs(d))) * min(1.0, 2.0*width/aa);
+      }
+      void main() {
+        float a = atan(vPoint.x, vPoint.y);
+        float r = length(vPoint);
+        float edge = smoothstep(1.9, 2.42, abs(a));
+        float rings = stroke(r - 0.188, 0.0012) + stroke(r - 0.176, 0.002);
+        float split = stroke(cos(a * 3.5), 0.10);
+        float radial = stroke(r - 0.182, 0.006);
+        float spot = length(vec2(0.182 * sin(a * 3.5) / 3.5, r - 0.182));
+        float bead = stroke(spot, 0.0048);
+        float lines = stroke(cos(a * 35.0), 0.34);
+        float strength = clamp(rings * (1.0 - split) + bead + radial * (0.065 + 0.31 * lines), 0.0, 1.0);
+        vec3 light = uBrass * (1.2 + 0.65 * cos(3.7 * a - 0.5));
+        light += uLine * (0.38 + 0.34 * uNight + 0.36 * uOpen + 1.2 * bead);
+        gl_FragColor = vec4(light, strength * (1.0 - edge) * uOpacity);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
 }

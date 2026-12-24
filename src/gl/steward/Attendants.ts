@@ -1,14 +1,10 @@
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   Color,
   Group,
   Mesh,
-  NormalBlending,
   ShaderMaterial,
-  Sprite,
-  SpriteMaterial,
   Vector3,
   type Texture,
 } from 'three';
@@ -28,15 +24,15 @@ import { stateColour } from '../../tokens';
 
 /** Where each keeps station, relative to the Steward's chest, before it is turned to face. */
 const STATIONS: [number, number, number][] = [
-  [0.5, 0.34, 0.02],
-  [-0.52, 0.3, 0.05],
-  [-0.4, -0.16, 0.16],
-  [0.42, -0.12, 0.14],
-  [0.16, 0.78, -0.04],
+  [0.305, 0.42, -0.1],
+  [-0.465, -0.02, 0.18],
+  [-0.455, 0.237, -0.07],
+  [0.415, 0.045, -0.24],
+  [-0.31, 0.475, -0.3],
   // Where the ones it raises gather, before each goes to its work.
   [0.84, 0.06, 0.12],
   [-0.86, 0.02, 0.14],
-  [-0.2, 1.0, 0.0],
+  [0.35, -0.29, 0.15],
 ];
 
 export const AGENT_COUNT = STATIONS.length;
@@ -73,19 +69,83 @@ const tailFragment = /* glsl */ `
 uniform float uCover;
 varying vec4 vTint;
 void main() {
-  float a = vTint.a * vTint.a * 0.7;
-  gl_FragColor = vec4(vTint.rgb * a, a * uCover);
+  float a = vTint.a * vTint.a * 0.65;
+  gl_FragColor = vec4(vTint.rgb, a * uCover);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  gl_FragColor.rgb *= a;
 }
 `;
 
 /** Four corners a tail: either side of the light, the light itself, and the tip. */
 const CORNERS = [-1, 0, 0, 0, 1, 0, 0, 1];
 
+/**
+ * The lights share one set of camera-facing quads. Each has a pearl
+ * inside a tilted meridian, with a second circle for the waiting light.
+ * Size, centre and colour come from the same buffers as their tails.
+ */
+const lightVertex = /* glsl */ `
+attribute vec4 tint;
+attribute vec4 orbit;
+attribute vec2 corner;
+varying vec2 vPos;
+varying vec3 vTint;
+varying vec4 vOrbit;
+void main() {
+  vec4 p = viewMatrix * vec4(position, 1.0);
+  float size = tint.a * 9.0;
+  // The walk sometimes passes through an agent as it leaves the table.
+  p.xy += corner * size * smoothstep(0.1, 0.37, -p.z);
+  vPos = corner;
+  vTint = tint.rgb;
+  vOrbit = orbit;
+  gl_Position = projectionMatrix * p;
+}
+`;
+
+const lightFragment = /* glsl */ `
+uniform sampler2D uGlow;
+uniform float uNight;
+varying vec2 vPos;
+varying vec3 vTint;
+varying vec4 vOrbit;
+float line(float d, float width) {
+  float aa = max(fwidth(d), 0.00001);
+  return (1.0 - smoothstep(max(width - 0.5*aa, 0.0), width + 0.57*aa, abs(d))) * min(1.0, 2.0*width/aa);
+}
+void main(){
+  vec2 p = vPos;
+  vec2 q = mat2(vOrbit.x, -vOrbit.y, vOrbit.y, vOrbit.x) * p;
+  float waiting = vOrbit.z;
+  float r = length(p);
+  float aa = max(fwidth(r), 0.00001);
+  float body = 1.0 - smoothstep(0.14 - 0.5*aa, 0.14 + 0.5*aa, r);
+  vec2 focus = p + vec2(0.03, -0.03);
+  float highlight = exp(-dot(focus, focus) * 160.0);
+  float lens = pow(clamp(r/0.14, 0.0, 1.0), 3.0);
+  float ring = line(length(q * vec2(1.0, 1.78)) - 0.287, 0.008);
+  float orbit = line(r - 0.321, 0.005) * waiting;
+  float rim = line(r - 0.136, 0.014);
+  vec3 tint = mix(vTint, vTint*vTint, waiting * 0.70);
+  vec3 glass = tint * (0.12 + 1.5*highlight + 0.65*rim + 0.56*lens);
+  glass += vec3(0.75 - 0.22*waiting) * highlight * highlight;
+  float spark = exp(-length(vec2(q.x * 0.25, q.y)) * 26.0);
+  float glow = texture2D(uGlow, 0.5 + 0.5*p).a;
+  float lineCover = max(ring, orbit * 0.86);
+  vec3 metal = vTint * (0.55 + 0.45 * smoothstep(-0.13, 0.2, q.y));
+  float alpha = max(body, lineCover);
+  gl_FragColor = vec4(mix(metal, glass, body), alpha);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  // Premultiply in display space; add the spill without masking the building.
+  gl_FragColor.rgb *= alpha;
+  gl_FragColor.rgb += tint * (glow * (0.36 + 0.31*uNight) + spark) * (1.0 - body*0.7);
+  gl_FragColor *= vOrbit.w;
+}
+`;
+
 interface Agent {
-  glow: Sprite;
-  spark: Sprite;
   position: Vector3;
   goal: Vector3;
   /** From the light back to the tip of its tail. Nothing when it is still. */
@@ -108,8 +168,16 @@ export class Attendants {
   private readonly amber = new Color(stateColour.waiting);
   private readonly tmp = new Color();
   private readonly v = new Vector3();
-  private night = 0;
+  private readonly curve = new Vector3();
+  private readonly orbit = new BufferAttribute(new Float32Array(AGENT_COUNT * 16), 4);
+  private readonly night = { value: 0 };
   private reduced = false;
+  private phase = 0;
+
+  /** The walk advances a shallow elliptical orbit. Agents with a task always leave it. */
+  followWalk(t: number): void {
+    this.phase = this.reduced ? 0 : t * Math.PI * 2;
+  }
   private readonly tails = new BufferGeometry();
   private readonly tailMaterial = new ShaderMaterial({
     name: 'AgentTails',
@@ -118,16 +186,20 @@ export class Attendants {
     uniforms: { uCover: { value: 0 } },
     transparent: true,
     premultipliedAlpha: true,
-    blending: NormalBlending,
     depthWrite: false,
   });
 
   constructor(glow: Texture) {
     const corners = new Float32Array(AGENT_COUNT * 8);
+    const squares = new Float32Array(AGENT_COUNT * 8);
+    const faces: number[] = [];
     const index: number[] = [];
     for (let i = 0; i < AGENT_COUNT; i++) {
+      const offset = i * 4;
+      squares.set([-1, -1, 1, -1, 1, 1, -1, 1], i * 8);
+      faces.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3);
       corners.set(CORNERS, i * 8);
-      index.push(i * 4, i * 4 + 1, i * 4 + 3, i * 4 + 1, i * 4 + 2, i * 4 + 3);
+      index.push(offset, offset + 1, offset + 3, offset + 1, offset + 2, offset + 3);
     }
     this.tails.setAttribute('position', new BufferAttribute(new Float32Array(AGENT_COUNT * 12), 3));
     this.tails.setAttribute('trail', new BufferAttribute(new Float32Array(AGENT_COUNT * 12), 3));
@@ -140,16 +212,28 @@ export class Attendants {
     tails.renderOrder = 5;
     this.group.add(tails);
 
+    const lights = new BufferGeometry();
+    lights.setIndex(faces);
+    lights.setAttribute('corner', new BufferAttribute(squares, 2));
+    lights.setAttribute('position', this.tails.getAttribute('position'));
+    lights.setAttribute('tint', this.tails.getAttribute('tint'));
+    lights.setAttribute('orbit', this.orbit);
+    const lightMaterial = new ShaderMaterial({
+      name: 'AgentLights',
+      vertexShader: lightVertex,
+      fragmentShader: lightFragment,
+      uniforms: { uGlow: { value: glow }, uNight: this.night },
+      transparent: true,
+      premultipliedAlpha: true,
+      depthWrite: false,
+    });
+    const lightMesh = new Mesh(lights, lightMaterial);
+    lightMesh.frustumCulled = false;
+    lightMesh.renderOrder = 6;
+    this.group.add(lightMesh);
+
     for (let i = 0; i < AGENT_COUNT; i++) {
-      const material = new SpriteMaterial({ map: glow, blending: AdditiveBlending, depthWrite: false, transparent: true });
-      const sprite = new Sprite(material);
-      // A small solid spark, so each still reads against sunlit concrete.
-      const spark = new Sprite(new SpriteMaterial({ map: glow, depthWrite: false, transparent: true }));
-      sprite.renderOrder = spark.renderOrder = 6;
-      this.group.add(sprite, spark);
       this.agents.push({
-        glow: sprite,
-        spark,
         position: new Vector3(),
         goal: new Vector3(),
         trail: new Vector3(),
@@ -166,7 +250,7 @@ export class Attendants {
   /** The colour of an agent's light at rest: the building's own inlay light. */
   setTone(colour: Color, night: number): void {
     this.warm.copy(colour);
-    this.night = night;
+    this.night.value = night;
   }
 
   setReducedMotion(reduced: boolean): void {
@@ -210,9 +294,15 @@ export class Attendants {
     let moving = false;
     this.agents.forEach((agent, i) => {
       // Each has its own pace, so they string out behind and settle one by one.
-      const k = this.reduced ? 1 : approach(dt, 0.2 + i * 0.035);
+      const k = this.reduced ? 1 : approach(dt, 0.14 + i * 0.016);
       this.v.copy(agent.goal).sub(agent.position);
       if (this.v.lengthSq() > 1e-7) {
+        // Curve into position in alternating directions. The offset shrinks
+        // with the remaining journey, including when a target moves again.
+        if (!this.reduced) {
+          this.curve.set(this.v.z, 0.25 * Math.hypot(this.v.x, this.v.z), -this.v.x).clampLength(0, 1.65);
+          this.v.addScaledVector(this.curve, i % 2 === 0 ? 0.49 : -0.39);
+        }
         agent.position.addScaledVector(this.v, k);
         moving = true;
       } else {
@@ -260,7 +350,12 @@ export class Attendants {
         agent.wantSize = 1;
       } else {
         const [x, y, z] = STATIONS[i];
-        agent.goal.set(heart.x + (x * cos + z * sin) * scale, heart.y + y * scale, heart.z + (-x * sin + z * cos) * scale);
+        const drift = this.reduced || i >= STANDING ? 0 : .065;
+        const a = this.phase + i * 2.4;
+        const dx = x + drift * Math.cos(a);
+        const dy = y + drift * Math.sin(a);
+        const dz = z + drift * Math.sin(a + .5) * 1.8;
+        agent.goal.set(heart.x + (dx * cos + dz * sin) * scale, heart.y + dy * scale, heart.z + (-dx * sin + dz * cos) * scale);
         agent.wantSize = scale;
       }
     });
@@ -270,28 +365,20 @@ export class Attendants {
     const position = this.tails.getAttribute('position') as BufferAttribute;
     const trail = this.tails.getAttribute('trail') as BufferAttribute;
     const tint = this.tails.getAttribute('tint') as BufferAttribute;
-    this.tailMaterial.uniforms.uCover.value = 0.7 * (1 - this.night);
+    this.tailMaterial.uniforms.uCover.value = 0.7 * (1 - this.night.value);
     this.agents.forEach((agent, i) => {
       this.tmp.copy(this.warm).lerp(this.amber, agent.waiting);
-      const size = agent.size * (1 + 0.5 * agent.waiting) * agent.present;
-      agent.glow.visible = agent.spark.visible = agent.present > 0.01;
-      agent.glow.position.copy(agent.position);
-      agent.glow.scale.setScalar(0.3 * size);
-      agent.glow.material.color.copy(this.tmp);
-      agent.glow.material.opacity = 0.4 + 0.5 * this.night;
-      agent.spark.position.copy(agent.position);
-      agent.spark.scale.setScalar(0.075 * size);
-      agent.spark.material.color.copy(this.tmp).lerp(WHITE, 0.55 * (1 - agent.waiting));
-      agent.spark.material.opacity = 1;
-      const colour = agent.spark.material.color;
+      const size = agent.size * (1 + 0.48 * agent.waiting) * agent.present;
+      const tilt = i * 1.85 - 0.42 + agent.trail.y + agent.trail.x;
+      const cos = Math.cos(tilt);
+      const sin = Math.sin(tilt);
       for (let c = i * 4; c < i * 4 + 4; c++) {
         position.setXYZ(c, agent.position.x, agent.position.y, agent.position.z);
         trail.setXYZ(c, agent.trail.x, agent.trail.y, agent.trail.z);
-        tint.setXYZW(c, colour.r, colour.g, colour.b, TAIL.width * size);
+        tint.setXYZW(c, this.tmp.r, this.tmp.g, this.tmp.b, TAIL.width * size);
+        this.orbit.setXYZW(c, cos, sin, agent.waiting, agent.present);
       }
     });
-    position.needsUpdate = trail.needsUpdate = tint.needsUpdate = true;
+    position.needsUpdate = trail.needsUpdate = tint.needsUpdate = this.orbit.needsUpdate = true;
   }
 }
-
-const WHITE = new Color('#ffffff');

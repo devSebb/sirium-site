@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   CanvasTexture,
   Color,
+  CircleGeometry,
   Group,
   InstancedMesh,
   Matrix4,
@@ -11,6 +12,7 @@ import {
   Quaternion,
   RingGeometry,
   SRGBColorSpace,
+  Sphere,
   Vector3,
 } from 'three';
 import { clamp, lerp, smoothstep } from '../../math';
@@ -60,6 +62,8 @@ export class Constellation {
   private readonly notes: Note[] = [];
   private readonly links: [from: number, to: number][] = [];
   private readonly cards: InstancedMesh;
+  private readonly cores: InstancedMesh;
+  private readonly halos: InstancedMesh;
   private readonly lines: InstancedMesh;
   private readonly ring: Mesh;
   private readonly labels: { mesh: Mesh; canvas: HTMLCanvasElement; texture: CanvasTexture; note: Note }[] = [];
@@ -102,14 +106,30 @@ export class Constellation {
       this.materials.push(material);
       return material;
     };
-    this.lines = new InstancedMesh(new BoxGeometry(1, 1, 1), lit({ day: 0.7, dusk: 0.8, night: 0.9 }), this.links.length);
-    this.cards = new InstancedMesh(new PlaneGeometry(1, 1), lit({ day: 1.3, dusk: 1.45, night: 1.7 }), this.notes.length);
-    this.cards.position.z = width * 0.002;
-    this.lines.frustumCulled = this.cards.frustumCulled = false;
+    // Every idea is a pinpoint with a drawn orbit. A soft penumbra catches the wall behind.
+    this.lines = new InstancedMesh(new BoxGeometry(1, 1, 1), lit({ day: 0.52, dusk: 0.56, night: 0.53 }), this.links.length);
+    this.cards = new InstancedMesh(new RingGeometry(0.418, 0.5, 32), lit({ day: 1.3, dusk: 1.45, night: 1.7 }), this.notes.length);
+    this.cores = new InstancedMesh(new CircleGeometry(0.186, 20), lit({ day: 1.7, dusk: 1.95, night: 2.3 }), this.notes.length);
+    const penumbra = document.createElement('canvas');
+    penumbra.width = penumbra.height = 96;
+    const ctx = penumbra.getContext('2d')!;
+    const gradient = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+    gradient.addColorStop(0, 'rgba(255,255,255,0.53)');
+    gradient.addColorStop(0.34, 'rgba(255,255,255,0.12)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 96, 96);
+    const halo = lit({ day: 1.1, dusk: 1.2, night: 1.2 });
+    halo.map = new CanvasTexture(penumbra);
+    halo.depthWrite = false;
+    this.halos = new InstancedMesh(new PlaneGeometry(1, 1), halo, this.notes.length);
+    this.cores.position.z = this.cards.position.z = width * 0.002;
+    const extent = new Sphere(new Vector3(0, height * 0.5, 0), Math.hypot(width, height) * 0.64);
+    for (const part of [this.lines, this.cards, this.cores, this.halos]) part.boundingSphere = extent;
     const last = this.notes[this.notes.length - 1];
     this.ring = new Mesh(new RingGeometry(width * 0.052, width * 0.056, 64), lit({ day: 1.3, dusk: 1.45, night: 1.7 }));
     this.ring.position.set(this.x(last), this.y(last), width * 0.002);
-    this.group.add(this.lines, this.cards, this.ring);
+    this.group.add(this.halos, this.lines, this.cards, this.cores, this.ring);
     this.ripe.set(this.x(last), this.y(last), width * 0.03);
     const mid = this.notes[starts[2] + 3];
     this.growing.set(this.x(mid), this.y(mid), width * 0.03);
@@ -124,7 +144,7 @@ export class Constellation {
         texture.colorSpace = SRGBColorSpace;
         const material = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
         rig.level({ day: 1, dusk: 1.1, night: 1.2 }, (v) => material.color.copy(tone).multiplyScalar(v));
-        const mesh = new Mesh(new PlaneGeometry(width * 0.2, width * 0.025), material);
+        const mesh = new Mesh(new PlaneGeometry(width * 0.26, width * 0.0325), material);
         mesh.position.set(this.x(note), this.y(note) + this.size(note) * 0.5 + width * 0.022, width * 0.002);
         this.group.add(mesh);
         this.labels.push({ mesh, canvas, texture, note });
@@ -143,12 +163,13 @@ export class Constellation {
     this.notes.forEach((note, i) => {
       const there = this.there(note);
       const size = lerp(this.size(note), star * (1 + note.tier * 0.35), night) * there;
-      this.scale.set(size, lerp(size * 0.72, size, night), 1);
       this.place.set(this.x(note), this.y(note), 0);
-      this.matrix.compose(this.place, this.none, this.scale);
-      this.cards.setMatrixAt(i, this.matrix);
+      const disk = size * (1 + 1.48 * night);
+      this.cards.setMatrixAt(i, this.matrix.compose(this.place, this.none, this.scale.set(size, size, 1)));
+      this.cores.setMatrixAt(i, this.matrix.compose(this.place, this.none, this.scale.set(disk, disk, 1)));
+      this.halos.setMatrixAt(i, this.matrix.compose(this.place, this.none, this.scale.set(disk * 3, disk * 3, 1)));
     });
-    const thick = this.width * 0.0022;
+    const thick = this.width * 0.0017;
     this.links.forEach(([from, to], i) => {
       const a = this.notes[from];
       const b = this.notes[to];
@@ -156,14 +177,18 @@ export class Constellation {
       const drawn = clamp((growth - this.when(a) - 0.03) / Math.max(this.when(b) - this.when(a) - 0.03, 0.01));
       const dx = (this.x(b) - this.x(a)) * drawn;
       const dy = (this.y(b) - this.y(a)) * drawn;
-      const length = Math.hypot(dx, dy);
+      const span = Math.hypot(dx, dy);
+      const r0 = lerp(this.size(a), star * (1 + a.tier * 0.35), night) * this.there(a) * 0.5;
+      const r1 = lerp(this.size(b), star * (1 + b.tier * 0.35), night) * this.there(b) * 0.5;
+      const length = Math.max(0, span - r0 - r1);
       this.turn.setFromAxisAngle(this.axis, Math.atan2(dy, dx));
-      this.place.set(this.x(a) + dx / 2, this.y(a) + dy / 2, 0);
+      const centre = span ? (r0 + length / 2) / span : 0.5;
+      this.place.set(this.x(a) + dx * centre, this.y(a) + dy * centre, 0);
       this.scale.set(length, length > 0 ? thick : 0, length > 0 ? thick : 0);
       this.matrix.compose(this.place, this.turn, this.scale);
       this.lines.setMatrixAt(i, this.matrix);
     });
-    this.cards.instanceMatrix.needsUpdate = true;
+    this.cards.instanceMatrix.needsUpdate = this.cores.instanceMatrix.needsUpdate = this.halos.instanceMatrix.needsUpdate = true;
     this.lines.instanceMatrix.needsUpdate = true;
     this.ring.scale.setScalar(smoothstep(0.94, 1, growth));
     this.fade();
@@ -172,7 +197,6 @@ export class Constellation {
   setOpacity(amount: number): void {
     this.opacity = amount;
     for (const material of this.materials) material.opacity = amount;
-    this.group.visible = amount > 0.004;
     this.fade();
   }
 
@@ -182,7 +206,7 @@ export class Constellation {
       const c = label.canvas.getContext('2d')!;
       c.clearRect(0, 0, 512, 64);
       c.fillStyle = '#ffffff';
-      c.font = '40px "Share Tech Mono", monospace';
+      c.font = '52px "Share Tech Mono", monospace';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(label.note.name!, 256, 34);
@@ -191,6 +215,7 @@ export class Constellation {
   }
 
   private fade(): void {
+    this.group.visible = this.opacity > 0.004 && this.growth > 0;
     for (const label of this.labels) {
       const amount = this.there(label.note) * (1 - 0.75 * this.night) * this.opacity;
       (label.mesh.material as MeshBasicMaterial).opacity = amount;

@@ -1,10 +1,11 @@
-import { Group, Vector3, type MeshStandardMaterial } from 'three';
+import { Group, TorusGeometry, Vector3, type MeshStandardMaterial } from 'three';
 import { approach } from '../../math';
 import type { LookRig } from '../look/LookRig';
 import type { Building } from './Building';
 import { Display, LAUNCH } from './Displays';
-import { DrawnRoom, type Box } from './DrawnRoom';
-import { Sign } from './kit';
+import { DrawnRoom, type Box, type Finish } from './DrawnRoom';
+import { dial, reeded, type Bounce } from './Joinery';
+import { Sign, type Batch } from './kit';
 import { HALL, PLAN } from './Plan';
 
 /**
@@ -31,9 +32,16 @@ function table(x: number, z0: number, z1: number): Box[] {
 
 /** A bench: a felt seat that floats on a dark base set back from its edge. */
 function bench(x0: number, x1: number, z0: number, z1: number): Box[] {
+  const long = x1 - x0 > z1 - z0;
+  const count = Math.ceil(Math.max(x1 - x0, z1 - z0) / 1.2);
+  const u = (x1 - x0) / count;
+  const v = (z1 - z0) / count;
   return [
-    [x0 + 0.08, x1 - 0.08, 0, 0.3, z0 + 0.08, z1 - 0.08, 'frame'],
-    [x0, x1, 0.3, 0.44, z0, z1, 'felt'],
+    [x0 + 0.08, x1 - 0.08, 0, 0.24, z0 + 0.08, z1 - 0.08, 'frame'],
+    [x0, x1, 0.24, 0.3, z0, z1, 'walnut'],
+    ...Array.from({ length: count }, (_, i): Box => long
+      ? [x0 + u * i, x0 + u * (i + 1) - 0.012, 0.3, 0.44, z0, z1, 'felt']
+      : [x0, x1, 0.3, 0.44, z0 + v * i, z0 + v * (i + 1) - 0.012, 'felt']),
   ];
 }
 
@@ -124,9 +132,8 @@ const WORKSHOP: Box[] = [
   [HEART - 0.94, HEART + 0.94, 0, 0.02, C - 0.94, C + 0.94, 'light'],
   [HEART - 0.9, HEART + 0.9, 0.02, 0.8, C - 0.9, C + 0.9, 'stone'],
   [HEART - 0.66, HEART + 0.66, 0.8, 0.815, C - 0.66, C + 0.66, 'brass'],
-  [HEART - 0.42, HEART - 0.04, 0.815, 1.34, C - 0.3, C + 0.1, 'stone'],
-  [HEART + 0.08, HEART + 0.46, 0.815, 1.06, C - 0.42, C - 0.04, 'stone'],
-  [HEART - 0.2, HEART + 0.44, 0.815, 0.9, C + 0.22, C + 0.5, 'walnut'],
+  [HEART - 0.54, HEART + 0.54, 0.815, 0.9, C - 0.54, C + 0.54, 'frame'],
+  [HEART - 0.46, HEART + 0.46, 1.4, 1.45, C - 0.46, C + 0.46, 'stone'],
   // The far end: the long table, its benches, the chest under the boards.
   [ACROSS - 2.3, ACROSS + 2.3, 0.002, 0.012, C - 4.1, C + 4.1, 'felt'],
   ...table(ACROSS, C - 3.4, C + 3.4),
@@ -185,10 +192,12 @@ const QUARTERS: Box[] = [
   ...bench(HEART - 1.2, HEART + 1.2, C - 2.3, C - 1.7),
   ...bench(HEART - 1.2, HEART + 1.2, C + 1.7, C + 2.3),
   ...bench(HEART - 2.5, HEART - 1.9, C - 1.2, C + 1.2),
+  [HEART - 1.2, HEART + 1.2, 0.32, 0.8, C - 2.42, C - 2.25, 'felt'],
+  [HEART - 1.2, HEART + 1.2, 0.32, 0.8, C + 2.25, C + 2.42, 'felt'],
   // The far end: a counter of stone on walnut, five stools, and cupboards under the boards.
   [ACROSS - 0.35, ACROSS + 0.35, 0, 0.9, C - 3.2, C + 3.2, 'walnut'],
   [ACROSS - 0.48, ACROSS + 0.48, 0.9, 0.96, C - 3.4, C + 3.4, 'stone'],
-  ...[-2, -1, 0, 1, 2].map((stool): Box => [ACROSS - 1.14, ACROSS - 0.78, 0, 0.62, C + stool * 1.3 - 0.18, C + stool * 1.3 + 0.18, 'walnut']),
+  ...[-2, -1, 0, 1, 2].map((stool): Box => [ACROSS - 1.16, ACROSS - 0.76, 0.54, 0.62, C + stool * 1.3 - 0.2, C + stool * 1.3 + 0.2, 'felt']),
   [E - 0.62, E, 0, 1.96, C - WALL_HALF, C + WALL_HALF, 'walnut'],
   // The north side: a table to eat at, and books.
   [W + 4.4, W + 12.4, 0.002, 0.012, N - 4.4, N - 0.9, 'felt'],
@@ -221,6 +230,57 @@ const QUARTERS: Box[] = [
   ...BOARD_WALL,
 ];
 
+// The casework, mouldings and central figure resolve as the drawing turns solid.
+function detail(quarters: boolean) {
+  return (k: Record<Finish, Batch>, bounce: Bounce): void => {
+    const cabinet = quarters ? 1.96 : 0.86;
+    for (let i = -5; i < 5; i++) {
+      const z = C + i;
+      k.frame.slab(E - 0.63, E - 0.62, 0.06, cabinet - 0.06, z, z + 0.018);
+      k.brass.slab(E - 0.66, E - 0.62, cabinet - 0.2, cabinet - 0.177, z + 0.38, z + 0.62);
+    }
+    // Battens over the boards and a line of reflected light under the canopy.
+    for (let i = -25; i <= 25; i++) {
+      const z = C + i * 0.2;
+      k.walnut.slab(E - 0.18, E, 5.43, TOP, z - 0.043, z + 0.043);
+    }
+    k.brass.slab(E - 0.22, E, 5.31, 5.38, C - WALL_HALF, C + WALL_HALF);
+    bounce.stamp(E - 0.008, 1.96, C, 13, 2.2, 0.31, -Math.PI / 2);
+    bounce.stamp(E - 0.009, 5.4, C, 13, 3.1, 0.2, -Math.PI / 2);
+    for (let i = 0; i < 6; i++) {
+      const x = W + 2.6 + i * 2.4;
+      k.walnut.slab(x, x + 0.06, 0, quarters ? 3.61 : 6.4, N - 0.58, N - 0.5);
+    }
+    if (quarters) {
+      k.brass.drum(HEART, C, 0.47, 0.64, 0.25, 48, 0.42);
+      k.light.drum(HEART, C, 0.64, 0.646, 0.36, 48);
+      bounce.stamp(HEART, 0.423, C, 1.6, 1.6, 0.41);
+      for (let i = -2; i <= 2; i++) {
+        const x = ACROSS - 0.96;
+        const z = C + 1.3 * i;
+        k.frame.drum(x, z, 0, 0.05, 0.19, 20);
+        k.brass.drum(x, z, 0.05, 0.54, 0.032, 10);
+        k.brass.add(new TorusGeometry(0.168, 0.015, 5, 24).rotateX(Math.PI / 2).translate(x, 0.2, z));
+        k.brass.slab(x - 0.16, x + 0.16, 0.19, 0.21, z - 0.01, z + 0.01);
+        bounce.stamp(x, 0.008, z, 1.3, 1.3, -0.7);
+      }
+    } else {
+      // A model of the colonnade, lit from the inside.
+      for (const dx of [-0.36, 0, 0.36]) {
+        for (const dz of [-0.36, 0, 0.36]) {
+          if (!dx && !dz) continue;
+          k.stone.add(reeded(HEART + dx, C + dz, 0.9, 1.39, 0.061, 0.054, 10));
+        }
+      }
+      k.brass.slab(HEART - 0.43, HEART + 0.43, 1.39, 1.4, C - 0.43, C + 0.43);
+      k.light.add(dial(HEART, 0.905, C, 0.22, 0.045, 32));
+      k.light.drum(HEART, C, 0.905, 1.26, 0.082, 24);
+      k.brass.slab(HEART - 0.91, HEART + 0.91, 0.66, 0.69, C - 0.91, C + 0.91);
+      bounce.stamp(HEART, 0.907, C, 1.1, 1.1, 0.54);
+    }
+  };
+}
+
 export class YourRoom {
   readonly group = new Group();
   /** The middle of the hall: what the Steward looks at while the room is drawn. */
@@ -237,7 +297,7 @@ export class YourRoom {
 
   constructor(rig: LookRig, building: Building) {
     const wall = (building.finishes.concrete as MeshStandardMaterial).map ?? undefined;
-    this.plans = [new DrawnRoom(rig, WORKSHOP, wall), new DrawnRoom(rig, QUARTERS, wall)];
+    this.plans = [new DrawnRoom(rig, WORKSHOP, wall, detail(false)), new DrawnRoom(rig, QUARTERS, wall, detail(true))];
     for (const plan of this.plans) this.group.add(plan.group);
 
     this.boards = [

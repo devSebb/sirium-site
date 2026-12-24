@@ -1,6 +1,6 @@
 /**
  * Where "Request access" sends an address: a URL that accepts a POST of
- * { email } as JSON. Empty until there is one; the form then says, truthfully,
- * that nothing was sent.
+ * { email } as JSON. Without an endpoint, visitors see the project status
+ * and can try the room designer without entering an email address.
  */
 export const ACCESS_ENDPOINT = '';

@@ -4,6 +4,7 @@ import { Ticker } from '../instruments/Ticker';
 import type { LookRig } from '../look/LookRig';
 import type { Building } from './Building';
 import { Display, TRADING } from './Displays';
+import { Bounce } from './Joinery';
 import { Kit, Sign } from './kit';
 import { PLAN } from './Plan';
 
@@ -35,10 +36,12 @@ export class TradingFloor {
   private readonly displays: Display[] = [];
   private readonly sign: Sign;
   private mass = 1;
+  private readonly bounce: Bounce;
 
   constructor(rig: LookRig, building: Building) {
     const k = new Kit();
-    const dark = building.shade({ day: 0.34, dusk: 0.34, night: 0.5 });
+    const bounce = this.bounce = new Bounce(rig);
+    const dark = building.shade({ day: 0.23, dusk: 0.23, night: 0.48 });
     const { x, z, half, height } = tf;
     const out = half + wall;
     const ceiling = L + height;
@@ -113,10 +116,59 @@ export class TradingFloor {
       outer = inner;
     }
 
+    // Walnut stalls follow the upper gallery, leaving the central stair clear.
+    // Low segmented seats catch light from the pin field.
+    for (const side of [-1, 1]) {
+      const end = z + side * (half - 0.44);
+      const edge = x + side * (half - 0.44);
+      for (const wing of [-1, 1]) {
+        const u = x + wing * 3.9;
+        const v = z + wing * 3.9;
+        k.frame.slab(u - 1.88, u + 1.88, L, L + 0.3, end - 0.25, end + 0.25);
+        k.frame.slab(edge - 0.25, edge + 0.25, L, L + 0.3, v - 1.88, v + 1.88);
+        k.walnut.slab(u - 2, u + 2, L + 0.3, L + 0.36, end - 0.34, end + 0.34);
+        k.walnut.slab(edge - 0.34, edge + 0.34, L + 0.3, L + 0.36, v - 2, v + 2);
+        for (let i = -2; i <= 2; i++) {
+          const m = i * 0.79;
+          k.felt.slab(u + m - 0.38, u + m + 0.38, L + 0.36, L + 0.45, end - 0.31, end + 0.31);
+          k.felt.slab(edge - 0.31, edge + 0.31, L + 0.36, L + 0.45, v + m - 0.38, v + m + 0.38);
+        }
+        // Deep, narrow acoustic battens on each side of the wall screens.
+        for (let i = 0; i < 9; i++) {
+          const a = wing * (4.58 + i * 0.19);
+          k.walnut.slab(x + a, x + a + 0.08, L, L + tf.band - 0.15, end + side * 0.44, end + side * 0.26);
+          k.walnut.slab(edge + side * 0.44, edge + side * 0.26, L, L + tf.band - 0.15, z + a, z + a + 0.08);
+        }
+        bounce.stamp(u, L + 0.008, end, 7, 2.3, -0.96);
+        bounce.stamp(edge, L + 0.008, v, 2.3, 7, -0.96);
+      }
+      const at = z + side * (half - 0.01);
+      k.slits('z', at, x + 2.4, L + 0.65, L + 2.65, -side, 0.048, 0.19);
+      bounce.stamp(x + 2.4, L + 1.64, at, 2.1, 3.5, 0.24, side > 0 ? Math.PI : 0);
+      for (const wing of [-1, 1]) {
+        const z0 = z + wing * 3.1;
+        const face = x + side * (half - 0.01);
+        k.slits('x', face, z0, L + 0.65, L + 2.65, -side, 0.048, 0.19);
+        bounce.stamp(face, L + 1.64, z0, 2.1, 3.5, 0.24, -side * Math.PI / 2);
+      }
+    }
+
     // The table the market stands on.
     const t = tf.table;
     const top = pit + 0.9;
-    k.frame.slab(x - t, x + t, pit, top - 0.04, z - t, z + t);
+    k.frame.slab(x - t + 0.3, x + t - 0.3, pit, top - 0.14, z - t + 0.3, z + t - 0.3);
+    k.brass.ring(x, z, t - 0.28, t - 0.31, pit + 0.06, pit + 0.095);
+    k.frame.slab(x - t, x + t, top - 0.14, top - 0.04, z - t, z + t);
+    k.light.ring(x, z, t + 0.002, t, top - 0.09, top - 0.078);
+    bounce.stamp(x, pit + 0.008, z, 7.1, 7.1, -0.92);
+    // Brass divisions along both sides of the day, one per column of pins.
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 38; i++) {
+        const u = x + ((i + 0.5) / 38 - 0.5) * 3.7;
+        const length = i % 5 === 0 ? 0.095 : 0.043;
+        k.brass.slab(u - 0.006, u + 0.006, top, top + 0.004, z + side * 1.89, z + side * (1.89 + length));
+      }
+    }
     k.walnut.slab(x - t - 0.05, x + t + 0.05, top - 0.04, top, z - t - 0.05, z + t + 0.05);
     k.brass.ring(x, z, t + 0.05, t + 0.03, top, top + 0.004);
     this.relief = new Relief(rig, t * 2 - 0.3, 38, 1.05, building.finishes.brass);
@@ -147,9 +199,10 @@ export class TradingFloor {
     this.group.add(main.mesh, north.mesh, south.mesh);
 
     k.into(this.group, building.finishes, dark);
+    bounce.into(this.group);
 
     // Its name, over the arch in the hub.
-    this.sign = new Sign('Trading', 2.4, hub.west + 0.012, 3.3, z, Math.PI / 2).lit(rig);
+    this.sign = new Sign('Trading', 2.4, hub.west + 0.012, 3.93, z, Math.PI / 2).lit(rig);
     this.group.add(this.sign.mesh);
 
     // The room's light is the table's and the band's; the stair has a little of its own.
@@ -159,7 +212,7 @@ export class TradingFloor {
 
     this.crossing.copy(this.relief.crossing).add(this.relief.group.position);
     this.posts = [
-      this.crossing.clone().setY(this.crossing.y + 0.1),
+      this.crossing.clone().setY(this.crossing.y + 0.56),
       this.relief.watch.clone().add(this.relief.group.position),
       new Vector3(x - half + 0.3, at + 1.3, z - 1.7),
     ];
@@ -181,6 +234,7 @@ export class TradingFloor {
   setMass(mass: number): void {
     if (mass === this.mass) return;
     this.mass = mass;
+    this.bounce.set(mass);
     const lines = 0.22 + 0.78 * mass;
     this.relief.setOpacity(lines);
     this.ticker.setOpacity(lines);

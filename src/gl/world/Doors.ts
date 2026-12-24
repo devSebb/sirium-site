@@ -1,8 +1,9 @@
-import { BoxGeometry, CapsuleGeometry, CylinderGeometry, Group, Mesh, TorusGeometry, Vector3, type BufferGeometry, type PointLight } from 'three';
+import { BoxGeometry, CapsuleGeometry, CylinderGeometry, Group, Mesh, PlaneGeometry, RingGeometry, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry, type PointLight } from 'three';
 import { lerp } from '../../math';
 import type { LookRig } from '../look/LookRig';
 import { Board, type BoardContent } from './Boards';
 import type { Building } from './Building';
+import { Bounce, dial, reeded } from './Joinery';
 import { archWall, Kit, Sign } from './kit';
 import { HALL, PLAN } from './Plan';
 
@@ -44,6 +45,8 @@ export const RELEASE_SHIPPING: BoardContent = {
 /** Turns a shell inside out, so its inner face is the one that shows. */
 function inside(geometry: BufferGeometry): BufferGeometry {
   const index = geometry.getIndex()!;
+  const normals = geometry.getAttribute('normal');
+  for (let i = 0; i < normals.count; i++) normals.setXYZ(i, -normals.getX(i), -normals.getY(i), -normals.getZ(i));
   for (let i = 0; i < index.count; i += 3) {
     const a = index.getX(i);
     index.setX(i, index.getX(i + 2));
@@ -61,9 +64,11 @@ export class Doors {
   private readonly signs: Sign[] = [];
   private readonly light: PointLight;
   private mass = 1;
+  private readonly bounce: Bounce;
 
   constructor(rig: LookRig, private readonly building: Building) {
     const k = new Kit();
+    const bounce = this.bounce = new Bounce(rig);
     const top = doors.height + wall;
     const [engineering, studio, memory, clients, yours] = doors.rooms;
 
@@ -93,6 +98,15 @@ export class Doors {
     k.concrete.slab(doors.face, X1, doors.height, top, SOUTH, NORTH);
     k.floor.slab(doors.face, X1 + wall, -0.3, 0, SOUTH, NORTH);
     for (const c of doors.rooms) {
+      // A narrow metal return at each portal, and reflected light on the stone sill.
+      const { half, spring } = doors.arch;
+      const face = doors.face - 0.008;
+      k.brass.add(new RingGeometry(half, half + 0.05, 64, 1, 0, Math.PI).rotateY(-Math.PI / 2).translate(face, spring, c));
+      for (const side of [-1, 1]) {
+        k.brass.slab(face, doors.face, 0, spring, c + side * half, c + side * (half + 0.05));
+        k.walnut.slab(X0, X1, 0, 0.14, c + side * doors.inside, c + side * (doors.inside - 0.04));
+      }
+      bounce.stamp(doors.face + 1.1, 0.006, c, 3.8, 4.6, 0.12);
       // A threshold in brass, and a light in the ceiling: each room is lit from above.
       k.brass.slab(doors.face + 0.28, doors.face + 0.32, 0, 0.004, c - doors.arch.half, c + doors.arch.half);
       k.panel.slab(X0 + 1.2, X1 - 1.2, doors.height - 0.03, doors.height - 0.01, c - 1.7, c + 1.7);
@@ -100,6 +114,7 @@ export class Doors {
     for (const c of [engineering, clients]) {
       k.slits('x', X1, c - 2.25, 0.6, 6.2, -1);
       k.slits('x', X1, c + 2.25, 0.6, 6.2, -1);
+      for (const side of [-1, 1]) bounce.stamp(X1 - 0.005, 3.4, c + side * 2.25, 2.6, 6.8, 0.36, -Math.PI / 2);
     }
 
     // Engineering: a hull on a slipway under a gantry, and the board that says it waits for you.
@@ -109,6 +124,18 @@ export class Doors {
       hull.rotateZ(Math.PI / 2);
       hull.translate(30.0, 1.4, c);
       k.stone.add(hull);
+      // A fan of swept blades nests inside the compression rings at the nose.
+      for (const [radius, tube] of [[0.535, 0.034], [0.451, 0.022], [0.171, 0.018]]) {
+        k.brass.add(new TorusGeometry(radius, tube, 6, 48).rotateY(Math.PI / 2).translate(27.78, 1.4, c));
+      }
+      k.frame.add(new CylinderGeometry(0.51, 0.51, 0.45, 48).rotateZ(Math.PI / 2).translate(28.02, 1.4, c));
+      k.light.add(new RingGeometry(0.39, 0.417, 64).rotateY(-Math.PI / 2).translate(27.79, 1.4, c));
+      for (let blade = 0; blade < 18; blade++) {
+        k.stone.add(new BoxGeometry(0.028, 0.31, 0.076)
+          .rotateY(0.6).rotateX(-0.27).translate(0, 0.308, 0).rotateX(blade * Math.PI / 9).translate(27.748, 1.4, c));
+      }
+      k.brass.add(new SphereGeometry(0.148, 20, 10).translate(27.77, 1.4, c));
+      bounce.stamp(29.6, 0.006, c, 6.4, 3.2, -0.97);
       for (const x of [28.8, 29.6, 30.4, 31.2]) {
         const rib = new TorusGeometry(0.565, 0.016, 8, 40);
         rib.rotateY(Math.PI / 2);
@@ -121,14 +148,24 @@ export class Doors {
         k.light.slab(28.5, 31.5, 1.39, 1.41, c + side * 0.552, c + side * 0.556);
       }
       k.frame.slab(29.85, 30.15, 4.5, 4.75, c - 2.35, c + 2.35);
-      k.brass.slab(29.99, 30.01, 1.95, 4.5, c - 0.01, c + 0.01);
+      for (const side of [-1, 1]) {
+        const z = c + side * 0.7;
+        k.frame.slab(27.8, 32.2, 0, 0.09, z - 0.14, z + 0.14);
+        k.brass.slab(27.8, 32.2, 0.09, 0.112, z - 0.08, z + 0.08);
+      }
+      // Keep the gantry clear of the release board.
+      for (const side of [-1, 1]) {
+        const z = c + side * 1.45;
+        k.brass.slab(29.99, 30.01, 1.4, 4.5, z - 0.012, z + 0.012);
+        k.frame.slab(29.91, 30.09, 1.32, 1.45, c + side * 0.54, z);
+      }
       k.frame.slab(X1 - 0.06, X1, 1.66, 3.54, c - 1.58, c + 1.58);
       this.release.mesh.position.set(X1 - 0.075, 2.6, c);
       this.release.mesh.rotation.y = -Math.PI / 2;
       this.group.add(this.release.mesh);
     }
 
-    // The studio: a back wall that curves and is all light, and something on a turntable in front of it.
+    // The studio: a luminous cyclorama and turntable.
     {
       const c = studio;
       const cove = new CylinderGeometry(2.55, 2.55, 5.4, 48, 1, true, 0, Math.PI);
@@ -137,11 +174,26 @@ export class Doors {
       k.panel.slab(X0 + 0.6, X1 - 0.4, doors.height - 0.05, doors.height - 0.03, c - 2.4, c + 2.4);
       k.stone.drum(30.6, c, 0, 0.22, 0.95, 48);
       k.brass.drum(30.6, c, 0.22, 0.226, 0.95, 48, 0.95);
-      const subject = new BoxGeometry(0.62, 0.62, 0.62);
-      subject.rotateY(Math.PI / 4);
-      subject.rotateX(0.62);
-      subject.translate(30.6, 0.86, c);
-      k.walnut.add(subject);
+      // A bronze armillary on the cyclorama, staged by a pair of softboxes.
+      const cx = 30.6;
+      const y = 1.3;
+      k.frame.drum(cx, c, 0.226, 0.28, 0.72, 48, 0.64);
+      k.brass.drum(cx, c, 0.28, 0.45, 0.28, 32, 0.12);
+      for (const [radius, turn, pitch] of [[0.88, 0.12, 0.41], [0.75, 1.1, 0.0], [0.64, -0.72, 0.46], [0.53, 0.16, 1.1]]) {
+        k.brass.add(new TorusGeometry(radius, 0.034, 6, 52).rotateY(turn + Math.PI / 2).rotateX(pitch).translate(cx, y, c));
+      }
+      k.walnut.add(new SphereGeometry(0.36, 28, 16).translate(cx, y, c));
+      k.brass.add(new TorusGeometry(0.358, 0.014, 6, 32).rotateX(1.15).translate(cx, y, c));
+      for (const side of [-1, 1]) {
+        const z = c + side * 1.86;
+        k.frame.drum(30.4, z, 0, 0.04, 0.28, 24);
+        k.frame.drum(30.4, z, 0.04, 2.32, 0.024, 12);
+        k.frame.add(new BoxGeometry(0.28, 1.44, 0.72).rotateY(side * 0.88).translate(30.4, 2.4, z));
+        k.light.add(new BoxGeometry(0.03, 1.33, 0.6).translate(0.15, 0, 0).rotateY(side * 0.88).translate(30.4, 2.4, z));
+      }
+      bounce.stamp(31.42, 1.72, c, 5.32, 5.5, 0.58, -Math.PI / 2);
+      bounce.stamp(cx, 0.008, c, 4.36, 3.96, -0.76);
+      bounce.stamp(32.6, 0.01, c, 6, 5.3, 0.4);
       k.frame.slab(28.3, 28.34, 0, 1.45, c + 1.38, c + 1.42);
       k.frame.slab(28.2, 28.5, 1.45, 1.65, c + 1.28, c + 1.52);
     }
@@ -151,11 +203,25 @@ export class Doors {
       const c = memory;
       for (const at of [-2.2, -1.0, 1.0, 2.2]) {
         k.frame.slab(28.6, X1 - 0.3, 0, 4.2, c + at - 0.25, c + at + 0.25);
-        for (let y = 0.5; y < 4.1; y += 0.5) k.light.slab(28.594, 28.6, y, y + 0.014, c + at - 0.21, c + at + 0.21);
+        bounce.stamp(30.4, 0.005, c + at, 8, 1.6, -0.75);
+        for (let y = 0.5; y < 4.1; y += 0.5) {
+          const z = c + at;
+          k.light.slab(28.584, 28.6, y, y + 0.014, z - 0.21, z + 0.21);
+          k.walnut.slab(28.59, 28.6, y - 0.46, y - 0.015, z - 0.23, z + 0.23);
+          k.brass.slab(28.558, 28.59, y - 0.244, y - 0.199, z - 0.12, z + 0.12);
+          // The drawers on the flat sides of the stacks only need their front veneers.
+          for (let i = 0; i < 7; i++) {
+            const x = 29.06 + i * 0.66;
+            k.walnut.add(new PlaneGeometry(0.62, 0.395).translate(x, y - 0.2425, z + 0.255));
+            k.walnut.add(new PlaneGeometry(0.62, 0.395).rotateY(Math.PI).translate(x, y - 0.2425, z - 0.255));
+          }
+        }
       }
       for (const side of [-1, 1]) {
         for (let y = 0.5; y < 4.1; y += 0.5) k.light.slab(28.7, X1 - 0.4, y, y + 0.014, c + side * 0.75, c + side * 0.744);
       }
+      k.slits('x', X1, c, 0.25, 5.9, -1, 0.055, 0.28);
+      bounce.stamp(X1 - 0.01, 2.9, c, 2.8, 5.8, 0.5, -Math.PI / 2);
       k.light.slab(28.15, 28.6, 1.5, 1.74, c + 0.8, c + 1.2);
       k.stone.slab(28.15, 28.6, 1.46, 1.5, c + 0.78, c + 1.22);
     }
@@ -173,7 +239,30 @@ export class Doors {
         k.light.slab(x - 0.176, x - 0.17, 1.42, 1.7, z - 0.1, z + 0.1);
       }
       k.felt.drum(cx + 0.5, c, 0, 0.012, 1.55, 56);
-      k.frame.drum(cx + 0.5, c, 0, 0.7, 0.07, 16);
+      const centre = cx + 0.5;
+      k.brass.add(dial(centre, 0.016, c, 1.46, 0.018));
+      k.frame.drum(centre, c, 0.012, 0.06, 0.38, 32, 0.3);
+      k.brass.add(reeded(centre, c, 0.06, 0.7, 0.21, 0.14, 16));
+      k.light.add(dial(centre, 0.754, c, 0.59, 0.008));
+      // Three curved walnut chairs with upholstered seats, facing the table.
+      for (const a of [-1.34, 1.34, Math.PI]) {
+        const x = centre + Math.cos(a);
+        const z = c + Math.sin(a);
+        k.frame.drum(x, z, 0.012, 0.056, 0.22, 24);
+        k.brass.drum(x, z, 0.056, 0.35, 0.041, 12);
+        k.walnut.drum(x, z, 0.35, 0.406, 0.283, 24);
+        k.felt.drum(x, z, 0.406, 0.466, 0.26, 24);
+        const angle = Math.PI / 2 - a - 1.18;
+        const back = new CylinderGeometry(0.318, 0.28, 0.42, 24, 1, true, angle, 2.36);
+        k.walnut.add(back.translate(x, 0.59, z));
+        const inner = new CylinderGeometry(0.31, 0.274, 0.42, 24, 1, true, angle, 2.36);
+        k.walnut.add(inside(inner).translate(x, 0.59, z));
+        bounce.stamp(x, 0.016, z, 1.2, 1.2, -0.8);
+      }
+      for (const side of [-1, 1]) k.brass.drum(centre, c + side * 0.94, 2.9, doors.height, 0.012, 8);
+      k.brass.add(new TorusGeometry(0.94, 0.038, 6, 64).rotateX(Math.PI / 2).translate(centre, 2.9, c));
+      k.light.add(new RingGeometry(0.91, 0.97, 64).rotateX(Math.PI / 2).translate(centre, 2.87, c));
+      bounce.stamp(centre, 0.017, c, 2.8, 2.8, -0.7);
       k.walnut.drum(cx + 0.5, c, 0.7, 0.75, 0.72, 48);
     }
 
@@ -210,6 +299,7 @@ export class Doors {
       k.brass.slab(b - 0.03, b, 0, 0.004, yours - half, yours + half);
     }
 
+    bounce.into(this.group);
     k.into(this.group, building.finishes);
 
     // A name over each arch but the last, which gets its name when you give it one.
@@ -222,7 +312,7 @@ export class Doors {
 
     // One light walks the row with you.
     this.light = building.lamp((X0 + X1) / 2, 4.4, engineering, 'cofferPanel', { day: 6, dusk: 14, night: 18 }, 14);
-    this.posts = doors.rooms.map((c) => new Vector3(X0 + 1.4, 2.5, c + 1.2));
+    this.posts = doors.rooms.map((c) => new Vector3(X0 + 1.4, 2.96, c === engineering ? c - 0.16 : c + 0.41));
   }
 
   /**
@@ -244,6 +334,7 @@ export class Doors {
   setMass(mass: number): void {
     if (mass === this.mass) return;
     this.mass = mass;
+    this.bounce.set(mass);
     const lines = 0.22 + 0.78 * mass;
     for (const sign of this.signs) sign.material.opacity = lines;
     this.release.setOpacity(lines);

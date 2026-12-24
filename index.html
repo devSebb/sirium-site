@@ -1,378 +1,502 @@
 <!doctype html>
-<html lang="en" data-light="day">
+<html lang="en" data-light="day" data-scene="top">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Sirium — Walk into your work</title>
-    <meta name="description" content="Sirium is a headquarters for everything you run: your work, your businesses and your AI agents, as one place you can walk through. In development for Mac and XR." />
-    <meta name="theme-color" content="#1b1a18" />
-    <link rel="preload" href="/fonts/Michroma-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <meta
+      name="description"
+      content="Explore Sirium, a spatial headquarters for you and your AI agents. Build rooms for your projects, follow work as it happens and decide what ships. In development for Mac and XR."
+    />
+    <meta name="theme-color" content="#1b1714" />
+    <meta property="og:title" content="Sirium — Walk into your work" />
+    <meta
+      property="og:description"
+      content="A spatial headquarters for you and your AI agents. Explore the interactive concept for Mac and XR."
+    />
+    <meta property="og:image" content="/orbital/day.webp" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/orbital/day.webp" as="image" fetchpriority="high" />
     <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Michroma-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles/site.css" />
-    <script>document.documentElement.classList.add('live');</script>
+    <script>
+      if (!new URLSearchParams(location.search).has('read')) document.documentElement.classList.add('live');
+      document.documentElement.classList.add('scripts');
+    </script>
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <a class="skip" href="#enter">Skip to the walk</a>
+    <a class="skip" href="#enter">Skip to the tour</a>
+    <a class="skip read-link" href="?read">Read the illustrated tour without animation</a>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7.5-7.5L21 12l-7.5 7.5" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.8 19.5 12 7 19.2Z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3" /></symbol>
+      <symbol id="orbit" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="3.5" fill="currentColor" stroke="none" />
+        <ellipse cx="14" cy="14" rx="13.7" ry="5" transform="rotate(-36 14 14)" />
+        <path d="M6 15a8 8 0 0 1 13-7M22 13a8 8 0 0 1-13 7" />
+      </symbol>
+    </svg>
     <canvas id="stage" aria-hidden="true"></canvas>
-
+    <div id="court" aria-hidden="true">
+      <img src="/orbital/day.webp" alt="" fetchpriority="high" />
+      <img src="/orbital/dusk.webp" alt="" fetchpriority="low" />
+      <img src="/orbital/night.webp" alt="" fetchpriority="low" />
+    </div>
+    <div class="shade" aria-hidden="true"></div>
     <header class="bar">
-      <a class="brand" href="#top" aria-label="Sirium, back to the door">
-        <svg class="mark" viewBox="-176 -164 352 336" aria-hidden="true">
-          <path data-step="6" d="M-72 40V-88a72 72 0 0 1 144 0V40Z" />
-          <rect data-step="5" x="-84" y="52" width="168" height="8" />
-          <rect data-step="4" x="-100" y="68" width="200" height="12" />
-          <rect data-step="3" x="-120" y="90" width="240" height="17" />
-          <rect data-step="2" x="-144" y="119" width="288" height="22" />
-          <rect data-step="1" x="-172" y="154" width="344" height="14" />
-        </svg>
+      <a class="brand" href="#top" aria-label="Sirium home">
+        <img src="/mark.svg" width="36" height="36" alt="" />
         <span class="wordmark">Sirium</span>
       </a>
-      <nav class="steps" aria-label="The walk">
-        <a href="#enter" data-step="1"><span>01</span><b>Enter</b></a>
-        <a href="#see" data-step="2"><span>02</span><b>See</b></a>
-        <a href="#ask" data-step="3"><span>03</span><b>Ask</b></a>
-        <a href="#rooms" data-step="4"><span>04</span><b>Build</b></a>
-        <a href="#carry" data-step="5"><span>05</span><b>Carry</b></a>
+      <nav id="chapters" class="steps" aria-label="Explore Sirium">
+        <a href="#enter" data-step="1">Headquarters</a>
+        <a href="#ask" data-step="2">The Steward</a>
+        <div class="room-nav">
+          <a href="#rooms" data-step="3">Rooms</a>
+          <button type="button" id="room-toggle" aria-label="Choose a room" aria-expanded="false" aria-controls="room-list">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
+          </button>
+          <div id="room-list" hidden>
+            <a href="#rooms">Trading floor</a>
+            <a href="#shop">Shop</a>
+            <a href="#ideas">Idea room</a>
+            <a href="#doors">Engineering &amp; clients</a>
+            <a href="#yours">Design a room</a>
+          </div>
+        </div>
+        <a href="#carry" data-step="4">Spatial XR</a>
       </nav>
       <div class="bar-end">
-        <button class="hour" id="hour" type="button" title="Step the light (N)">
-          <span class="hour-mark" aria-hidden="true"></span><span id="hour-word">Day</span>
-        </button>
-        <a class="button small" href="#access">Request access</a>
+        <a class="about" href="#access"
+          ><span id="access-link">About Sirium</span><svg aria-hidden="true"><use href="#arrow" /></svg
+        ></a>
+        <button id="menu" type="button" aria-expanded="false" aria-controls="chapters" aria-label="Tour menu"><i></i><i></i></button>
       </div>
+      <div class="progress" aria-hidden="true"><i id="progress"></i></div>
     </header>
-
     <main>
-      <section id="top" class="act hero" data-act="0" data-step="0">
-        <div class="pin is-on" data-from="-1" data-to="0.46">
+      <section id="top" class="act hero" data-act="0" data-step="0" data-stop="0">
+        <div class="pin is-on" data-from="-1" data-to="0.47">
           <div class="hero-copy">
-            <p class="eyebrow">A headquarters for everything you run</p>
-            <h1>Walk into<br />your work.</h1>
+            <p class="eyebrow">
+              <svg aria-hidden="true"><use href="#orbit" /></svg> Spatial AI workspace
+            </p>
+            <h1>Walk into<br /><em>your work.</em></h1>
             <p class="lede">
-              Sirium turns your businesses, your projects and your AI agents into one place you can walk through.
-              You stop opening tabs. You open a door.
+              Sirium gives you and your AI agents a shared headquarters. Run each project from its own room and decide what ships.
             </p>
-            <p class="actions">
-              <a class="button" href="#access">Request access</a>
-              <a class="quiet" href="#enter">Five steps to the door <span aria-hidden="true">↓</span></a>
-            </p>
-            <p class="fine">In development for Mac and XR.</p>
+            <div class="actions">
+              <a class="button" href="#enter"
+                >Enter Sirium <svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <button class="watch" id="watch" type="button">
+                <span
+                  ><svg aria-hidden="true"><use href="#play" /></svg></span
+                >Play tour
+              </button>
+            </div>
           </div>
         </div>
       </section>
-
-      <section id="enter" class="act" data-act="1" data-step="1" style="--screens: 3">
-        <div class="pin" data-from="1.06" data-to="1.42">
-          <article class="slab">
-            <p class="count">01 <span>Enter</span></p>
-            <h2>Your work has an address.</h2>
-            <p>
-              Finance, code, the shop, the agents doing the work: each has a room, and the rooms stay where you put them.
-              The building runs on your own machine and keeps your data there.
-            </p>
-            <p class="aside">Your Steward is waiting inside. From here on, it goes where you go.</p>
-          </article>
-        </div>
-        <div class="pin" data-from="1.53" data-to="1.79">
-          <article class="slab">
-            <p class="count">01 <span>Enter</span></p>
-            <h2>The light is built in.</h2>
-            <p>
-              Coffers overhead, slits in the walls, a line of brass in the floor: the building lights itself, and the hall is open to the sky.
-              One building, three lights: day, dusk and night follow your clock.
-            </p>
-            <p class="aside">Here they follow the walk. Press N, or the hour in the top bar, to step them yourself.</p>
-          </article>
-        </div>
-        <div class="pin" data-from="1.85" data-to="2.02">
-          <article class="slab right">
-            <p class="count">01 <span>Enter</span></p>
-            <h2>Everything you run is one door away.</h2>
-            <p>
-              This hall is the middle of it. Trading on your left, the shop straight ahead, the garden and its tower on your right.
-              You always know where you are standing.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section id="see" class="act" data-act="2" data-step="2" style="--screens: 1.5">
-        <div class="pin" data-from="2.14" data-to="2.86">
-          <article class="slab right">
-            <p class="count">02 <span>See</span></p>
-            <h2>Know before you ask.</h2>
-            <p>
-              Your whole headquarters stands on one table, and every room on it is live.
-              What came in overnight, what finished, what failed.
-              One colour means one thing everywhere, and it never comes without its word.
-            </p>
-            <ul class="states" aria-label="The five states">
-              <li><i class="s working"></i>Working</li>
-              <li><i class="s waiting"></i>Waiting on you</li>
-              <li><i class="s stale"></i>Stale</li>
-              <li><i class="s disconnected"></i>Disconnected</li>
-              <li><i class="s unbound"></i>Unbound</li>
-            </ul>
-            <p class="fine"><span class="sample">✱</span> marks sample figures. Yours come from the tools you bind.</p>
-          </article>
+      <section id="enter" class="act" data-act="1" data-step="1" data-stop="1.28" style="--screens: 2.6">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/enter.webp"
+          alt="The Steward waiting among brass arches at the entrance to the atrium"
+        />
+        <div class="passages">
+          <div class="pin" data-from="1.02" data-to="1.44">
+            <article class="slab">
+              <p class="count">01 <span>Headquarters</span></p>
+              <h2>One place to <em>come back to.</em></h2>
+              <p>Open Sirium on your Mac. Your projects are right where you left them, with their tools, notes and agents in the same room.</p>
+            </article>
+          </div>
+          <div class="pin" data-from="1.54" data-to="1.77">
+            <article class="slab">
+              <p class="count">01 <span>The atrium</span></p>
+              <h2>A sense of <em>time.</em></h2>
+              <p>
+                The light follows your day. <span class="live-only">Try dusk or night to see the hall change around you.</span
+                ><span class="read-only">At night the same hall glows with cool light.</span>
+              </p>
+            </article>
+          </div>
+          <div class="pin" data-from="1.86" data-to="2.06">
+            <article class="slab right">
+              <p class="count">01 <span>The atrium</span></p>
+              <h2>Find your way <em>by sight.</em></h2>
+              <p>Turn left for markets. Walk straight ahead for orders. Each room has a purpose you can see from the doorway.</p>
+            </article>
+          </div>
         </div>
       </section>
-
-      <section id="ask" class="act" data-act="3" data-step="3" style="--screens: 1.5">
-        <div class="pin" data-from="3.1" data-to="3.9">
-          <article class="slab right">
-            <p class="count">03 <span>Ask</span></p>
-            <h2 class="said">“What happened overnight, and what needs me?”</h2>
-            <p>
-              Your Steward answers for the whole building. The small lights around it are your other agents:
-              one light, one agent at work. Hand it a job too big for one and it raises a team.
-            </p>
-            <div class="answer" aria-live="polite">
-              <p class="answer-line"><span class="sample">✱</span> Revenue is up. Two assignments finished. One order failed at payment.</p>
-              <p class="answer-line" id="needs">One thing needs you: release 2.4 is ready to ship.</p>
-              <button class="approve" id="approve" type="button">
-                <span class="approve-fill" aria-hidden="true"></span>
-                <span class="approve-word" id="approve-word">Hold to approve</span>
-              </button>
+      <section id="see" class="act" data-act="2" data-step="1" data-stop="2.49" style="--screens: 1.4">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/see.webp"
+          alt="The headquarters in miniature, with a status label above each room"
+        />
+        <div class="passages">
+          <div class="pin" data-from="2.19" data-to="2.89">
+            <article class="slab right">
+              <p class="count">02 <span>The live model</span></p>
+              <h2>Where do you <em>start?</em></h2>
+              <p id="overview">Orders are moving. Engineering needs a decision. See what changed overnight before you open a single room.</p>
+              <ul class="states" aria-label="Room states">
+                <li><i class="s working"></i>Working</li>
+                <li><i class="s waiting"></i>Waiting on you</li>
+                <li><i class="s stale"></i>Stale</li>
+                <li><i class="s disconnected"></i>Disconnected</li>
+                <li><i class="s unbound"></i>Unbound</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="ask" class="act" data-act="3" data-step="2" data-stop="3.42" style="--screens: 1.6">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/ask.webp"
+          alt="A mint glass figure surrounded by five lights, with the amber agent waiting for approval"
+        />
+        <div class="passages">
+          <div class="pin" data-from="3.06" data-to="3.89">
+            <article class="slab right">
+              <p class="count">03 <span>Your AI team</span></p>
+              <h2>Meet your <em>Steward.</em></h2>
+              <p>Ask what’s ready to ship. Your Steward checks with the team and brings you the decision. Each light is an agent at work.</p>
+              <div class="answer" aria-live="polite">
+                <p class="speaker"><i class="s mint"></i>Steward <span>✱ Demo</span></p>
+                <p id="needs">Release 2.4 passed all 12 checks. Should I send the team to ship it?</p>
+                <button class="approve" id="approve" type="button">
+                  <span class="approve-fill" aria-hidden="true"></span>
+                  <span class="approve-word" id="approve-word">Hold to approve</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="mind" class="act" data-act="4" data-step="2" data-stop="4.31">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/mind.webp"
+          alt="The same Steward after connecting a different model"
+        />
+        <div class="passages">
+          <div class="pin" data-from="4.04" data-to="4.69">
+            <article class="slab">
+              <p class="count">04 <span>Model choice</span></p>
+              <h2>Change the AI.<br /><em>Keep the context.</em></h2>
+              <p>Choose the model behind your Steward. When you switch, your rooms, instructions and project history stay with you.</p>
+              <fieldset class="minds">
+                <legend>Try a model</legend>
+                <label><input type="radio" name="mind" value="cloud" checked /><span>Cloud</span></label>
+                <label><input type="radio" name="mind" value="local" /><span>On this Mac</span></label>
+              </fieldset>
+              <p class="fine" id="model-info" aria-live="polite">Your Steward uses a connected cloud model.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="rooms" class="act" data-act="5" data-step="3" data-stop="5.37" style="--screens: 2.9">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/rooms.webp"
+          alt="A market chart rising from a table of metal pins"
+        />
+        <div class="passages">
+          <div class="pin" data-from="5.21" data-to="5.44">
+            <article class="slab">
+              <p class="count">05 <span>The trading floor</span></p>
+              <h2>See the market <em>take shape.</em></h2>
+              <p>Peaks and valleys trace the day’s price changes. Look across the table to see where the biggest moves happened.</p>
+            </article>
+          </div>
+          <div class="pin" data-from="5.49" data-to="5.67">
+            <article class="slab">
+              <p class="count">05 <span>The trading floor</span></p>
+              <h2>You set <em>the line.</em></h2>
+              <p>The brass wire marks a price you care about. An agent watches for a crossing while you work elsewhere.</p>
+            </article>
+          </div>
+          <div class="pin" data-from="5.73" data-to="5.89">
+            <article class="slab">
+              <p class="count">05 <span>The trading floor</span></p>
+              <h2>Your alert <em>just fired.</em></h2>
+              <p>The price crossed your line. An amber light shows you where. The agent can alert you, but it can’t trade on your behalf.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="shop" class="act" data-act="6" data-step="3" data-stop="6.38" style="--screens: 3">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/shop.webp"
+          alt="Orders moving between two colonnades toward a circular sales display"
+        />
+        <div class="passages">
+          <div class="pin" data-from="6.29" data-to="6.46">
+            <article class="slab right">
+              <p class="count">06 <span>The shop</span></p>
+              <h2>See orders <em>in motion.</em></h2>
+              <p>Follow each order down the line, from checkout to dispatch. When a parcel stops, you know where to look.</p>
+            </article>
+          </div>
+          <div class="pin" data-from="6.51" data-to="6.63">
+            <article class="slab right">
+              <p class="count">06 <span>The shop</span></p>
+              <h2>One order <em>stalled.</em></h2>
+              <p>An agent traced it to a failed payment. Your Steward can ask whether to send a new payment link or cancel the order.</p>
+            </article>
+          </div>
+          <div class="pin" data-from="6.68" data-to="6.85">
+            <article class="slab right">
+              <p class="count">06 <span>The sales sun</span></p>
+              <h2>How’s the day <em>going?</em></h2>
+              <p>Each ray shows an hour of orders. The longer the ray, the busier the hour. You can spot the rush from across the shop.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="ideas" class="act" data-act="7" data-step="3" data-stop="7.43" style="--screens: 2.6">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/ideas.webp"
+          alt="Related ideas linked in a constellation, leading up to a project called Launch"
+        />
+        <div class="passages">
+          <div class="pin" data-from="7.02" data-to="7.25">
+            <article class="slab">
+              <p class="count">07 <span>The idea room</span></p>
+              <h2>A place for <em>half an idea.</em></h2>
+              <p>Leave a sentence, a sketch or a voice note. Ask your agents to find the research that would make it worth pursuing.</p>
+            </article>
+          </div>
+          <div class="pin" data-from="7.32" data-to="7.59">
+            <article class="slab">
+              <p class="count">07 <span>The idea room</span></p>
+              <h2>See what <em>connects.</em></h2>
+              <p>Your agents link related notes. A pricing idea and a plan for a first film start to look like a product launch.</p>
+            </article>
+          </div>
+          <div class="pin" data-from="7.66" data-to="7.85">
+            <article class="slab">
+              <p class="count">07 <span>The idea room</span></p>
+              <h2>One idea <em>stands out.</em></h2>
+              <p>As the notes fade to points of light, you can trace the threads that led to Launch. Give it a room of its own.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="doors" class="act" data-act="8" data-step="3" data-stop="8.2" style="--screens: 1.9">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/doors.webp"
+          alt="A release board in Engineering with 12 of 12 checks passed"
+        />
+        <div class="passages">
+          <div class="pin" data-from="8.08" data-to="8.46">
+            <article class="slab right">
+              <p class="count">08 <span>Engineering &amp; studio</span></p>
+              <h2>Did it <em>ship?</em></h2>
+              <p id="release-status">Release 2.4 is still waiting in Engineering. Until you approve it, the team holds the release.</p>
+              <a href="#ask" id="review" class="text-link"
+                >Review the release <svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+            </article>
+          </div>
+          <div class="pin" data-from="8.55" data-to="8.9">
+            <article class="slab right">
+              <p class="count">08 <span>Memory &amp; clients</span></p>
+              <h2>Pick up the <em>thread.</em></h2>
+              <p>
+                Step into a client’s room before a call. Bring the last conversation, the open brief and the next deadline into view together.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="yours" class="act" data-act="9" data-step="3" data-stop="9.71" style="--screens: 2.8">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/yours.webp"
+          alt="The Launch workshop with a central table and a wall of boards ready for data"
+        />
+        <div class="passages">
+          <div class="pin" data-from="8.98" data-to="9.17">
+            <article class="slab right">
+              <p class="count">09 <span>Room design</span></p>
+              <h2>“Build a room <em>for Launch.”</em></h2>
+              <p>Tell your Steward what the project needs. It proposes two ways to use the space.</p>
+            </article>
+          </div>
+          <div class="pin" data-from="9.23" data-to="9.84">
+            <article class="slab right">
+              <p class="count">09 <span>Room design</span></p>
+              <h2>Make it <em>yours.</em></h2>
+              <p>
+                Choose a workshop or living quarters for Launch. Five agents draw your choice into place. Connect your tools to bring the boards
+                to life.
+              </p>
+              <fieldset class="minds">
+                <legend>Choose a layout</legend>
+                <label><input type="radio" name="plan" value="0" checked /><span>Workshop</span></label>
+                <label><input type="radio" name="plan" value="1" /><span>Quarters</span></label>
+              </fieldset>
+              <p class="fine" id="plan-info" aria-live="polite">A shared worktable and a gallery of desks.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="carry" class="act" data-act="10" data-step="4" data-stop="10.49" style="--screens: 1.5">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/carry.webp"
+          alt="The Steward, market, sales sun and notes projected onto a desk"
+        />
+        <div class="passages">
+          <div class="pin" data-from="10.13" data-to="10.74">
+            <article class="slab">
+              <p class="count">10 <span>Spatial XR</span></p>
+              <h2>Beyond <em>the screen.</em></h2>
+              <p>
+                Imagine stepping inside your headquarters in VR, then bringing just the pieces you need onto your desk in mixed reality. Your
+                Steward comes with you.
+              </p>
+              <p class="fine">Simulated view · XR in development</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="access" class="act close" data-act="11" data-step="5" data-stop="11.51">
+        <img
+          class="plate"
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="800"
+          src="/tour/access.webp"
+          alt="The Steward looking out through the last arch onto the Orbital at night"
+        />
+        <div class="passages">
+          <div class="pin" data-from="11.09" data-to="99">
+            <div class="close-copy">
+              <p class="eyebrow">
+                <svg aria-hidden="true"><use href="#orbit" /></svg> About Sirium
+              </p>
+              <h2>What would <em>you build?</em></h2>
+              <p class="lede">
+                Sirium is in development for Mac and XR. We’re building rooms, live boards and a resident AI agent on Mac. This tour imagines how
+                teams of agents and mixed reality could extend that workspace.
+              </p>
+              <form class="access" id="access-form" hidden>
+                <label class="visually-hidden" for="email">Email address</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+                <button class="button" type="submit">Request access</button>
+                <p class="fine" id="access-note" role="status"></p>
+              </form>
+              <a href="#yours" class="button" id="build-link"
+                >Try a room layout <svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <p class="fine">Concept tour · ✱ Sample data</p>
             </div>
-            <p class="fine">Agents propose. Only you approve.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="mind" class="act" data-act="4" data-step="3">
-        <div class="pin" data-from="4.06" data-to="4.7">
-          <article class="slab">
-            <p class="count">03 <span>Ask</span></p>
-            <h2>The mind is yours to choose.</h2>
-            <p>
-              The Steward is a body, not a brand of AI. Connect the model you trust, and change it the day a better one arrives.
-              The building, the rooms and everything it has learned about your work stay put.
-            </p>
-            <fieldset class="minds">
-              <legend>Seat a mind</legend>
-              <label><input type="radio" name="mind" value="cloud" checked /><span>A cloud model</span></label>
-              <label><input type="radio" name="mind" value="local" /><span>A model on your machine</span></label>
-              <label><input type="radio" name="mind" value="next" /><span>The next one</span></label>
-            </fieldset>
-            <p class="fine">It answers to the name you give it. It ships as Hermes.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="rooms" class="act" data-act="5" data-step="4" style="--screens: 3">
-        <div class="pin" data-from="5.24" data-to="5.43">
-          <article class="slab">
-            <p class="count">04 <span>Build</span></p>
-            <h2>The trading floor.</h2>
-            <p>
-              Every venture gets a room, and this one is for your money. It is sunk and dark, so the market is the only thing lit:
-              the day as land on the table, and the tape running right round the walls.
-            </p>
-            <p class="fine"><span class="sample">✱</span> Sample figures.</p>
-          </article>
-        </div>
-        <div class="pin" data-from="5.47" data-to="5.67">
-          <article class="slab">
-            <p class="count">04 <span>Build</span></p>
-            <h2>Draw a line. An agent keeps it.</h2>
-            <p>
-              The brass wire strung across the table is a price you chose.
-              One agent watches it through the night, so you do not have to.
-            </p>
-          </article>
-        </div>
-        <div class="pin" data-from="5.72" data-to="5.9">
-          <article class="slab">
-            <p class="count">04 <span>Build</span></p>
-            <h2>It never trades. It asks.</h2>
-            <p>
-              When the market comes up through your line, one light turns amber and says the words: Waiting on you.
-              Nothing moves until you answer.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section id="shop" class="act" data-act="6" data-step="4" style="--screens: 3">
-        <div class="pin" data-from="6.33" data-to="6.47">
-          <article class="slab right">
-            <p class="count">04 <span>Build</span></p>
-            <h2>The shop.</h2>
-            <p>
-              Long and bright, open to the garden down one side. What you sell stands under glass.
-              Every order is a parcel of light, riding the line in the floor.
-            </p>
-          </article>
-        </div>
-        <div class="pin" data-from="6.5" data-to="6.63">
-          <article class="slab right">
-            <p class="count">04 <span>Build</span></p>
-            <h2>One stopped. An agent is already on it.</h2>
-            <p>
-              A payment failed, and the order stands where it stopped, hollow, with an agent beside it.
-              It brings you only the decision that is yours: try the card again, or let the order go.
-            </p>
-          </article>
-        </div>
-        <div class="pin" data-from="6.68" data-to="6.88">
-          <article class="slab right">
-            <p class="count">04 <span>Build</span></p>
-            <h2>The day, as a sun.</h2>
-            <p>
-              Each ray is an hour of orders. From the far end of the hall you know how the day is going
-              before you have read a number.
-            </p>
-            <p class="fine"><span class="sample">✱</span> Sample figures.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="ideas" class="act" data-act="7" data-step="4" style="--screens: 3">
-        <div class="pin" data-from="7.04" data-to="7.24">
-          <article class="slab">
-            <p class="count">04 <span>Build</span></p>
-            <h2>The idea room.</h2>
-            <p>
-              A tower in the garden: a small floor and a great height.
-              You come in under a low gallery, and then the room goes up.
-            </p>
-          </article>
-        </div>
-        <div class="pin" data-from="7.34" data-to="7.6">
-          <article class="slab">
-            <p class="count">04 <span>Build</span></p>
-            <h2>Leave a note. It grows.</h2>
-            <p>
-              Pin up a line, a sketch, a voice memo. Agents read around it while you are elsewhere,
-              join what belongs together, and the wall climbs.
-            </p>
-            <p class="fine">When one is ripe, it earns a room of its own.</p>
-          </article>
-        </div>
-        <div class="pin" data-from="7.66" data-to="7.85">
-          <article class="slab">
-            <p class="count">04 <span>Build</span></p>
-            <h2>At night the roof draws back.</h2>
-            <p>The notes settle to points, and the lines between them stay. The same wall, read as a sky.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="doors" class="act" data-act="8" data-step="4" style="--screens: 2">
-        <div class="pin" data-from="8.1" data-to="8.5">
-          <article class="slab right">
-            <p class="count">04 <span>Build</span></p>
-            <h2>More doors.</h2>
-            <p>
-              Engineering, where release 2.4 waits on the slipway for your word. The studio, a wall of light.
-              Memory, where everything the building learns is kept. Clients, a standing stone for each.
-            </p>
-          </article>
-        </div>
-        <div class="pin" data-from="8.56" data-to="8.92">
-          <article class="slab right">
-            <p class="count">04 <span>Build</span></p>
-            <h2>Examples, not limits.</h2>
-            <p>
-              None of these rooms came with Sirium. Each was asked for.
-              A room is a shape, an instrument and the tools you bind to it, and there is no list to choose from.
-            </p>
-            <ul class="rooms" aria-label="Rooms you could ask for">
-              <li>Library</li>
-              <li>Inbox</li>
-              <li>Research</li>
-              <li>Support</li>
-              <li>One client</li>
-              <li class="yours">Anything you can describe</li>
-            </ul>
-          </article>
-        </div>
-      </section>
-
-      <section id="yours" class="act" data-act="9" data-step="4" style="--screens: 3.5">
-        <div class="pin" data-from="9.0" data-to="9.17">
-          <article class="slab right">
-            <p class="count">04 <span>Build</span></p>
-            <h2>The last arch is yours.</h2>
-            <p>No room stands behind it. Only a hall, and a line in the floor.</p>
-          </article>
-        </div>
-        <div class="pin" data-from="9.22" data-to="9.77">
-          <article class="slab right">
-            <p class="count">04 <span>Build</span></p>
-            <h2>Ask for a room. Watch it drawn.</h2>
-            <p>
-              The idea that ripened wants a place. Say so, and your Steward lays out two that would do.
-              Choose, and your agents draw it where it will stand. After that, every wall is yours to move.
-            </p>
-            <fieldset class="minds">
-              <legend>Two rooms for Launch</legend>
-              <label><input type="radio" name="plan" value="0" checked /><span>A workshop: a long table, a gallery of desks</span></label>
-              <label><input type="radio" name="plan" value="1" /><span>Quarters: a hearth, berths, a long counter</span></label>
-            </fieldset>
-            <p class="fine">Every board starts Unbound, and says so, until you give it a source.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="carry" class="act" data-act="10" data-step="5" style="--screens: 1.5">
-        <div class="pin" data-from="10.14" data-to="10.74">
-          <article class="slab">
-            <p class="count">05 <span>Carry</span></p>
-            <h2>Then take it with you.</h2>
-            <p>
-              Put on your glasses and the concrete falls away. What stays is the light:
-              the market as land, the day as a sun, your ideas as a wall, and your Steward, all standing on your own desk.
-            </p>
-            <p class="fine">Glasses view, simulated here. In development for XR.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="access" class="act close" data-act="11" data-step="6">
-        <div class="pin" data-from="11.14" data-to="99">
-          <div class="close-copy">
-            <p class="eyebrow">The Orbital</p>
-            <h2>The most useful game you’ll ever own.</h2>
-            <p class="lede">
-              Part of the ring is still open to the sky. So is Sirium. Leave your address and we will write when there is a door for you.
-            </p>
-            <form class="access" id="access-form" novalidate>
-              <label class="visually-hidden" for="email">Email address</label>
-              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
-              <button class="button" type="submit">Request access</button>
-            </form>
-            <p class="fine" id="access-note" role="status"></p>
           </div>
         </div>
       </section>
     </main>
-
     <footer class="foot">
-      <div class="foot-grid">
-        <div>
-          <p class="wordmark big">Sirium</p>
-          <p>A headquarters for your work, your businesses and your AI agents.</p>
-        </div>
-        <dl class="ring">
-          <div><dt>Standing</dt><dd>The headquarters on Mac: rooms you build, live boards, a resident agent, three lights.</dd></div>
-          <div><dt>Being fitted</dt><dd>Glasses.</dd></div>
-          <div><dt>Open sky</dt><dd>The rest of this page.</dd></div>
-        </dl>
-      </div>
-      <p class="fine">
-        Sirium is in development. Every scene here is a concept, drawn live in your browser; it is not a recording of the app.
-        Figures marked <span class="sample">✱</span> are sample data.
-      </p>
+      <a class="brand" href="#top"><img src="/mark.svg" width="30" height="30" alt="" /><span class="wordmark">Sirium</span></a>
+      <p>In development for Mac and XR. This tour illustrates the vision with sample data.</p>
+      <a class="text-link read-link" href="?read">Read the tour</a>
+      <a class="text-link live-link" href="?">Interactive tour</a>
+      <a href="#top" class="text-link"
+        >Back to top <svg aria-hidden="true"><use href="#arrow" /></svg
+      ></a>
     </footer>
-
-    <button class="summon" id="summon" type="button">
-      <span class="summon-core" aria-hidden="true"></span>Call your Steward
-    </button>
-    <p class="truth" id="truth">Concept, drawn live</p>
+    <aside class="dock" aria-label="Tour controls">
+      <a class="scroll" href="#enter"><i></i>Scroll to explore</a>
+      <div class="transport">
+        <button class="circle" id="previous" type="button" aria-label="Previous chapter">
+          <svg aria-hidden="true"><use href="#arrow" /></svg>
+        </button>
+        <button class="circle" id="playback" type="button" aria-label="Play tour">
+          <svg aria-hidden="true"><use href="#play" /></svg>
+        </button>
+        <button class="circle" id="next" type="button" aria-label="Next chapter">
+          <svg aria-hidden="true"><use href="#arrow" /></svg>
+        </button>
+        <span id="truth">Interactive concept</span>
+      </div>
+      <button class="summon" id="summon" type="button" aria-label="Call Steward" aria-pressed="false">
+        <svg aria-hidden="true"><use href="#orbit" /></svg><span>Call Steward</span>
+      </button>
+      <div class="hours" role="group" aria-label="Scene lighting">
+        <button type="button" data-hour="day" aria-label="Day" aria-pressed="true" title="Day">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.4" />
+            <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2" />
+          </svg>
+          <span>Day</span>
+        </button>
+        <button type="button" data-hour="dusk" aria-label="Dusk" aria-pressed="false" title="Dusk">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 16h22M5 20h14M6 16a6 6 0 0 1 12 0M12 3v4M2 7l3 3m14 0 3-3" /></svg>
+          <span>Dusk</span>
+        </button>
+        <button type="button" data-hour="night" aria-label="Night" aria-pressed="false" title="Night">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M20.7 15A9 9 0 0 1 9 3.3 9 9 0 1 0 20.7 15Z" />
+            <path d="M17 2v6m-3-3h6" />
+          </svg>
+          <span>Night</span>
+        </button>
+      </div>
+    </aside>
     <div class="chip above" id="chip-steward" hidden><i class="s"></i><span></span></div>
     <div class="chip" id="chip-agent" hidden><i class="s waiting"></i><span>Waiting on you</span></div>
-    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

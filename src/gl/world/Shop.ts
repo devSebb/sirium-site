@@ -1,5 +1,9 @@
 import {
   BoxGeometry,
+  CanvasTexture,
+  RingGeometry,
+  SRGBColorSpace,
+  Sphere,
   Color,
   CylinderGeometry,
   EdgesGeometry,
@@ -17,6 +21,8 @@ import {
   type BufferGeometry,
   type PointLight,
 } from 'three';
+import { ui } from '../../tokens';
+import { Bounce, column, dial } from './Joinery';
 import { SalesSun } from '../instruments/SalesSun';
 import type { LookRig } from '../look/LookRig';
 import type { Building } from './Building';
@@ -39,6 +45,25 @@ const PITCH = 3.1;
 /** Where the one that failed at payment stopped. */
 const STOPPED = -29.6;
 
+// An illuminated packing slip at each face. Larger divisions stay legible down the hall.
+function parcelSurface(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const c = canvas.getContext('2d')!;
+  c.fillStyle = ui.panel;
+  c.fillRect(0, 0, 256, 256);
+  c.strokeStyle = ui.ivory;
+  c.lineWidth = 10;
+  c.strokeRect(4, 4, 248, 248);
+  c.fillStyle = ui.ivory;
+  c.fillRect(104, 0, 48, 256);
+  c.fillRect(22, 27, 64, 30);
+  for (let i = 0; i < 7; i++) c.fillRect(166 + i * 9, 192, i % 3 ? 3 : 7, 38);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 export class Shop {
   readonly group = new Group();
   readonly sun: SalesSun;
@@ -56,9 +81,11 @@ export class Shop {
   private readonly start: number;
   private readonly run: number;
   private mass = 1;
+  private readonly bounce: Bounce;
 
   constructor(rig: LookRig, building: Building) {
     const k = new Kit();
+    const bounce = this.bounce = new Bounce(rig);
     const { west, east, north, south, height } = shop;
     const roof = height + wall;
     const cols = shop.columns;
@@ -82,13 +109,25 @@ export class Shop {
     for (let i = 0; i < cols.count; i++) {
       const z = cols.first - cols.pitch * i;
       k.stone.slab(cols.x - 0.5, cols.x + 0.5, 0, 0.14, z - 0.5, z + 0.5);
-      k.stone.drum(cols.x, z, 0.14, height - 1.04, 0.4, 20, 0.34);
+      column(k, cols.x, z, 0.14, height - 1.18, 0.39);
+      bounce.stamp(cols.x, 0.005, z, 2.8, 2.7, -0.74);
       k.stone.slab(cols.x - 0.48, cols.x + 0.48, height - 1.04, height - 0.9, z - 0.48, z + 0.48);
     }
     k.concrete.slab(cols.x - 0.4, edge, height - 0.9, height, south, north);
+    k.brass.slab(cols.x - 0.43, edge, height - 0.84, height - 0.8, south, north);
+    k.walnut.slab(west, west + 0.16, height - 0.9, height - 0.4, south, north);
+    k.light.slab(west, west + 0.12, height - 0.915, height - 0.9, south, north);
+    for (const side of [-1, 1]) {
+      const x = side * 1.9;
+      k.brass.slab(x, x + 0.016, 0, 0.003, south, north);
+    }
 
     // The west wall: slits in pairs, and two boards for reading closely.
-    for (const z of [-21.2, -29.2, -37.2, -42.4]) k.slits('x', west, z, 0.5, 4.6, 1);
+    for (const z of [-21.2, -29.2, -37.2, -42.4]) {
+      k.slits('x', west, z, 0.5, 4.6, 1);
+      bounce.stamp(west + 0.002, 2.55, z, 2.5, 5.1, 0.33, Math.PI / 2);
+      bounce.stamp(west + 0.65, 0.004, z, 4, 1.1, 0.17);
+    }
     const stock = new Display(SHOP.north[0], 'working', 2.4, 960, 720, 1, SHOP.north[1]);
     stock.mesh.position.set(west + 0.07, 2.5, -25.2);
     const front = new Display(SHOP.south[0], 'working', 2.4, 960, 720, 1, SHOP.south[1]);
@@ -126,8 +165,14 @@ export class Shop {
     forms.forEach((geometry, i) => {
       const x = west + 1.5;
       const z = -22.4 - i * 4;
-      k.stone.slab(x - 0.36, x + 0.36, 0, 1.0, z - 0.36, z + 0.36);
-      k.brass.ring(x, z, 0.36, 0.34, 1.0, 1.004);
+      column(k, x, z, 0, 0.93, 0.32);
+      k.walnut.slab(x - 0.39, x + 0.39, 0.93, 0.985, z - 0.39, z + 0.39);
+      k.brass.slab(x - 0.39, x + 0.39, 0.985, 0.996, z - 0.39, z + 0.39);
+      k.frame.slab(x - 0.38, x + 0.38, 0.996, 1.01, z - 0.38, z + 0.38);
+      k.light.add(dial(x, 1.012, z, 0.25, 0.011, 48));
+      k.brass.ring(x, z, 0.312, 0.29, 1.668, 1.683);
+      bounce.stamp(x, 0.005, z, 2.1, 2.1, -0.71);
+      bounce.stamp(x, 1.014, z, 0.7, 0.7, 0.42);
       const piece = new Mesh(geometry, form);
       piece.position.set(x, 1.03, z);
       const box = new BoxGeometry(0.6, 0.66, 0.6).translate(x, 1.34, z);
@@ -137,14 +182,25 @@ export class Shop {
     });
 
     // The line down the middle, from the hub to the sun.
-    k.brass.slab(-0.02, 0.02, 0, 0.004, south, north);
-    k.light.slab(0.03, 0.04, 0, 0.004, south, north);
+    k.frame.slab(-0.30, 0.30, 0, 0.005, south, north);
+    for (const side of [-1, 1]) {
+      k.brass.slab(side * 0.3, side * 0.34, 0, 0.007, south, north);
+      k.light.slab(side * 0.24, side * 0.25, 0.005, 0.008, south, north);
+      for (let z = north; z > south + 0.2; z -= 0.3) {
+        k.brass.slab(side * 0.16, side * 0.23, 0.005, 0.008, z, z - 0.035);
+      }
+    }
+    // The stopped order is off the line, resting on its own docking ring.
+    k.brass.add(dial(this.stopped.x, 0.012, STOPPED, 0.41, 0.023));
+    k.light.add(dial(this.stopped.x, 0.013, STOPPED, 0.367, 0.01));
+    bounce.stamp(this.stopped.x, 0.014, STOPPED, 1.35, 1.35, 0.35);
     // Orders on it: parcels of light. One stopped where its payment failed; it is drawn hollow.
     const parcel = new BoxGeometry(0.42, 0.3, 0.5);
-    this.parcels = new InstancedMesh(parcel, form, PARCELS);
-    this.parcels.frustumCulled = false;
+    const envelope = lit(new MeshBasicMaterial({ transparent: true, map: parcelSurface() }), { day: 1.35, dusk: 1.4, night: 1.4 });
+    this.parcels = new InstancedMesh(parcel, envelope, PARCELS);
     this.start = hub.south - 0.6;
     this.run = PARCELS * PITCH;
+    this.parcels.boundingSphere = new Sphere(new Vector3(0, 0.2, this.start - this.run / 2), this.run / 2 + 0.5);
     const hollow = new LineSegments(new EdgesGeometry(parcel), lit(new LineBasicMaterial({ transparent: true }), { day: 1.5, dusk: 1.7, night: 1.7 }));
     hollow.position.set(this.stopped.x, 0.2, STOPPED);
     hollow.rotation.y = -0.5;
@@ -157,6 +213,16 @@ export class Shop {
     const r = shop.sun.radius;
     k.frame.add(new CylinderGeometry(r + 0.12, r + 0.12, 0.02, 96).rotateX(Math.PI / 2).translate(0, shop.sun.y, south + 0.011));
 
+    // The sun sits in a recessed bronze bezel. The hours cast a broad pool onto the end wall.
+    k.brass.add(new RingGeometry(r + 0.045, r + 0.11, 96).translate(0, shop.sun.y, south + 0.027));
+    k.brass.add(new RingGeometry(r + 0.24, r + 0.26, 96).translate(0, shop.sun.y, south + 0.02));
+    for (let i = 0; i < 24; i++) {
+      const a = i * Math.PI / 12;
+      k.brass.add(new BoxGeometry(0.02, 0.08, 0.025).translate(0, r + 0.18, 0).rotateZ(a).translate(0, shop.sun.y, south + 0.02));
+    }
+    bounce.stamp(0, shop.sun.y, south + 0.005, 8, 7.4, 0.85, 0);
+    bounce.stamp(0, 0.009, south + 0.7, 5.2, 5.8, 0.26);
+    bounce.into(this.group);
     k.into(this.group, building.finishes);
 
     this.sign = new Sign('Shop', 2.4, 0, shop.arch.top + 0.55, hub.south + 0.012, 0).lit(rig);
@@ -195,6 +261,7 @@ export class Shop {
   setMass(mass: number): void {
     if (mass === this.mass) return;
     this.mass = mass;
+    this.bounce.set(mass);
     const lines = 0.22 + 0.78 * mass;
     for (const material of this.lights) material.opacity = lines;
     this.sun.setOpacity(lines);

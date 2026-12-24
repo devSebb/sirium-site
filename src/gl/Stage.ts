@@ -1,12 +1,16 @@
 import {
   Color,
   DirectionalLight,
+  FogExp2,
   HemisphereLight,
   NeutralToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
   PMREMGenerator,
   Scene,
+  SRGBColorSpace,
+  TextureLoader,
+  type Texture,
   Vector3,
   WebGLRenderer,
 } from 'three';
@@ -34,9 +38,9 @@ interface Shot {
 
 const SHOTS: Shot[] = [
   // The approach: the door from the forecourt, then square on to it.
-  { t: 0.0, eye: [-11.0, 0.3, 36.0], look: [-11.3, 5.0, 10], fov: 38, tall: [0, 3.4, 10] },
-  { t: 0.55, eye: [-6.5, 0.5, 29.5], look: [-2.2, 3.9, 10], fov: 38, tall: [0, 3.1, 10] },
-  { t: 1.0, eye: [0, 0.8, 20.0], look: [0, 2.2, 9], fov: 38 },
+  { t: 0.0, eye: [-3.2, 1.25, 21], look: [-1.8, 2.4, 10], fov: 37, tall: [0, 3.4, 10] },
+  { t: 0.55, eye: [-1.4, 1.32, 18], look: [-0.55, 2.1, 10], fov: 38, tall: [0, 3.1, 10] },
+  { t: 1.0, eye: [0, 1.38, 15.9], look: [0, 1.9, 9], fov: 43 },
   // Enter: up the steps and through the low vault.
   { t: 1.2, eye: [0, 1.45, 12.6], look: [0, 1.75, 2], fov: 42 },
   { t: 1.38, eye: [0, 1.62, 8.0], look: [0, 1.9, -6], fov: 44 },
@@ -49,12 +53,12 @@ const SHOTS: Shot[] = [
   { t: 1.86, eye: [0.5, 1.62, 0.6], look: [-1.2, 2.6, -16], fov: 58, tall: [0, 2.6, -16] },
   { t: 2.0, eye: [0.7, 1.62, -0.2], look: [-1.0, 2.4, -16], fov: 56, tall: [0, 2.4, -16] },
   // See: down to the table, where the whole headquarters stands in small.
-  { t: 2.3, eye: [1.5, 1.62, -2.4], look: [0.9, 1.25, -6.6], fov: 44, tall: [0, 1.3, -6.4] },
-  { t: 2.62, eye: [1.7, 1.62, -3.3], look: [0.9, 1.2, -6.7], fov: 40, tall: [0, 1.3, -6.4] },
-  { t: 2.88, eye: [1.2, 1.62, -3.7], look: [0.3, 1.25, -6.6], fov: 40, tall: [0, 1.3, -6.4] },
+  { t: 2.3, eye: [1.5, 2.05, -2.4], look: [0.85, 1.25, -6.6], fov: 44, tall: [0, 1.3, -6.4] },
+  { t: 2.62, eye: [1.7, 2.26, -3.3], look: [0.75, 1.2, -6.7], fov: 40, tall: [0, 1.3, -6.4] },
+  { t: 2.88, eye: [1.2, 2.1, -3.7], look: [0.7, 1.25, -6.6], fov: 40, tall: [0, 1.3, -6.4] },
   // Ask: the Steward, before the west wall, the stair to the trading floor beside it.
-  { t: 3.06, eye: [-1.9, 1.6, -3.4], look: [-9.6, 1.42, -5.2], fov: 40, tall: [-6.0, 1.35, -3.4] },
-  { t: 3.62, eye: [-2.1, 1.6, -3.5], look: [-9.6, 1.42, -5.1], fov: 40, tall: [-6.0, 1.35, -3.4] },
+  { t: 3.06, eye: [-1.9, 1.6, -3.4], look: [-9.6, 0.62, -5.2], fov: 42, tall: [-6.0, 1.06, -3.4] },
+  { t: 3.62, eye: [-2.1, 1.6, -3.5], look: [-9.6, 0.62, -5.1], fov: 42, tall: [-6.0, 1.06, -3.4] },
   // The mind: closer.
   { t: 4.0, eye: [-3.9, 1.5, -2.9], look: [-9.6, 1.3, -2.6], fov: 36, tall: [-6.0, 1.45, -3.4] },
   { t: 4.62, eye: [-4.0, 1.5, -3.0], look: [-9.6, 1.3, -2.65], fov: 36, tall: [-6.0, 1.45, -3.4] },
@@ -65,7 +69,7 @@ const SHOTS: Shot[] = [
   { t: 5.1, eye: [-8.4, -1.4, -6.4], look: [-20.4, -6.2, -6.4], fov: 46 },
   { t: 5.18, eye: [-12.6, -4.0, -6.4], look: [-20.4, -6.2, -6.0], fov: 50 },
   { t: 5.25, eye: [-14.2, -4.38, -6.3], look: [-20.4, -6.1, -4.6], fov: 52, tall: [-20.4, -5.7, -6.4] },
-  { t: 5.35, eye: [-15.9, -4.65, -10.6], look: [-19.45, -5.9, -5.4], fov: 50, tall: [-20.4, -5.6, -6.4] },
+  { t: 5.35, eye: [-15.9, -4.65, -10.6], look: [-19.72, -5.9, -5.67], fov: 50, tall: [-20.4, -5.6, -6.4] },
   { t: 5.45, eye: [-20.6, -4.8, -11.9], look: [-18.9, -5.8, -6.4], fov: 48, tall: [-20.4, -5.5, -6.4] },
   { t: 5.54, eye: [-24.7, -4.8, -10.5], look: [-19.4, -5.8, -7.4], fov: 48, tall: [-20.4, -5.5, -6.4] },
   { t: 5.62, eye: [-25.9, -4.8, -6.2], look: [-20.4, -5.8, -7.9], fov: 48, tall: [-20.4, -5.5, -6.4] },
@@ -118,8 +122,8 @@ const SHOTS: Shot[] = [
   // And out the way you came, to see it whole behind its arch, under its new name.
   { t: 9.94, eye: [20.4, 1.62, -58.6], look: [30.0, 3.7, -58.0], fov: 54, tall: [30.0, 3.4, -58] },
   // Carry: your desk, in the glasses.
-  { t: 10.1, eye: [21.9, 1.24, -62.2], look: [20.8, 0.78, -63.8], fov: 40, tall: [20.95, 0.98, -63.7] },
-  { t: 10.7, eye: [21.72, 1.21, -62.35], look: [20.8, 0.78, -63.8], fov: 40, tall: [20.95, 0.98, -63.7] },
+  { t: 10.1, eye: [22.3, 1.49, -61.55], look: [20.52, 0.86, -63.46], fov: 40, tall: [20.95, 0.98, -63.7] },
+  { t: 10.7, eye: [22.15, 1.41, -61.65], look: [20.52, 0.86, -63.46], fov: 40, tall: [20.95, 0.98, -63.7] },
   // The ring, through the last arch.
   { t: 11.0, eye: [19.0, 1.65, -58.0], look: [16.0, 2.8, -66.0], fov: 40, tall: [18.2, 2.5, -66.0] },
   { t: 12.0, eye: [18.9, 1.68, -59.6], look: [16.1, 2.9, -66.0], fov: 40, tall: [18.2, 2.6, -66.0] },
@@ -175,6 +179,8 @@ export class Stage {
   /** When the last frame was drawn, on the frames' own clock. NaN after a rest: there is no interval to measure. */
   private last = Number.NaN;
   private massNow = 1;
+  private study?: Texture<HTMLImageElement>;
+  private readonly graphite = new Color(ui.graphite);
   private film: Finish | null = null;
   private readonly size = { width: 1, height: 1 };
 
@@ -184,7 +190,7 @@ export class Stage {
     this.rig = new LookRig(this.scheduled);
 
     const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
     // Neutral keeps a lit surface at its token colour, which is the point of having tokens.
@@ -196,14 +202,23 @@ export class Stage {
     }
 
     // What the glasses show in place of the building: a stand-in for your own room.
-    this.scene.background = new Color(ui.graphite);
+    this.scene.background = this.graphite;
+    new TextureLoader().load('/orbital/study.webp', texture => {
+      texture.colorSpace = SRGBColorSpace;
+      this.study = texture;
+      this.invalidate();
+    });
     const pmrem = new PMREMGenerator(renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
 
     const rig = this.rig;
     this.sky = new Sky(rig, { peakAzimuth: 73, peakElevation: 55, hubAzimuth: 3 });
-    this.building = new Building(rig);
+    // Warm diffuse light in the distance separates the long enfilade of arches.
+    const air = this.scene.fog = new FogExp2(0xffffff, 0.014);
+    const horizon = rig.bind(new Color(), r => r.sky.horizon);
+    rig.level({ day: 0.54, dusk: 0.24, night: 0.23 }, gain => air.color.copy(horizon).multiplyScalar(gain));
+    this.building = new Building(rig, () => this.invalidate());
     this.scene.add(this.sky.mesh, this.building.group);
 
     // Light. The sun through the colonnade, and the soft light of sky and coffers.
@@ -216,17 +231,19 @@ export class Stage {
       hemisphere.color.copy(white).lerp(skyTone, v);
       hemisphere.groundColor.copy(white).lerp(skyTone, v * 0.5).multiplyScalar(0.8);
     });
-    rig.level({ day: 1.2, dusk: 1.75, night: 2.3 }, (v) => (hemisphere.intensity = v));
+    rig.level({ day: 0.84, dusk: 1.36, night: 1.9 }, (v) => (hemisphere.intensity = v));
     this.scene.add(hemisphere);
 
     const sun = this.sun;
     rig.bind(sun.color, (r) => r.sky.sun);
-    rig.level({ day: 4.4, dusk: 2.3, night: 0.7 }, (v) => (sun.intensity = v));
+    rig.level({ day: 5.35, dusk: 3.2, night: 0.7 }, (v) => (sun.intensity = v));
     rig.level({ day: 0.8, dusk: 0.86, night: 0.35 }, (v) => (this.sunAim.x = v));
-    rig.level({ day: 0.42, dusk: 0.17, night: 0.62 }, (v) => (this.sunAim.y = v));
+    rig.level({ day: 0.32, dusk: 0.17, night: 0.62 }, (v) => (this.sunAim.y = v));
     rig.level({ day: 0.42, dusk: -0.22, night: -0.7 }, (v) => (this.sunAim.z = v));
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    const shadowSize = innerWidth < 800 ? 1024 : 2048;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    sun.shadow.radius = 2;
     sun.shadow.bias = -0.0003;
     sun.shadow.normalBias = 0.03;
     const box = sun.shadow.camera;
@@ -236,7 +253,7 @@ export class Stage {
     box.far = 200;
     this.scene.add(sun, sun.target);
 
-    rig.level({ day: 0.16, dusk: 0.12, night: 0.08 }, (v) => (this.scene.environmentIntensity = v));
+    rig.level({ day: 0.23, dusk: 0.16, night: 0.1 }, (v) => (this.scene.environmentIntensity = v));
     rig.level({ day: 1.0, dusk: 1.0, night: 1.0 }, (v) => (renderer.toneMappingExposure = v));
 
     this.pose();
@@ -248,7 +265,8 @@ export class Stage {
   }
 
   /** Where the scroll says the walk is. */
-  setGoal(t: number): void {
+  setGoal(t: number, cut = false): void {
+    if (cut) this.time = t;
     this.goal = t;
     this.invalidate();
   }
@@ -260,7 +278,11 @@ export class Stage {
   /** Steps the light by hand, as N does in Sirium. It holds until the walk next changes the light. */
   stepLight(): LightState {
     const order: LightState[] = ['day', 'dusk', 'night'];
-    this.override = order[(order.indexOf(this.rig.state) + 1) % order.length];
+    return this.setLight(order[(order.indexOf(this.rig.state) + 1) % order.length]);
+  }
+
+  setLight(light: LightState): LightState {
+    this.override = light;
     this.rig.set(this.override, this.reduced);
     this.invalidate();
     return this.override;
@@ -277,6 +299,9 @@ export class Stage {
   resize(width: number, height: number): void {
     this.size.width = width;
     this.size.height = height;
+    // Cap fragment work on Retina displays and avoid reallocating render targets on scroll.
+    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(3_000_000 / (width * height)));
+    if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.pose();
@@ -316,9 +341,11 @@ export class Stage {
     this.pose();
     for (const update of this.updaters) moving = update(dt, now / 1000) || moving;
 
-    // A trial, asked for with ?film: the parked film finish over the whole walk.
-    if (this.film) this.film.render(this.renderer, this.scene, this.camera, 1);
-    else this.renderer.render(this.scene, this.camera);
+    // Behind the opaque opening there is no reason to spend GPU time drawing the building.
+    if (this.time >= .56) {
+      if (this.film) this.film.render(this.renderer, this.scene, this.camera, 1);
+      else this.renderer.render(this.scene, this.camera);
+    }
     // Still moving: draw the next frame, and keep this one's time to measure it by.
     if (moving && !this.raf) this.raf = requestAnimationFrame(this.frame);
   };
@@ -326,10 +353,11 @@ export class Stage {
   private pose(): void {
     const t = this.time;
     const camera = this.camera;
+    this.building.atrium.show(t);
     camera.position.set(path.eye[0](t), path.eye[1](t), path.eye[2](t));
     // A tall window puts the words under the subject, so it looks straight at the subject
     // and lifts it into the upper part of the frame, as a shift lens would.
-    const tall = 1 - smoothstep(0.85, 0.98, camera.aspect);
+    const tall = 1 - smoothstep(0.95, 1.06, camera.aspect);
     this.lookTarget.set(
       lerp(path.look[0](t), path.tall[0](t), tall),
       lerp(path.look[1](t), path.tall[1](t), tall),
@@ -338,8 +366,9 @@ export class Stage {
     camera.lookAt(this.lookTarget);
     // A narrow window sees less of the room at the same angle, so open it a little.
     const narrow = Math.max(0, 1.5 - camera.aspect);
-    const fov = path.fov(t) * (1 + narrow * 0.55);
-    const shift = 0.44 * tall;
+    const desk = 1 - massAt(t);
+    const fov = path.fov(t) * (1 + narrow * (0.55 + 0.6 * desk * tall));
+    const shift = 0.39 * tall;
     if (shift > 0.001) {
       const { width, height } = this.size;
       camera.fov = (Math.atan(Math.tan((fov * Math.PI) / 360) * (1 + shift)) * 360) / Math.PI;
@@ -358,6 +387,13 @@ export class Stage {
       this.sky.setOpacity(mass);
       this.sun.castShadow = mass > 0.5;
     }
+
+    if (this.study && mass < 1) {
+      const aspect = camera.aspect / (this.study.image.width / this.study.image.height);
+      this.study.repeat.set(Math.min(1, aspect), Math.min(1, 1 / aspect));
+      this.study.offset.set((1 - this.study.repeat.x) * .53, (1 - this.study.repeat.y) / 2);
+      this.scene.background = this.study;
+    } else this.scene.background = this.graphite;
 
     // The sun, and a shadow box that travels with you.
     const direction = this.sky.sunDirection.copy(this.sunAim).normalize();

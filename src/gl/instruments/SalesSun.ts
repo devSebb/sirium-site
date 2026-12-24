@@ -10,6 +10,7 @@ import {
   Quaternion,
   RingGeometry,
   SRGBColorSpace,
+  Sphere,
   Vector3,
 } from 'three';
 import { clamp, lerp } from '../../math';
@@ -61,11 +62,27 @@ export class SalesSun {
     const inner = new Mesh(new RingGeometry(radius * 0.4, radius * 0.412, 96), lit({ day: 0.9, dusk: 1.1, night: 1.1 }));
     this.group.add(rim, inner);
 
+    // A fine scale on the rim, five marks per hour, behind the moving rays.
+    const tickCount = HOURS * 5;
+    const marks = new InstancedMesh(new PlaneGeometry(1, 1), lit({ day: 0.9, dusk: 1.2, night: 1.1 }), tickCount);
+    for (let i = 0; i < tickCount; i++) {
+      const angle = 2 * Math.PI * i / tickCount;
+      const major = i % 5 === 0;
+      const length = major ? 0.075 : 0.027;
+      const r = radius * (0.965 - length * 0.5);
+      this.turn.setFromAxisAngle(this.axis, angle);
+      this.place.set(-Math.sin(angle) * r, Math.cos(angle) * r, -0.001);
+      this.scale.set(radius * (major ? 0.012 : 0.006), radius * length, 1);
+      marks.setMatrixAt(i, this.matrix.compose(this.place, this.turn, this.scale));
+      marks.setColorAt(i, this.shade.setScalar(major ? 0.54 : 0.21));
+    }
+    this.group.add(marks);
+
     // A ray grows outward from the inner ring.
     const ray = new PlaneGeometry(1, 1);
     ray.translate(0, 0.5, 0);
     this.rays = new InstancedMesh(ray, lit({ day: 1.4, dusk: 1.55, night: 1.55 }), HOURS);
-    this.rays.frustumCulled = false;
+    this.rays.boundingSphere = new Sphere(new Vector3(), radius);
     this.group.add(this.rays);
 
     this.canvas.width = this.canvas.height = 512;
@@ -85,7 +102,7 @@ export class SalesSun {
     this.shown = progress;
     const now = lerp(8.2, 17.4, clamp(progress));
     const r0 = this.radius * 0.45;
-    const reach = this.radius * 0.5;
+    const reach = this.radius * 0.448;
     const width = ((Math.PI * 2 * r0) / HOURS) * 0.62;
     let orders = 0;
     let lit = 0;
@@ -128,7 +145,7 @@ export class SalesSun {
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
     c.fillStyle = ui.ivorySecondary;
-    c.font = '34px "Share Tech Mono", monospace';
+    c.font = '45px "Share Tech Mono", monospace';
     c.fillText('ORDERS TODAY', 256, 150);
     c.fillStyle = ui.ivory;
     c.font = '190px "Share Tech Mono", monospace';

@@ -10,9 +10,11 @@ import {
   type Material,
   type Texture,
 } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { clamp } from '../../math';
 import type { LookRig } from '../look/LookRig';
 import { Batch } from './kit';
+import { Bounce } from './Joinery';
 
 /**
  * A room you ask for, drawn where it will stand.
@@ -46,6 +48,7 @@ export class DrawnRoom {
   private readonly edges: Edge[][] = [];
   private readonly lines: InstancedMesh;
   private readonly solids: Material[] = [];
+  private readonly bounce: Bounce;
   private readonly solidGroup = new Group();
   private readonly matrix = new Matrix4();
   private readonly tips: (Vector3 | null)[] = [];
@@ -56,7 +59,7 @@ export class DrawnRoom {
   private shown = 1;
 
   /** `wall` is the building's own concrete, so what is drawn here is made of the same stuff. */
-  constructor(rig: LookRig, furniture: Box[], wall?: Texture) {
+  constructor(rig: LookRig, furniture: Box[], wall?: Texture, millwork?: (batches: Record<Finish, Batch>, bounce: Bounce) => void) {
     // Each piece goes to one pen, whole. A pen draws its pieces' plans, then their uprights, then their tops.
     const phases: [Vector3, Vector3][][][] = [];
     for (let pen = 0; pen < PENS; pen++) phases.push([[], [], []]);
@@ -121,17 +124,30 @@ export class DrawnRoom {
     rig.bind(tint('frame'), (r) => r.frame);
     rig.bind(tint('brass'), (r) => r.inlayBrass);
     rig.bind(lit.color, (r) => r.cofferPanel);
-    const batches = new Map<Finish, Batch>();
+    const batches = { concrete: new Batch(), stone: new Batch(), walnut: new Batch(), felt: new Batch(), frame: new Batch(), brass: new Batch(), light: new Batch() };
+    const bounce = this.bounce = new Bounce(rig);
     for (const [x0, x1, y0, y1, z0, z1, finish] of furniture) {
-      let batch = batches.get(finish);
-      if (!batch) batches.set(finish, (batch = new Batch()));
-      batch.slab(x0, x1, y0, y1, z0, z1);
+      if (finish === 'felt' && y1 - y0 > 0.06) {
+        batches.felt.add(new RoundedBoxGeometry(x1 - x0, y1 - y0, z1 - z0, 1, 0.048)
+          .translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
+      } else {
+        batches[finish].slab(x0, x1, y0, y1, z0, z1);
+      }
+      if (y0 <= 0.03 && y1 > 0.15) {
+        bounce.stamp((x0 + x1) / 2, 0.015, (z0 + z1) / 2, x1 - x0 + 1.8, z1 - z0 + 1.8, -0.72);
+      }
     }
-    for (const [finish, batch] of batches) {
+    // Small details only resolve once the model becomes solid. The five pens draw the structure.
+    millwork?.(batches, bounce);
+    bounce.into(this.solidGroup);
+    for (const finish of Object.keys(finishes) as Finish[]) {
+      if (batches[finish].empty) {
+        finishes[finish].dispose();
+        continue;
+      }
       this.solids.push(finishes[finish]);
-      this.solidGroup.add(batch.mesh(finishes[finish], false));
+      this.solidGroup.add(batches[finish].mesh(finishes[finish], false));
     }
-    for (const finish of Object.keys(finishes) as Finish[]) if (!batches.has(finish)) finishes[finish].dispose();
     this.group.add(this.solidGroup);
     this.set(0, 0);
   }
@@ -192,12 +208,13 @@ export class DrawnRoom {
   }
 
   private fade(): void {
-    // Once the room is real the drawing rests: a trace of it stays on the edges, and stays in the glasses.
+    // Ink gives way to furniture as the boards come on.
     const lines = this.lines.material as MeshBasicMaterial;
-    lines.opacity = (1 - 0.72 * this.solid) * this.shown;
-    this.lines.visible = this.drawn > 0 && this.shown > 0.004;
+    lines.opacity = (1 - this.solid) * this.shown;
+    this.lines.visible = this.drawn > 0 && lines.opacity > 0.004;
     const amount = this.solid * this.mass * this.shown;
     this.solidGroup.visible = amount > 0.004;
+    this.bounce.set(amount);
     const whole = amount > 0.999;
     for (const material of this.solids) {
       if (material.transparent === whole) {

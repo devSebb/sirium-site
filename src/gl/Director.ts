@@ -162,6 +162,7 @@ export class Director {
   private readonly v = new Vector3();
   private readonly offered = new Vector3();
   private readonly forward = new Vector3();
+  private readonly across = new Vector3();
   private readonly sunColour = new Color();
   private readonly agentTone = new Color();
   private night = 0;
@@ -200,6 +201,11 @@ export class Director {
     stage.add((dt, time) => this.update(dt, time));
   }
 
+  /** Snap all moving objects together on a direct chapter change. */
+  cut(): void {
+    this.first = true;
+  }
+
   setReducedMotion(reduced: boolean): void {
     this.reduced = reduced;
     this.companion.setReducedMotion(reduced);
@@ -229,8 +235,18 @@ export class Director {
   }
 
   /** You call it. It comes to you, wherever it was, and stays until you walk on. */
+  get canSummon(): boolean {
+    const t = this.stage.time;
+    const incline = this.stage.camera.getWorldDirection(this.forward).y;
+    return t > 1.02 && t < 9.86 && Math.abs(incline) < .56;
+  }
+
+  get summoned(): boolean {
+    return Number.isFinite(this.summonedAt);
+  }
+
   summon(): void {
-    this.summonedAt = this.stage.time;
+    this.summonedAt = this.summoned ? Number.NaN : this.stage.time;
     this.stage.invalidate();
   }
 
@@ -240,7 +256,7 @@ export class Director {
     const camera = stage.camera;
     const mass = stage.mass;
     const onDesk = t > 9.97 && t < 10.9;
-    if (Math.abs(t - this.summonedAt) > 0.08 || onDesk) this.summonedAt = Number.NaN;
+    if (Math.abs(t - this.summonedAt) > 0.08 || onDesk || !this.canSummon) this.summonedAt = Number.NaN;
     const summoned = !Number.isNaN(this.summonedAt);
     const swapping = time < this.swapUntil;
     let moving = swapping || time < this.approvedAt + 2.4;
@@ -269,6 +285,12 @@ export class Director {
       this.forward.y = 0;
       this.forward.normalize();
       this.v.copy(camera.position).addScaledVector(this.forward, 2.3);
+      // Leave the copy side of the frame clear. Portrait puts the text below the figure.
+      if (camera.aspect > 1) {
+        const side = (t > 1.8 && t < 3.96) || (t >= 6 && t < 7) || t >= 8 ? -1 : 1;
+        this.across.set(1, 0, 0).applyQuaternion(camera.quaternion);
+        this.v.addScaledVector(this.across, side * Math.min(.62, camera.aspect * .32));
+      }
       const floor = t < 1.4 ? ground : Math.max(camera.position.y - 1.62, PIT);
       companion.setGoal(this.v.x, floor, this.v.z, 1, floor);
     } else {
@@ -301,6 +323,9 @@ export class Director {
     companion.setGhost(1 - mass);
     companion.setSun(stage.sky.sunDirection, this.sunColour);
 
+    if (this.first || this.reduced) companion.snap();
+    else moving = companion.update(dt, time) || moving;
+
     // The one that waits on you is held out toward you, between the Steward and where you stand.
     this.v.copy(camera.position).sub(companion.heart).setY(0).normalize();
     this.offered.copy(companion.heart).addScaledVector(this.v, 0.42 * companion.scale);
@@ -310,7 +335,8 @@ export class Director {
 
     // Where its agents are. At the table each keeps one room of the model;
     // in a room they go to that room's work; in the last arch they draw.
-    const atTable = t >= 2.12 && t < 4.9;
+    attendants.followWalk(t);
+    const atTable = t >= 2.12 && t < 2.96;
     const asking = t >= 2.96 && t < 4.9 && !this.approved;
     for (let i = 0; i < STANDING; i++) {
       let place: Vector3 | null = null;
@@ -329,7 +355,7 @@ export class Director {
     }
     // Amber is for what needs you: the release until you approve it, the line the market crossed, the order that stopped.
     attendants.setWaiting(0, crossed);
-    attendants.setWaiting(1, t >= 2.12 && !this.approved);
+    attendants.setWaiting(1, !this.approved && (atTable || asking || (inRow && Math.abs(camera.position.z - PLAN.doors.rooms[0]) < 3.2)));
     attendants.setWaiting(2, inShop);
     attendants.setTone(this.agentTone, this.night);
 
@@ -344,12 +370,10 @@ export class Director {
     }
 
     if (this.first || this.reduced) {
-      companion.snap();
       attendants.snap(companion.heart, companion.yaw, companion.scale);
       yours.snap();
       this.first = false;
     } else {
-      moving = companion.update(dt, time) || moving;
       moving = attendants.update(dt, companion.heart, companion.yaw, companion.scale) || moving;
       moving = yours.update(dt) || moving;
     }

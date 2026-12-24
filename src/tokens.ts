@@ -1,7 +1,7 @@
 /**
  * Warm Brutalism Orbital, web tier.
  *
- * Every value here is copied from Sirium's design contract (the app's DESIGN.md)
+ * The landing page adapts the daylight and stone of Sirium's design contract (the app's DESIGN.md)
  * and its look tokens (warm-brutalism.json). Cite a role; do not retype a hex elsewhere.
  */
 
@@ -45,18 +45,18 @@ export interface LookRoles {
 
 export const look: Record<LightState, LookRoles> = {
   day: {
-    concreteWall: '#A39E95',
-    concreteFloor: '#8E8A83',
-    cofferPanel: '#FFF4E0',
+    concreteWall: '#BBA387',
+    concreteFloor: '#9C8977',
+    cofferPanel: '#FFE8B9',
     slitLight: '#FFF0D0',
     inlayBrass: '#C9A45C',
     inlayLight: '#F3E0B8',
     walnut: '#5A3A26',
     brass: '#B08D57',
-    felt: '#B0603C',
-    stonePale: '#C9C4BA',
+    felt: '#864529',
+    stonePale: '#D3B999',
     frame: '#3A3836',
-    leaf: '#4B7A52',
+    leaf: '#445837',
     hermesCore: '#7DF5C4',
     hermesShell: '#E2D6C4',
     sky: {
@@ -64,15 +64,15 @@ export const look: Record<LightState, LookRoles> = {
       mid: '#C6D5DC',
       horizon: '#E9ECE4',
       ground: '#6A8A5A',
-      sun: '#FFF1D6',
+      sun: '#FFDEA9',
       ring: '#EFE8DC',
       ringShade: '#8FA8C8',
       spire: '#A59C8E',
-      lights: '#FFF4E0',
+      lights: '#FFE8B9',
     },
   },
   dusk: {
-    concreteWall: '#8F8A83',
+    concreteWall: '#9A826E',
     concreteFloor: '#7D7973',
     cofferPanel: '#FFE6C4',
     slitLight: '#FFE2C4',
@@ -80,16 +80,16 @@ export const look: Record<LightState, LookRoles> = {
     inlayLight: '#F3E0B8',
     walnut: '#5A3A26',
     brass: '#B08D57',
-    felt: '#B0603C',
+    felt: '#864529',
     stonePale: '#B3AEA5',
     frame: '#3A3836',
-    leaf: '#4B7A52',
+    leaf: '#445837',
     hermesCore: '#7DF5C4',
     hermesShell: '#E2D6C4',
     sky: {
       top: '#2B2350',
       mid: '#C46A8A',
-      horizon: '#FFC9A0',
+      horizon: '#F6A47B',
       ground: '#2F4A40',
       sun: '#FFD9A0',
       ring: '#F4E6D8',
@@ -99,7 +99,7 @@ export const look: Record<LightState, LookRoles> = {
     },
   },
   night: {
-    concreteWall: '#4A4750',
+    concreteWall: '#4D4446',
     concreteFloor: '#3C3A3E',
     cofferPanel: '#A8CBE0',
     slitLight: '#BFF5E1',

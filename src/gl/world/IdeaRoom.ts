@@ -3,7 +3,8 @@ import { Constellation } from '../instruments/Constellation';
 import type { LookRig } from '../look/LookRig';
 import type { Building } from './Building';
 import { Display, IDEA } from './Displays';
-import { archWall, Kit, Sign } from './kit';
+import { Bounce, dial } from './Joinery';
+import { archWall, eyedSlab, Kit, Sign } from './kit';
 import { PLAN } from './Plan';
 
 /**
@@ -30,9 +31,11 @@ export class IdeaRoom {
   private readonly displays: Display[] = [];
   private readonly sign: Sign;
   private mass = 1;
+  private readonly bounce: Bounce;
 
   constructor(rig: LookRig, building: Building) {
     const k = new Kit();
+    const bounce = this.bounce = new Bounce(rig);
     const { x, z, half, height } = idea;
     const out = half + wall;
     const roof = height + wall;
@@ -48,8 +51,9 @@ export class IdeaRoom {
     k.concrete.slab(x - half, x + half, -0.3, roof, z + half, z + out);
     k.concrete.slab(x - half, x + half, -0.3, roof, z - out, z - half);
     // The roof, open in the middle, with a curb round the opening.
-    k.concrete.ring(x, z, out, OPENING, height, roof);
-    k.concrete.ring(x, z, OPENING + 0.3, OPENING, height - 0.5, height);
+    k.concrete.add(eyedSlab(x - out, x + out, z - out, z + out, height, wall, x, z, OPENING));
+    k.brass.add(new RingGeometry(OPENING, OPENING + 0.15, 96).rotateX(Math.PI / 2).translate(x, height - 0.016, z));
+    k.light.add(new RingGeometry(OPENING + 0.18, OPENING + 0.2, 96).rotateX(Math.PI / 2).translate(x, height - 0.01, z));
 
     // A gallery over each way in: you enter low, and the room is released above you.
     const g = idea.gallery;
@@ -62,6 +66,18 @@ export class IdeaRoom {
         k.brass.slab(inner - 0.015, inner + 0.015, g, g + 0.88, post - 0.015, post + 0.015);
       }
       k.light.slab(inner - 0.004 * side, inner, g - 0.2, g - 0.17, z - half, z + half);
+      k.walnut.slab(inner - 0.055, inner + 0.055, g + 0.92, g + 0.974, z - half, z + half);
+      for (let i = -9; i <= 9; i++) {
+        const u = z + i * 0.48;
+        k.frame.slab(inner, inner + side * idea.deep, g - 0.25, g - 0.2, u - 0.04, u + 0.04);
+      }
+      const face = x + side * half;
+      for (const offset of [-3.3, -1.1, 1.1, 3.3]) {
+        const at = z + offset;
+        k.brass.slab(face, face - side * 0.044, g, height, at - 0.024, at + 0.024);
+      }
+      k.slits('x', face, z, 4.6, 10.5, -side, 0.052, 0.22);
+      bounce.stamp(face - side * 0.01, 7.5, z, 3.4, 8.9, 0.24, -side * Math.PI / 2);
     }
 
     // The floor under the opening, marked in brass.
@@ -71,9 +87,12 @@ export class IdeaRoom {
     dot.rotateX(-Math.PI / 2);
     dot.translate(x, 0.005, z);
     k.brass.add(dot);
+    k.brass.add(dial(x, 0.005, z, 1.74, 0.018));
+    k.brass.add(dial(x, 0.005, z, 1.86, 0.012));
     // A bench under the wall, to sit and look up from.
     k.stone.slab(x - 1.5, x + 1.5, 0, 0.36, z - half, z - half + 0.6);
-    k.felt.slab(x - 1.5, x + 1.5, 0.36, 0.44, z - half, z - half + 0.6);
+    for (let i = -1; i <= 1; i++) k.felt.slab(x + i - 0.49, x + i + 0.49, 0.36, 0.44, z - half, z - half + 0.6);
+    bounce.stamp(x, 0.008, z - half + 0.5, 5, 2, -0.85);
 
     // Slits in pairs: tall ones inside, and on the faces the garden sees.
     for (const at of [x - 3.7, x + 3.7]) k.slits('z', z - half, at, 3.4, 10.8, 1);
@@ -83,6 +102,23 @@ export class IdeaRoom {
     }
     k.slits('z', z - out, x, 1.2, 11, -1, 0.12, 0.5);
     k.slits('z', z + out, x, 1.2, 11, 1, 0.12, 0.5);
+
+    // A recessed astronomical dial behind the notes, like a bronze astrolabe.
+    const face = z + half;
+    const centre = height * 0.5;
+    k.frame.slab(x - half + 0.19, x + half - 0.19, 0.3, height - 0.3, face - 0.016, face);
+    for (const r of [1.5, 2.8, 4, 4.22]) {
+      k.brass.add(new RingGeometry(r - 0.012, r, 128).rotateY(Math.PI).translate(x, centre, face - 0.022));
+    }
+    for (let i = 0; i < 96; i++) {
+      const length = i % 4 ? 0.07 : 0.17;
+      k.brass.add(new BoxGeometry(0.014, length, 0.01).translate(0, 4.2 - length / 2, 0).rotateZ(i * Math.PI / 48).translate(x, centre, face - 0.024));
+    }
+    for (const side of [-1, 1]) {
+      const u = x + side * (half - 0.2);
+      k.brass.slab(u - 0.04, u + 0.04, 0.24, height - 0.24, face - 0.06, face);
+    }
+    bounce.into(this.group);
 
     // The wall of notes: the north wall, floor to roof.
     this.notes = new Constellation(rig, half * 2 - 0.8, height - 1.3, true);
@@ -137,6 +173,7 @@ export class IdeaRoom {
   setMass(mass: number): void {
     if (mass === this.mass) return;
     this.mass = mass;
+    this.bounce.set(mass);
     const lines = 0.22 + 0.78 * mass;
     this.notes.setOpacity(lines);
     this.sign.material.opacity = lines;
