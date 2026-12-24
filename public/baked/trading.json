@@ -1,0 +1,29 @@
+{
+  "signature": "1024x512-87-26f14ace",
+  "width": 1024,
+  "height": 512,
+  "samples": 768,
+  "bounces": 6,
+  "groups": [
+    {
+      "name": "coffers",
+      "file": "trading-coffers.webp",
+      "scale": 1.5978697538375854
+    },
+    {
+      "name": "slits",
+      "file": "trading-slits.webp",
+      "scale": 0.25925490260124207
+    },
+    {
+      "name": "screens",
+      "file": "trading-screens.webp",
+      "scale": 0.042058151215314865
+    },
+    {
+      "name": "day",
+      "file": "trading-day.webp",
+      "scale": 1.6713429689407349
+    }
+  ]
+}

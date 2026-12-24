@@ -1,0 +1,21 @@
+{
+  "name": "sirium-site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The Sirium landing page. Warm Brutalism Orbital, web tier.",
+  "scripts": {
+    "dev": "vite --port 5199 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5199 --strictPort",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

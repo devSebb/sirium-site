@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" data-light="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sirium — Walk into your work</title>
+    <meta name="description" content="Sirium is a headquarters for everything you run: your work, your businesses and your AI agents, as one place you can walk through. In development for Mac and XR." />
+    <meta name="theme-color" content="#1b1a18" />
+    <link rel="preload" href="/fonts/Michroma-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/archive/first-walk/src/styles/site.css" />
+    <script>document.documentElement.classList.add('live');</script>
+  </head>
+  <body>
+    <a class="skip" href="#enter">Skip to the walk</a>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <header class="bar">
+      <a class="brand" href="#top" aria-label="Sirium, back to the door">
+        <svg class="mark" viewBox="-176 -164 352 336" aria-hidden="true">
+          <path data-step="6" d="M-72 40V-88a72 72 0 0 1 144 0V40Z" />
+          <rect data-step="5" x="-84" y="52" width="168" height="8" />
+          <rect data-step="4" x="-100" y="68" width="200" height="12" />
+          <rect data-step="3" x="-120" y="90" width="240" height="17" />
+          <rect data-step="2" x="-144" y="119" width="288" height="22" />
+          <rect data-step="1" x="-172" y="154" width="344" height="14" />
+        </svg>
+        <span class="wordmark">Sirium</span>
+      </a>
+      <nav class="steps" aria-label="The walk">
+        <a href="#enter" data-step="1"><span>01</span><b>Enter</b></a>
+        <a href="#see" data-step="2"><span>02</span><b>See</b></a>
+        <a href="#ask" data-step="3"><span>03</span><b>Ask</b></a>
+        <a href="#rooms" data-step="4"><span>04</span><b>Build</b></a>
+        <a href="#carry" data-step="5"><span>05</span><b>Carry</b></a>
+      </nav>
+      <div class="bar-end">
+        <button class="hour" id="hour" type="button" title="Step the light (N)">
+          <span class="hour-mark" aria-hidden="true"></span><span id="hour-word">Day</span>
+        </button>
+        <a class="button small" href="#access">Request access</a>
+      </div>
+    </header>
+
+    <main>
+      <section id="top" class="act hero is-on" data-act="0" data-step="0">
+        <div class="pin">
+          <div class="hero-copy">
+            <p class="eyebrow">A headquarters for everything you run</p>
+            <h1>Walk into<br />your work.</h1>
+            <p class="lede">
+              Sirium turns your businesses, your projects and your AI agents into one place you can walk through.
+              You stop opening tabs. You open a door.
+            </p>
+            <p class="actions">
+              <a class="button" href="#access">Request access</a>
+              <a class="quiet" href="#enter">Five steps to the door <span aria-hidden="true">↓</span></a>
+            </p>
+            <p class="fine">In development for Mac and XR.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="enter" class="act" data-act="1" data-step="1">
+        <div class="pin">
+          <article class="slab">
+            <p class="count">01 <span>Enter</span></p>
+            <h2>Your work has an address.</h2>
+            <p>
+              Finance, code, the shop, the agents doing the work: each has a room, and the rooms stay where you put them.
+              The building runs on your own machine and keeps your data there.
+            </p>
+            <p class="aside">Your Steward is waiting inside. From here on, it goes where you go.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="see" class="act" data-act="2" data-step="2">
+        <div class="pin">
+          <article class="slab right">
+            <p class="count">02 <span>See</span></p>
+            <h2>Know before you ask.</h2>
+            <p>
+              Every wall is a live board. What came in overnight, what finished, what failed.
+              One colour means one thing everywhere, and it never comes without its word.
+            </p>
+            <ul class="states" aria-label="The five states">
+              <li><i class="s working"></i>Working</li>
+              <li><i class="s waiting"></i>Waiting on you</li>
+              <li><i class="s stale"></i>Stale</li>
+              <li><i class="s disconnected"></i>Disconnected</li>
+              <li><i class="s unbound"></i>Unbound</li>
+            </ul>
+            <p class="fine"><span class="sample">✱</span> marks sample figures. Yours come from the tools you bind.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="ask" class="act" data-act="3" data-step="3">
+        <div class="pin">
+          <article class="slab right">
+            <p class="count">03 <span>Ask</span></p>
+            <h2 class="said">“What happened overnight, and what needs me?”</h2>
+            <p>
+              Your Steward answers for the whole building. The small lights around it are your other agents:
+              one light, one agent at work. Hand it a job too big for one and it raises a team.
+            </p>
+            <div class="answer" aria-live="polite">
+              <p class="answer-line"><span class="sample">✱</span> Revenue is up. Two assignments finished. One order failed at payment.</p>
+              <p class="answer-line" id="needs">One thing needs you: release 2.4 is ready to ship.</p>
+              <button class="approve" id="approve" type="button">
+                <span class="approve-fill" aria-hidden="true"></span>
+                <span class="approve-word" id="approve-word">Hold to approve</span>
+              </button>
+            </div>
+            <p class="fine">Agents propose. Only you approve.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="mind" class="act" data-act="4" data-step="3">
+        <div class="pin">
+          <article class="slab">
+            <p class="count">03 <span>Ask</span></p>
+            <h2>The mind is yours to choose.</h2>
+            <p>
+              The Steward is a body, not a brand of AI. Connect the model you trust, and change it the day a better one arrives.
+              The building, the boards and everything it has learned about your work stay put.
+            </p>
+            <fieldset class="minds">
+              <legend>Seat a mind</legend>
+              <label><input type="radio" name="mind" value="cloud" checked /><span>A cloud model</span></label>
+              <label><input type="radio" name="mind" value="local" /><span>A model on your machine</span></label>
+              <label><input type="radio" name="mind" value="next" /><span>The next one</span></label>
+            </fieldset>
+            <p class="fine">It answers to the name you give it. It ships as Hermes.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="rooms" class="act room" data-act="5" data-step="4">
+        <div class="pin">
+          <article class="slab">
+            <p class="count">04 <span>Build</span></p>
+            <h2>The trading room.</h2>
+            <p>
+              Every venture gets a room, and this is the one for your money. Positions, a watchlist and the day’s candles
+              on one wall. An agent watches through the night and wakes you only when price crosses a line you drew.
+            </p>
+            <p class="fine">It never trades. It asks.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="shop" class="act room" data-act="6" data-step="4">
+        <div class="pin">
+          <article class="slab">
+            <p class="count">04 <span>Build</span></p>
+            <h2>The shop.</h2>
+            <p>
+              Orders as they land, stock as it runs down, the storefront as your customers see it.
+              When a payment fails, an agent is on it before you look.
+            </p>
+            <p class="fine">It brings you only the decision that is yours.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="ideas" class="act room" data-act="7" data-step="4">
+        <div class="pin">
+          <article class="slab">
+            <p class="count">04 <span>Build</span></p>
+            <h2>The idea room.</h2>
+            <p>
+              Leave a note, a sketch, a voice memo. Agents read around it, and it grows on the wall while you are elsewhere.
+            </p>
+            <p class="fine">When one is ripe, it earns a room of its own.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="build" class="act" data-act="8" data-step="4">
+        <div class="pin">
+          <article class="slab right">
+            <p class="count">04 <span>Build</span></p>
+            <h2>Ask for a room. Watch it drawn.</h2>
+            <p>
+              The next bay is empty, and it is yours. Say what you need: a launch room, a quiet library, a wall for one client.
+              Your agents lay it out in front of you. Then you can move every wall.
+            </p>
+            <ul class="rooms" aria-label="Rooms you could ask for">
+              <li>Engineering</li>
+              <li>Studio</li>
+              <li>Library</li>
+              <li>Inbox</li>
+              <li>Research</li>
+              <li>Support</li>
+              <li>One client</li>
+              <li class="yours">Anything you can describe</li>
+            </ul>
+            <p class="fine">A new board starts Unbound, and says so, until you give it a source.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="carry" class="act" data-act="9" data-step="5">
+        <div class="pin">
+          <article class="slab">
+            <p class="count">05 <span>Carry</span></p>
+            <h2>Then take it with you.</h2>
+            <p>
+              Put on your glasses and the concrete falls away. What stays is the light:
+              your boards, your agents, and your Steward, standing on your own desk.
+            </p>
+            <p class="fine">Glasses view, simulated here. In development for XR.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="access" class="act close" data-act="10" data-step="6">
+        <div class="pin">
+          <div class="close-copy">
+            <p class="eyebrow">The Orbital</p>
+            <h2>The most useful game you’ll ever own.</h2>
+            <p class="lede">
+              Part of the ring is still open to the sky. So is Sirium. Leave your address and we will write when there is a door for you.
+            </p>
+            <form class="access" id="access-form" novalidate>
+              <label class="visually-hidden" for="email">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+              <button class="button" type="submit">Request access</button>
+            </form>
+            <p class="fine" id="access-note" role="status"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-grid">
+        <div>
+          <p class="wordmark big">Sirium</p>
+          <p>A headquarters for your work, your businesses and your AI agents.</p>
+        </div>
+        <dl class="ring">
+          <div><dt>Standing</dt><dd>The headquarters on Mac: rooms you build, live boards, a resident agent, three lights.</dd></div>
+          <div><dt>Being fitted</dt><dd>Glasses.</dd></div>
+          <div><dt>Open sky</dt><dd>The rest of this page.</dd></div>
+        </dl>
+      </div>
+      <p class="fine">
+        Sirium is in development. Every scene here is a concept, drawn live in your browser; it is not a recording of the app.
+        Figures marked <span class="sample">✱</span> are sample data.
+      </p>
+    </footer>
+
+    <button class="summon" id="summon" type="button">
+      <span class="summon-core" aria-hidden="true"></span>Call your Steward
+    </button>
+    <p class="truth" id="truth">Concept, drawn live</p>
+    <div class="chip above" id="chip-steward" hidden><i class="s"></i><span></span></div>
+    <div class="chip" id="chip-agent" hidden><i class="s waiting"></i><span>Waiting on you</span></div>
+    <script type="module" src="/archive/first-walk/src/main.ts"></script>
+  </body>
+</html>

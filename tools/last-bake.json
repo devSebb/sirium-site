@@ -1,0 +1,33 @@
+{
+  "texels": 197978,
+  "triangles": 2635,
+  "seconds": 301.92480000001194,
+  "files": {
+    "trading-coffers.webp": 16238,
+    "trading-slits.webp": 21218,
+    "trading-screens.webp": 54426,
+    "trading-day.webp": 15888
+  },
+  "groups": [
+    {
+      "name": "coffers",
+      "scale": 1.5978697538375854,
+      "mean": 0.39272358747815606
+    },
+    {
+      "name": "slits",
+      "scale": 0.25925490260124207,
+      "mean": 0.02668328494923468
+    },
+    {
+      "name": "screens",
+      "scale": 0.042058151215314865,
+      "mean": 0.015207975543280261
+    },
+    {
+      "name": "day",
+      "scale": 1.6713429689407349,
+      "mean": 0.38883802987840155
+    }
+  ]
+}

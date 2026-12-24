@@ -1,0 +1,892 @@
+/*
+ * Sirium, the page. Two materials:
+ * the world behind (warm concrete, drawn live), and the instruments in front
+ * (graphite, ivory, brass: the Workspace palette). Tokens only; no new colours.
+ */
+@font-face {
+  font-family: 'Michroma';
+  src: url('/fonts/Michroma-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  src: url('/fonts/ShareTechMono-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --graphite: #1b1a18;
+  --panel: #292624;
+  --panel-deep: #201e1c;
+  --ivory: #f4eee3;
+  --ivory-2: #ddd5c8;
+  --brass: #c5a875;
+  --brass-pressed: #a88a56;
+  --ink: #161412;
+  --working: #39c7a8;
+  --waiting: #f2be62;
+  --stale: #ba91c8;
+  --disconnected: #77808d;
+  --unbound: #4f737c;
+  --mint: #7df5c4;
+  --sample: #f7f3ff;
+
+  --sign: 'Michroma', 'Eurostile', 'Arial Black', sans-serif;
+  --read: 'Share Tech Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --text: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --edge: clamp(1.25rem, 4vw, 3.5rem);
+  --bar: 3.75rem;
+  /* Type set straight on the scene takes its colour from the hour. */
+  --on-scene: var(--ivory);
+  --on-scene-2: var(--ivory-2);
+}
+html.ready[data-light='day'] {
+  --on-scene: var(--ink);
+  --on-scene-2: #2e2a26;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--graphite);
+  color: var(--ivory);
+  font-family: var(--text);
+  font-size: 100%;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: hidden;
+}
+h1,
+h2,
+p,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+a {
+  color: inherit;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 3px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  padding: 0.6rem 0.9rem;
+  background: var(--ivory);
+  color: var(--ink);
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+html.ready #stage {
+  opacity: 1;
+}
+
+/* ---------- The lintel ---------- */
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0 var(--edge);
+  background: rgb(27 26 24 / 0.9);
+  border-bottom: 1px solid rgb(244 238 227 / 0.1);
+}
+.brand {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+/* The mark is the walk: five steps, then the door. Each lights as you pass it. */
+.brand .mark {
+  width: 1.75rem;
+  height: 1.67rem;
+  fill: var(--ivory);
+}
+html.live .brand .mark > * {
+  opacity: 0.34;
+  transition: opacity 0.35s ease;
+}
+html.live .brand .mark > .lit {
+  opacity: 1;
+}
+.wordmark {
+  font-family: var(--sign);
+  font-size: 0.95rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+.steps {
+  display: flex;
+  gap: clamp(0.9rem, 2.2vw, 2.2rem);
+}
+.steps a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  text-decoration: none;
+  color: rgb(244 238 227 / 0.58);
+  border-bottom: 2px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.steps a span {
+  font-family: var(--read);
+  font-size: 0.72rem;
+}
+.steps a b {
+  font-family: var(--sign);
+  font-weight: 400;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.steps a:hover,
+.steps a.done {
+  color: var(--ivory);
+}
+.steps a.now {
+  color: var(--ivory);
+  border-color: var(--ivory);
+}
+.bar-end {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hour {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.2rem;
+  border: 0;
+  background: none;
+  font-family: var(--read);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ivory-2);
+  cursor: pointer;
+}
+.hour:hover {
+  color: var(--ivory);
+}
+.hour-mark {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--ivory);
+  background: linear-gradient(90deg, var(--ivory) 0 100%, transparent 0);
+  transition: background 0.6s ease;
+}
+html[data-light='dusk'] .hour-mark {
+  background: linear-gradient(90deg, var(--ivory) 0 50%, transparent 50%);
+}
+html[data-light='night'] .hour-mark {
+  background: linear-gradient(90deg, var(--ivory) 0 0%, transparent 0);
+}
+
+.button {
+  display: inline-block;
+  padding: 1rem 1.5rem;
+  border: 0;
+  background: var(--brass);
+  color: var(--ink);
+  font-family: var(--sign);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.button:hover {
+  background: #d3b988;
+}
+.button:active {
+  background: var(--brass-pressed);
+}
+.button.small {
+  padding: 0.7rem 1rem;
+  font-size: 0.62rem;
+}
+
+/* ---------- Acts ---------- */
+.act {
+  position: relative;
+  padding: 5rem var(--edge);
+}
+.pin + .pin {
+  margin-top: 2rem;
+}
+.act.hero {
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 12svh;
+}
+.eyebrow,
+.count {
+  font-family: var(--read);
+  font-size: 0.86rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.count {
+  color: var(--brass);
+  margin-bottom: 1.1rem;
+}
+.count span {
+  margin-left: 0.6rem;
+  color: var(--ivory-2);
+}
+h1,
+h2 {
+  font-family: var(--sign);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: clamp(2.1rem, 4.5vw, 4.9rem);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  margin: 1.1rem 0 1.5rem;
+}
+.lede {
+  max-width: 31rem;
+  font-size: clamp(1.02rem, 1.25vw, 1.2rem);
+  line-height: 1.55;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 2rem 0 1.1rem;
+}
+.quiet {
+  font-family: var(--read);
+  font-size: 0.86rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-underline-offset: 0.35em;
+}
+.fine {
+  font-family: var(--read);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  opacity: 0.86;
+}
+.sample {
+  color: var(--sample);
+}
+.hero-copy,
+.close-copy {
+  color: var(--on-scene);
+  transition: color 0.6s ease;
+}
+.hero-copy .lede,
+.close-copy .lede {
+  color: var(--on-scene-2);
+  transition: color 0.6s ease;
+}
+html.ready[data-light='day'] .hero-copy .quiet,
+html.ready[data-light='day'] .hero-copy .fine {
+  color: var(--ink);
+}
+
+/* A slab: an instrument panel, like the boards on the wall. */
+.slab {
+  width: min(31rem, 100%);
+  padding: 1.9rem 2rem 1.7rem;
+  background: rgb(32 30 28 / 0.95);
+  border-top: 3px solid var(--brass);
+  color: var(--ivory-2);
+}
+.slab h2 {
+  color: var(--ivory);
+  font-size: clamp(1.12rem, 1.55vw, 1.42rem);
+  line-height: 1.32;
+  letter-spacing: 0.03em;
+  margin-bottom: 1rem;
+}
+.slab h2.said {
+  text-transform: none;
+  font-family: var(--text);
+  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.slab p + p,
+.slab ul,
+.slab fieldset,
+.slab .answer {
+  margin-top: 1rem;
+}
+.slab .aside {
+  color: var(--ivory);
+}
+.slab .fine {
+  margin-top: 1.2rem;
+  color: var(--ivory-2);
+}
+
+.states {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.15rem;
+  font-family: var(--read);
+  font-size: 0.84rem;
+  color: var(--ivory);
+}
+.rooms {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-family: var(--read);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--ivory);
+}
+.rooms li {
+  padding: 0.16rem 0.6rem;
+  border: 1px solid rgb(244 238 227 / 0.26);
+}
+.rooms .yours {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+.states li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.s {
+  display: inline-block;
+  flex: none;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: var(--ivory);
+}
+.s.working {
+  background: var(--working);
+}
+/* Waiting is a square: a shape as well as a colour. */
+.s.waiting {
+  background: var(--waiting);
+  border-radius: 0;
+}
+.s.stale {
+  background: var(--stale);
+}
+.s.disconnected {
+  background: var(--disconnected);
+}
+.s.unbound {
+  background: none;
+  border: 2px solid var(--unbound);
+}
+
+.answer {
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--ink);
+  font-family: var(--read);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ivory);
+}
+.answer-line + .answer-line {
+  margin-top: 0.5rem;
+}
+.approve {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--waiting);
+  background: none;
+  color: var(--ivory);
+  font-family: var(--sign);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.approve-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--waiting);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+.approve.holding .approve-fill {
+  transform: scaleX(1);
+  transition: transform 0.9s linear;
+}
+.approve-word {
+  position: relative;
+  mix-blend-mode: difference;
+}
+.approve.done {
+  border-color: var(--working);
+  cursor: default;
+}
+.approve.done .approve-fill {
+  background: none;
+}
+.approve.done .approve-word {
+  mix-blend-mode: normal;
+}
+
+.minds {
+  border: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.minds legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-family: var(--read);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ivory-2);
+}
+.minds label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.minds input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.minds span {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(244 238 227 / 0.2);
+  font-family: var(--read);
+  font-size: 0.9rem;
+  color: var(--ivory-2);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.minds span::before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  border: 1px solid var(--ivory-2);
+}
+.minds input:checked + span {
+  border-color: var(--ivory);
+  color: var(--ivory);
+}
+.minds input:checked + span::before {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.minds input:focus-visible + span {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+
+.close-copy h2 {
+  font-size: clamp(1.6rem, 3.5vw, 3.2rem);
+  line-height: 1.12;
+  max-width: 15em;
+  margin: 1rem 0 1.3rem;
+}
+.access {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.8rem 0 0.9rem;
+  max-width: 31rem;
+}
+.access input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgb(244 238 227 / 0.35);
+  background: rgb(22 20 18 / 0.88);
+  color: var(--ivory);
+  font-family: var(--read);
+  font-size: 0.95rem;
+  border-radius: 0;
+}
+.access input::placeholder {
+  color: rgb(221 213 200 / 0.55);
+}
+.close-copy .fine {
+  min-height: 1.3em;
+}
+
+/* ---------- Footer ---------- */
+.foot {
+  position: relative;
+  /* Above everything the walk pins in place, so the footer closes over it. */
+  z-index: 6;
+  padding: 4.5rem var(--edge) 2.5rem;
+  background: var(--graphite);
+  border-top: 3px solid var(--brass);
+  color: var(--ivory-2);
+}
+.foot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+.wordmark.big {
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  color: var(--ivory);
+  margin-bottom: 1rem;
+}
+.ring div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid rgb(244 238 227 / 0.14);
+}
+.ring dt {
+  font-family: var(--read);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ivory);
+}
+
+/* ---------- Fixed instruments ---------- */
+.summon,
+.truth,
+.chip {
+  display: none;
+}
+
+/* ---------- The walk: only when the scene is live ---------- */
+/* An act is as long as the ground it covers: a room you walk through takes three screens, a single view one. */
+html.live .act {
+  height: calc(var(--screens, 1) * 150svh);
+  min-height: 0;
+  padding: 0;
+  display: block;
+}
+html.live .act.hero {
+  height: 170svh;
+}
+html.live .act.close {
+  height: 300svh;
+}
+html.live .pin {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  padding: calc(var(--bar) + 1.5rem) var(--edge) clamp(4.25rem, 11svh, 7rem);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+html.live .pin.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s ease;
+}
+html.live .pin > * {
+  pointer-events: auto;
+  transform: translateY(14px);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.live .pin.is-on > * {
+  transform: none;
+}
+html.live .slab.right {
+  margin-left: auto;
+}
+html.live .hero .pin {
+  padding-bottom: clamp(4.5rem, 11svh, 7.5rem);
+}
+
+html.live .summon {
+  position: fixed;
+  right: var(--edge);
+  bottom: 1.25rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid rgb(244 238 227 / 0.22);
+  background: rgb(27 26 24 / 0.92);
+  color: var(--ivory);
+  font-family: var(--read);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, opacity 0.3s ease;
+}
+.summon:hover {
+  border-color: var(--ivory);
+}
+.summon:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* The Steward's own colour: identity, not a state. */
+.summon-core {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--mint);
+}
+html.live .truth {
+  position: fixed;
+  left: var(--edge);
+  bottom: 1.25rem;
+  z-index: 4;
+  display: block;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  background: rgb(27 26 24 / 0.8);
+  font-family: var(--read);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ivory-2);
+  pointer-events: none;
+}
+html.live .chip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.6rem;
+  background: rgb(22 20 18 / 0.9);
+  font-family: var(--read);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--ivory);
+  pointer-events: none;
+  will-change: transform;
+}
+html.live .chip[hidden] {
+  display: none;
+}
+/* A chip sits beside its light, or above its figure. */
+.chip {
+  margin-top: -0.85rem;
+}
+.chip.above {
+  margin: -2rem 0 0 0;
+  translate: -50% 0;
+}
+.chip[data-tone='waiting'] .s {
+  background: var(--waiting);
+  border-radius: 0;
+}
+.chip[data-tone='unbound'] .s {
+  background: none;
+  border: 2px solid var(--unbound);
+}
+.chip[data-tone='plain'] .s {
+  background: var(--mint);
+}
+
+/* ---------- Narrow and tall windows ---------- */
+.button {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .steps {
+    display: none;
+  }
+  .foot-grid {
+    grid-template-columns: 1fr;
+  }
+  .ring div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+@media (max-width: 520px) {
+  .hour span:last-child {
+    display: none;
+  }
+  .wordmark {
+    letter-spacing: 0.26em;
+  }
+  .button.small {
+    padding: 0.65rem 0.7rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+  }
+}
+/* Tall: the words go under the subject, full width, and the scene lifts the subject above them. */
+@media (max-aspect-ratio: 9/10) {
+  html.live .pin {
+    padding: calc(var(--bar) + 1rem) var(--edge) 4.6rem;
+  }
+  html.live .slab {
+    width: 100%;
+    padding: 1.2rem 1.25rem 1.1rem;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .slab .count {
+    margin-bottom: 0.7rem;
+  }
+  .slab h2 {
+    margin-bottom: 0.7rem;
+  }
+  .slab p + p,
+  .slab ul,
+  .slab fieldset,
+  .slab .answer,
+  .slab .fine {
+    margin-top: 0.75rem;
+  }
+  .minds span {
+    padding: 0.55rem 0.8rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 9.4vw, 3.6rem);
+    margin: 0.8rem 0 1rem;
+  }
+  .actions {
+    margin: 1.3rem 0 0.9rem;
+    gap: 1rem 1.5rem;
+  }
+  html.live .truth {
+    display: none;
+  }
+  html.live .summon {
+    left: var(--edge);
+    right: auto;
+  }
+}
+/* Short: a phone on its side. Keep the words to one side and small. */
+@media (max-height: 560px) and (min-aspect-ratio: 9/10) {
+  html.live .pin {
+    padding-bottom: 3.6rem;
+  }
+  html.live .slab {
+    width: min(26rem, 52vw);
+    padding: 1rem 1.1rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .slab .count,
+  .slab h2 {
+    margin-bottom: 0.5rem;
+  }
+  .slab p + p,
+  .slab ul,
+  .slab fieldset,
+  .slab .answer,
+  .slab .fine {
+    margin-top: 0.5rem;
+  }
+  h1 {
+    font-size: clamp(1.6rem, 4.4vw, 2.6rem);
+    margin: 0.5rem 0 0.7rem;
+  }
+  .lede {
+    font-size: 0.92rem;
+  }
+  .actions {
+    margin: 0.9rem 0 0.5rem;
+  }
+}
+
+html.still *,
+html.still *::before,
+html.still *::after {
+  transition: none !important;
+}
+html.still .pin > * {
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.live .pin > * {
+    transform: none;
+  }
+}
