@@ -1,4 +1,5 @@
 import { Group, Vector3 } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Relief } from '../instruments/Relief';
 import { Ticker } from '../instruments/Ticker';
 import type { LookRig } from '../look/LookRig';
@@ -130,9 +131,11 @@ export class TradingFloor {
         k.walnut.slab(edge - 0.34, edge + 0.34, L + 0.3, L + 0.36, v - 2, v + 2);
         for (let i = -2; i <= 2; i++) {
           const m = i * 0.79;
-          k.felt.slab(u + m - 0.38, u + m + 0.38, L + 0.36, L + 0.45, end - 0.31, end + 0.31);
-          k.felt.slab(edge - 0.31, edge + 0.31, L + 0.36, L + 0.45, v + m - 0.38, v + m + 0.38);
+          k.felt.add(new RoundedBoxGeometry(.77, .099, .62, 1, .041).translate(u + m, L + .406, end));
+          k.felt.add(new RoundedBoxGeometry(.62, .099, .77, 1, .041).translate(edge, L + .406, v + m));
         }
+        k.brass.slab(u - 1.89, u + 1.89, L + .26, L + .28, end - .255, end + .255);
+        k.brass.slab(edge - .255, edge + .255, L + .26, L + .28, v - 1.89, v + 1.89);
         // Deep, narrow acoustic battens on each side of the wall screens.
         for (let i = 0; i < 9; i++) {
           const a = wing * (4.58 + i * 0.19);

@@ -42,9 +42,12 @@ const DRAWN = { from: 9.21, to: 9.56, solid: 9.7 };
 
 const MARKS: Mark[] = [
   // At the door, then ahead of you through the vault.
-  { t: 0, at: [0.5, 0, 8.3], scale: 1 },
-  { t: 1.0, at: [0.4, 0, 8.6], scale: 1 },
-  { t: 1.22, at: [0.6, 0, 6.2], scale: 1 },
+  { t: 0, at: [-.39, 0, 26.38], scale: 1 },
+  { t: 0.52, at: [-.16, 0, 26.22], scale: 1 },
+  { t: 0.78, at: [0.34, 0, 24.4], scale: 1 },
+  { t: 1, at: [0.66, 0, 20.9], scale: 1 },
+  { t: 1.18, at: [0.82, 0, 13.3], scale: 1 },
+  { t: 1.29, at: [0.4, 0, 8.5], scale: 1 },
   { t: 1.4, at: [0.9, 0, 2.6], scale: 1 },
   // Into the hall, to stand on the left while you look about; then by the table.
   { t: 1.6, at: [-2.6, 0, -4.4], scale: 1 },
@@ -115,7 +118,8 @@ const MARKS: Mark[] = [
   { t: 10.06, at: DOCK, scale: 0.2 },
   { t: 10.72, at: DOCK, scale: 0.2 },
   { t: 11.0, at: [PLAN.end.x + 0.9, 0, PLAN.end.z + 2.6], scale: 1 },
-  { t: 12.0, at: [PLAN.end.x + 0.5, 0, PLAN.end.z + 1.2], scale: 1 },
+  { t: 11.1, at: [19.22, 0, -68.8], scale: 1 },
+  { t: 12.0, at: [19.22, 0, -69.25], scale: 1 },
 ];
 
 const times = MARKS.map((m) => m.t);
@@ -261,6 +265,17 @@ export class Director {
     const swapping = time < this.swapUntil;
     let moving = swapping || time < this.approvedAt + 2.4;
 
+    // The same rooms have two sight lines. They reappear when we look back from the water.
+    // Exclude the sealed rooms from the portico reflection and the directional shadow pass.
+    const aerial = t > 11.26;
+    this.model.group.visible = t > .47 && t < 6.33;
+    this.trading.group.visible = t > 1.49 && t < 6.29;
+    this.shop.group.visible = (t > .48 && t < 7.9) || aerial;
+    this.idea.group.visible = (t > 1.37 && t < 9.36) || aerial;
+    this.doors.group.visible = (t > 1.4 && t < 10.97) || aerial;
+    this.yours.group.visible = (t > 7.88 && t < 10.96) || aerial;
+    this.desk.group.visible = t > 7.86;
+
     // Each room's instrument moves as you move through the room.
     trading.set(clamp((t - 5.22) / 0.69));
     shop.set(clamp((t - 6.26) / 0.56));
@@ -378,10 +393,9 @@ export class Director {
       moving = yours.update(dt) || moving;
     }
 
-    // The glasses: the building goes; each room's light stays, low, and its instrument stands on your desk.
+    // The desk gets a miniature of each instrument. Keep its surroundings in the same light.
     if (mass !== this.lastMass) {
       this.lastMass = mass;
-      for (const set of [this.model, trading, shop, idea, doors, yours]) set.setMass(mass);
       this.desk.set(1 - mass);
     }
 

@@ -90,22 +90,39 @@ void main() {
   float x = abs(vObj.x);
 
   if (uMantle < 0.5) {
-    // A polished Cycladic mask. The crown is engraved into the same
+    // A carved marble mask. The crown is engraved into the same
     // surface as the face so the lines follow its tilt and curvature.
-    float rim = smoothstep(0.059, 0.093, x - max(0.0, y - 0.18) * 0.26);
-    float front = smoothstep(-0.016, 0.043, vObj.z);
+    float edge = x - 0.071 - max(0.0, y - 0.18) * 0.26 + max(0.0, 0.113 - y) * 0.36;
+    float rim = smoothstep(-0.001, 0.006, edge);
+    float front = smoothstep(-0.028, 0.015, vObj.z);
     float mask = front * (1.0 - rim);
-    float light = 0.11 + 0.88 * key + 0.15 * lit * (1.0 - uNight);
-    vec3 stone = pearl * (light + fres * 0.48) + glint * 0.26;
+    float sculpt = dot(normalV, normalize(vec3(-0.54, 0.58, 0.56)));
+    float light = 0.13 + 0.89 * smoothstep(-0.31, 1.1, sculpt) + 0.08 * lit * (1.0 - uNight);
+    vec3 stone = mix(pearl, uShell, 0.56) * (light + fres * 0.12) + glint * 0.18;
+    float eye = (x - 0.035) / 0.020;
+    float lid = y - (0.129 + 0.004 * eye + 0.004 * eye * eye);
+    float brow = y - (0.154 + 0.005 * eye - 0.006 * eye * eye);
+    float seam = y - (0.054 + 0.004 * (x / 0.028) * (x / 0.028));
+    float almond = 1.0 - smoothstep(0.62, 1.04, abs(eye));
+    stone *= 1.0 - 0.32 * gauss((y - 0.135) / 0.012) * gauss(eye / 1.12);
+    stone *= 1.0 - 0.62 * gauss(seam / 0.0021) * gauss(x / 0.023);
+    stone *= 1.0 - 0.51 * gauss(lid / 0.002) * almond;
+    stone *= 1.0 - 0.35 * gauss((brow + 0.001) / 0.004) * almond;
+    stone = mix(stone, brass * 0.86, stroke(brow, 0.002) * almond);
+    stone += (uLine + 0.28) * stroke(lid - 0.0012, 0.0012) * almond * (0.55 + 0.87 * uOpen);
     vec3 temple = uBody * (0.35 + light) + uRim * (0.08 + 1.6 * fres) + glint * 0.9;
     float flute = cos(vAround * 38.0 * TAU + y * 26.0);
     temple += uLine * (0.16 * flute + 0.17) * smoothstep(0.12, 0.23, y);
-    rgb = mix(temple, stone, mask) + uRim * (0.05 + 0.45 * fres);
+    rgb = mix(temple, stone, mask) + uRim * (0.022 + 0.37 * fres);
+    // Gold traces around the temples join the branches at the ears.
+    float frame = stroke(edge, 0.00125) + 0.7 * stroke(edge - 0.005, 0.0007);
+    rgb = mix(rgb, brass, frame * front * smoothstep(0.026, 0.082, y));
     float diadem = y - 0.191 - 0.37 * x;
     float inlay = stroke(diadem, 0.003) + stroke(diadem - 0.011, 0.0009);
     float jewel = length(vec2(vObj.x * 1.65, y - 0.204));
     float border = stroke(jewel - 0.013, 0.003) * front;
     rgb *= 1.0 - 0.48 * gauss((diadem + 0.001) / 0.007);
+    rgb = mix(rgb, temple, smoothstep(0.001, 0.023, diadem));
     rgb = mix(rgb, brass, clamp(inlay + border, 0.0, 1.0));
     rgb += (uRim + 0.36) * gauss(jewel / 0.009) * front;
     alpha = 0.985;
@@ -141,7 +158,7 @@ void main() {
     float ribs = 0.5 + 0.5 * cos(shawl * 96.0);
     float edging = stroke(shawl, 0.0024) + stroke(shawl - 0.017, 0.0009);
     float bands = stroke(y - 1.492, 0.004) + stroke(y - 1.507, 0.0015);
-    float opacity = mix(0.80, 0.53, uNight) + 0.15 * fres + 0.12 * crest;
+    float opacity = mix(0.89, 0.67, uNight) + 0.15 * fres + 0.12 * crest;
     vec3 jade = uBody * (0.36 + 1.18 * key) * pleat;
     jade += glint * (0.32 + 0.36 * pleat);
     jade += uRim * (0.78 * fres + (0.135 + 0.16 * uNight) * pleat);
@@ -193,6 +210,7 @@ export function createSharedUniforms() {
     uChest: { value: 1.35 },
     uHang: { value: new Vector2(1.4, 0.3) },
     uDrag: { value: new Vector3() },
+    uWind: { value: 0 },
     uThink: { value: 0 },
     uClimb: { value: 0 },
     uOpen: { value: 0 },

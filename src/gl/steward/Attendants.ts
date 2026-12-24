@@ -1,7 +1,9 @@
 import {
   BufferAttribute,
-  BufferGeometry,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
   Color,
+  DoubleSide,
   Group,
   Mesh,
   ShaderMaterial,
@@ -40,27 +42,32 @@ export const AGENT_COUNT = STATIONS.length;
 export const STANDING = 5;
 
 /** How long a tail is for the speed it is going, in seconds of travel, and the longest it gets, in metres at full size. */
-const TAIL = { seconds: 0.1, longest: 0.46, width: 0.02 };
+const TAIL = { seconds: 0.18, longest: 0.46, width: 0.02 };
 
 /**
- * Every tail in one draw: a thin blade from each light back along the way it came,
+ * Every tail in one draw: a curved ribbon from each light back along the way it came,
  * turned to face you in the shader. By day it covers a little, like the Steward's
  * body, so it shows on pale concrete; by night it is only light.
  */
 const tailVertex = /* glsl */ `
+attribute vec3 origin;
 attribute vec3 trail;
-attribute vec2 corner;
+attribute vec3 history;
 attribute vec4 tint;
 varying vec4 vTint;
+varying float vAcross;
 void main() {
-  vec4 head = viewMatrix * vec4(position, 1.0);
-  vec4 end = viewMatrix * vec4(position + trail, 1.0);
-  vec2 along = end.xy - head.xy;
-  float length2 = dot(along, along);
-  vec2 across = length2 > 1e-10 ? vec2(-along.y, along.x) * inversesqrt(length2) : vec2(0.0);
-  vec4 p = mix(head, end, corner.y);
-  p.xy += across * corner.x * tint.a;
-  vTint = vec4(tint.rgb, (1.0 - abs(corner.x)) * (1.0 - corner.y));
+  vec4 head = viewMatrix * vec4(origin, 1.0);
+  vec3 velocity = mat3(viewMatrix) * trail;
+  vec3 bend = mat3(viewMatrix) * (history - trail);
+  float t = position.y;
+  vec3 along = velocity + bend * (2.0 * t - 1.0);
+  vec2 right = vec2(-along.y, along.x) * inversesqrt(max(dot(along.xy,along.xy), 1e-9));
+  vec4 p = head;
+  p.xyz += t * (velocity + bend * (t - 1.0));
+  p.xy += right * position.x * tint.a * (1.28 - 0.92 * t);
+  vAcross = position.x;
+  vTint = vec4(tint.rgb, (1.0 - t) * smoothstep(0.0, 0.035, length(velocity)));
   gl_Position = projectionMatrix * p;
 }
 `;
@@ -68,17 +75,16 @@ void main() {
 const tailFragment = /* glsl */ `
 uniform float uCover;
 varying vec4 vTint;
+varying float vAcross;
 void main() {
-  float a = vTint.a * vTint.a * 0.65;
+  float falloff = vAcross * vAcross;
+  float a = vTint.a * (0.24 * exp(-4.0 * falloff) + 0.62 * exp(-65.0 * falloff));
   gl_FragColor = vec4(vTint.rgb, a * uCover);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   gl_FragColor.rgb *= a;
 }
 `;
-
-/** Four corners a tail: either side of the light, the light itself, and the tip. */
-const CORNERS = [-1, 0, 0, 0, 1, 0, 0, 1];
 
 /**
  * The lights share one set of camera-facing quads. Each has a pearl
@@ -88,16 +94,17 @@ const CORNERS = [-1, 0, 0, 0, 1, 0, 0, 1];
 const lightVertex = /* glsl */ `
 attribute vec4 tint;
 attribute vec4 orbit;
-attribute vec2 corner;
+attribute vec3 origin;
 varying vec2 vPos;
 varying vec3 vTint;
 varying vec4 vOrbit;
 void main() {
-  vec4 p = viewMatrix * vec4(position, 1.0);
-  float size = tint.a * 9.0;
+  vec4 p = viewMatrix * vec4(origin, 1.0);
+  // Lift distant sparks above a pixel when viewed across the court.
+  float size = tint.a * 9.0 * (1.0 + 1.45 * smoothstep(5.0, 24.0, -p.z));
   // The walk sometimes passes through an agent as it leaves the table.
-  p.xy += corner * size * smoothstep(0.1, 0.37, -p.z);
-  vPos = corner;
+  p.xy += position.xy * size * smoothstep(0.1, 0.37, -p.z);
+  vPos = position.xy;
   vTint = tint.rgb;
   vOrbit = orbit;
   gl_Position = projectionMatrix * p;
@@ -130,7 +137,9 @@ void main(){
   vec3 tint = mix(vTint, vTint*vTint, waiting * 0.70);
   vec3 glass = tint * (0.12 + 1.5*highlight + 0.65*rim + 0.56*lens);
   glass += vec3(0.75 - 0.22*waiting) * highlight * highlight;
-  float spark = exp(-length(vec2(q.x * 0.25, q.y)) * 26.0);
+  float spark = exp(-length(vec2(q.x * 0.16, q.y)) * 28.0);
+  float crossLight = exp(-length(vec2(q.x, q.y * 0.18)) * 38.0);
+  float star = 0.4 * exp(-length(q - vec2(0.287,0.0)) * 46.0);
   float glow = texture2D(uGlow, 0.5 + 0.5*p).a;
   float lineCover = max(ring, orbit * 0.86);
   vec3 metal = vTint * (0.55 + 0.45 * smoothstep(-0.13, 0.2, q.y));
@@ -140,7 +149,7 @@ void main(){
   #include <colorspace_fragment>
   // Premultiply in display space; add the spill without masking the building.
   gl_FragColor.rgb *= alpha;
-  gl_FragColor.rgb += tint * (glow * (0.36 + 0.31*uNight) + spark) * (1.0 - body*0.7);
+  gl_FragColor.rgb += tint * (glow * (0.40 + 0.31*uNight) + spark + crossLight + star) * (1.0 - body*0.7);
   gl_FragColor *= vOrbit.w;
 }
 `;
@@ -150,6 +159,10 @@ interface Agent {
   goal: Vector3;
   /** From the light back to the tip of its tail. Nothing when it is still. */
   trail: Vector3;
+  /** Previous direction of flight. Retained for the gentle bend in the tail. */
+  history: Vector3;
+  /** Seconds since the Steward raised this agent. */
+  age: number;
   /** 1 when it waits on you. */
   waiting: number;
   wantWaiting: number;
@@ -169,18 +182,19 @@ export class Attendants {
   private readonly tmp = new Color();
   private readonly v = new Vector3();
   private readonly curve = new Vector3();
-  private readonly orbit = new BufferAttribute(new Float32Array(AGENT_COUNT * 16), 4);
+  private readonly origin = new InstancedBufferAttribute(new Float32Array(AGENT_COUNT * 3), 3);
+  private readonly trail = new InstancedBufferAttribute(new Float32Array(AGENT_COUNT * 3), 3);
+  private readonly history = new InstancedBufferAttribute(new Float32Array(AGENT_COUNT * 3), 3);
+  private readonly tint = new InstancedBufferAttribute(new Float32Array(AGENT_COUNT * 4), 4);
+  private readonly orbit = new InstancedBufferAttribute(new Float32Array(AGENT_COUNT * 4), 4);
   private readonly night = { value: 0 };
   private reduced = false;
   private phase = 0;
 
-  /** The walk advances a shallow elliptical orbit. Agents with a task always leave it. */
-  followWalk(t: number): void {
-    this.phase = this.reduced ? 0 : t * Math.PI * 2;
-  }
-  private readonly tails = new BufferGeometry();
   private readonly tailMaterial = new ShaderMaterial({
     name: 'AgentTails',
+    side: DoubleSide,
+    forceSinglePass: true,
     vertexShader: tailVertex,
     fragmentShader: tailFragment,
     uniforms: { uCover: { value: 0 } },
@@ -190,33 +204,35 @@ export class Attendants {
   });
 
   constructor(glow: Texture) {
-    const corners = new Float32Array(AGENT_COUNT * 8);
-    const squares = new Float32Array(AGENT_COUNT * 8);
-    const faces: number[] = [];
+    // Both meshes share the position and tint of each of the eight lights.
+    const instances = (points: number[], index: number[]) => {
+      const geometry = new InstancedBufferGeometry();
+      geometry.instanceCount = AGENT_COUNT;
+      geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
+      geometry.setAttribute('origin', this.origin);
+      geometry.setAttribute('tint', this.tint);
+      geometry.setIndex(index);
+      return geometry;
+    };
+    const segments = 12;
+    const strip: number[] = [];
     const index: number[] = [];
-    for (let i = 0; i < AGENT_COUNT; i++) {
-      const offset = i * 4;
-      squares.set([-1, -1, 1, -1, 1, 1, -1, 1], i * 8);
-      faces.push(offset, offset + 1, offset + 2, offset, offset + 2, offset + 3);
-      corners.set(CORNERS, i * 8);
-      index.push(offset, offset + 1, offset + 3, offset + 1, offset + 2, offset + 3);
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      strip.push(-1, t, 0, 1, t, 0);
+      const a = i * 2;
+      if (i < segments) index.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
     }
-    this.tails.setAttribute('position', new BufferAttribute(new Float32Array(AGENT_COUNT * 12), 3));
-    this.tails.setAttribute('trail', new BufferAttribute(new Float32Array(AGENT_COUNT * 12), 3));
-    this.tails.setAttribute('tint', new BufferAttribute(new Float32Array(AGENT_COUNT * 16), 4));
-    this.tails.setAttribute('corner', new BufferAttribute(corners, 2));
-    this.tails.setIndex(index);
-    const tails = new Mesh(this.tails, this.tailMaterial);
+    const ribbons = instances(strip, index);
+    ribbons.setAttribute('trail', this.trail);
+    ribbons.setAttribute('history', this.history);
+    const tails = new Mesh(ribbons, this.tailMaterial);
     // The lights go wherever they are sent, so the mesh has no fixed bounds to cull by.
     tails.frustumCulled = false;
     tails.renderOrder = 5;
     this.group.add(tails);
 
-    const lights = new BufferGeometry();
-    lights.setIndex(faces);
-    lights.setAttribute('corner', new BufferAttribute(squares, 2));
-    lights.setAttribute('position', this.tails.getAttribute('position'));
-    lights.setAttribute('tint', this.tails.getAttribute('tint'));
+    const lights = instances([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], [0, 1, 2, 0, 2, 3]);
     lights.setAttribute('orbit', this.orbit);
     const lightMaterial = new ShaderMaterial({
       name: 'AgentLights',
@@ -237,6 +253,8 @@ export class Attendants {
         position: new Vector3(),
         goal: new Vector3(),
         trail: new Vector3(),
+        history: new Vector3(),
+        age: 0,
         waiting: 0,
         wantWaiting: 0,
         size: 1,
@@ -245,6 +263,11 @@ export class Attendants {
         wantPresent: i < STANDING ? 1 : 0,
       });
     }
+  }
+
+  /** The walk advances a shallow elliptical orbit. Agents with a task always leave it. */
+  followWalk(t: number): void {
+    this.phase = this.reduced ? 0 : t * Math.PI * 2;
   }
 
   /** The colour of an agent's light at rest: the building's own inlay light. */
@@ -282,6 +305,8 @@ export class Attendants {
     for (const agent of this.agents) {
       agent.position.copy(agent.goal);
       agent.trail.set(0, 0, 0);
+      agent.history.set(0, 0, 0);
+      agent.age = agent.wantPresent ? 1 : 0;
       agent.waiting = agent.wantWaiting;
       agent.size = agent.wantSize;
       agent.present = agent.wantPresent;
@@ -293,6 +318,15 @@ export class Attendants {
     this.aim(heart, yaw, scale);
     let moving = false;
     this.agents.forEach((agent, i) => {
+      // Helpers depart from the heart a beat apart, then converge on their rooms.
+      agent.age = agent.wantPresent ? agent.age + dt : 0;
+      if (!this.reduced && i >= STANDING && agent.wantPresent && agent.age < (i - STANDING) * 0.145) {
+        agent.position.copy(heart);
+        agent.trail.set(0, 0, 0);
+        agent.history.set(0, 0, 0);
+        moving = true;
+        return;
+      }
       // Each has its own pace, so they string out behind and settle one by one.
       const k = this.reduced ? 1 : approach(dt, 0.14 + i * 0.016);
       this.v.copy(agent.goal).sub(agent.position);
@@ -310,10 +344,13 @@ export class Attendants {
         this.v.set(0, 0, 0);
       }
       // Its tail is how fast it is going, drawn behind it: none when it is still, and none where motion is reduced.
-      if (this.reduced || dt <= 0) agent.trail.set(0, 0, 0);
-      else {
+      if (this.reduced || dt <= 0) {
+        agent.trail.set(0, 0, 0);
+        agent.history.set(0, 0, 0);
+      } else {
         this.v.multiplyScalar((-k / dt) * TAIL.seconds).clampLength(0, TAIL.longest * agent.size);
-        agent.trail.lerp(this.v, approach(dt, 0.07));
+        agent.history.lerp(agent.trail, approach(dt, 0.078));
+        agent.trail.lerp(this.v, approach(dt, 0.041));
         if (agent.trail.lengthSq() > 1e-6) moving = true;
         else agent.trail.set(0, 0, 0);
       }
@@ -350,11 +387,11 @@ export class Attendants {
         agent.wantSize = 1;
       } else {
         const [x, y, z] = STATIONS[i];
-        const drift = this.reduced || i >= STANDING ? 0 : .065;
+        const drift = this.reduced || i >= STANDING ? 0 : 0.083;
         const a = this.phase + i * 2.4;
-        const dx = x + drift * Math.cos(a);
-        const dy = y + drift * Math.sin(a);
-        const dz = z + drift * Math.sin(a + .5) * 1.8;
+        const dx = x + drift * 0.7 * Math.cos(a);
+        const dy = y + drift * 1.22 * Math.sin(a);
+        const dz = z + drift * Math.sin(a + 0.5) * 1.8;
         agent.goal.set(heart.x + (dx * cos + dz * sin) * scale, heart.y + dy * scale, heart.z + (-dx * sin + dz * cos) * scale);
         agent.wantSize = scale;
       }
@@ -362,23 +399,18 @@ export class Attendants {
   }
 
   private apply(): void {
-    const position = this.tails.getAttribute('position') as BufferAttribute;
-    const trail = this.tails.getAttribute('trail') as BufferAttribute;
-    const tint = this.tails.getAttribute('tint') as BufferAttribute;
     this.tailMaterial.uniforms.uCover.value = 0.7 * (1 - this.night.value);
     this.agents.forEach((agent, i) => {
       this.tmp.copy(this.warm).lerp(this.amber, agent.waiting);
       const size = agent.size * (1 + 0.48 * agent.waiting) * agent.present;
-      const tilt = i * 1.85 - 0.42 + agent.trail.y + agent.trail.x;
-      const cos = Math.cos(tilt);
-      const sin = Math.sin(tilt);
-      for (let c = i * 4; c < i * 4 + 4; c++) {
-        position.setXYZ(c, agent.position.x, agent.position.y, agent.position.z);
-        trail.setXYZ(c, agent.trail.x, agent.trail.y, agent.trail.z);
-        tint.setXYZW(c, this.tmp.r, this.tmp.g, this.tmp.b, TAIL.width * size);
-        this.orbit.setXYZW(c, cos, sin, agent.waiting, agent.present);
-      }
+      const tilt = i * 1.85 - 0.42 + agent.trail.y + agent.trail.x + this.phase * 0.53;
+      agent.position.toArray(this.origin.array, i * 3);
+      agent.trail.toArray(this.trail.array, i * 3);
+      agent.history.toArray(this.history.array, i * 3);
+      this.tint.setXYZW(i, this.tmp.r, this.tmp.g, this.tmp.b, TAIL.width * size);
+      this.orbit.setXYZW(i, Math.cos(tilt), Math.sin(tilt), agent.waiting, agent.present);
     });
-    position.needsUpdate = trail.needsUpdate = tint.needsUpdate = this.orbit.needsUpdate = true;
+    this.origin.needsUpdate = this.trail.needsUpdate = this.history.needsUpdate = true;
+    this.tint.needsUpdate = this.orbit.needsUpdate = true;
   }
 }

@@ -1,5 +1,5 @@
 import { ACCESS_ENDPOINT } from './config';
-import { clamp } from './math';
+import { clamp, lerp, smoothstep } from './math';
 import type { Director, Label } from './gl/Director';
 import type { Stage } from './gl/Stage';
 import { LIGHT_ORDER, type LightState } from './tokens';
@@ -55,11 +55,30 @@ const playButton = $('#playback');
 let playbackFrame = 0;
 let previousTick = 0;
 let cursor = 0;
+let flight = 0;
+function stopFlight(): void {
+  cancelAnimationFrame(flight);
+  flight = 0;
+}
+
+// Native smooth scrolling completes the 30-metre approach in under a second.
+// Drive the two long camera moves in tour time so short screens get the same pace.
+function travel(from: number, to: number, seconds: number) {
+  const start = performance.now();
+  const step = (now: number) => {
+    const u = clamp((now - start) / (1000 * seconds));
+    scrollTo(0, scrollFor(lerp(from, to, smoothstep(0, 1, u))));
+    flight = u < 1 ? requestAnimationFrame(step) : 0;
+  };
+  flight = requestAnimationFrame(step);
+}
+
 function setPlaying(next: boolean): void {
   if (next === playing) return;
   playing = next;
   cancelAnimationFrame(playbackFrame);
   if (next) {
+    stopFlight();
     cursor = timeAt(scrollY);
     previousTick = performance.now();
     playbackFrame = requestAnimationFrame(advance);
@@ -71,9 +90,17 @@ function setPlaying(next: boolean): void {
 
 function jump(section: HTMLElement): void {
   setPlaying(false);
+  stopFlight();
   const t = stop(section);
   // Jump over distant rooms. Only travel through the entrance and the adjoining hall.
   const current = timeAt(scrollY);
+  const enter = t === stop(sections[1]) && current < 0.86;
+  const returnView = t === lastStop && current >= 10 && current < 11.5;
+  if (!reduced() && (enter || returnView)) {
+    history.replaceState(null, '', '#' + section.id);
+    travel(current, t, (t - current) * (enter ? 2.33 : 2.92));
+    return;
+  }
   const cut = reduced() || Math.max(current, t) > 3 || Math.abs(current - t) > 1.55;
   if (cut) {
     stage?.setGoal(t, true);
@@ -148,6 +175,7 @@ function setupNavigation(): void {
   $('#previous').onclick = () => jump(sections[Math.max(0, Math.floor(timeAt(scrollY)) - 1)]);
   $('#next').onclick = () => jump(sections[Math.min(sections.length - 1, Math.floor(timeAt(scrollY)) + 1)]);
   const pause = () => {
+    stopFlight();
     if (playing) setPlaying(false);
   };
   addEventListener('wheel', pause, { passive: true });
@@ -203,7 +231,7 @@ function advance(now: number): void {
   if (stage) {
     const part = parts.find((p) => cursor >= p.from && cursor <= p.to);
     const duration = cursor >= 3 && cursor < 4 ? 9 : cursor < 1 ? 2 : 5.7;
-    const speed = part ? (part.to - Math.max(0, part.from)) / duration : 0.19;
+    const speed = part ? (part.to - Math.max(0, part.from)) / duration : cursor > 10.74 ? 0.094 : cursor > 4.7 && cursor < 6.29 ? 0.126 : 0.19;
     cursor = Math.min(cursor + speed * dt, lastStop);
     if (!reduced()) scrollTo(0, scrollFor(cursor));
     else {
@@ -271,8 +299,6 @@ function setupInteractions(director: Director): void {
 
 function wireScene(stage: Stage, director: Director): void {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.steps a[data-step]')];
-  const court = $('#court');
-  let inside = false;
   const progress = $('#progress');
   const summon = $('#summon');
   const chips: [HTMLElement, Label][] = [
@@ -304,12 +330,6 @@ function wireScene(stage: Stage, director: Director): void {
       $('#truth').textContent = now === 10 ? 'XR simulation' : now === 0 ? 'Interactive concept' : 'Concept · ✱ Sample data';
     }
     progress.style.transform = 'scaleX(' + clamp(t / lastStop) + ')';
-    // Complete the dissolve even if a trackpad stops halfway across the threshold.
-    if (inside !== t >= 0.73) {
-      inside = t >= 0.73;
-      court.classList.toggle('inside', inside);
-    }
-    if (!inside) court.style.transform = reduced() ? 'none' : 'scale(' + (1 + 0.66 * t * t) + ')';
     if (stage.light !== root.dataset.light) setHour(stage.light);
     summon.hidden = !director.canSummon;
     if (director.summoned !== lastSummon) {
@@ -349,11 +369,19 @@ function wireScene(stage: Stage, director: Director): void {
     syncPosition();
   });
   function applyMotion() {
+    if (reduced()) stopFlight();
     root.classList.toggle('still', reduced());
     stage.setReducedMotion(reduced());
     director.setReducedMotion(reduced());
     syncPosition();
   }
+  // A small change in viewpoint reveals the depth between the foreground leaves
+  // and the portal. Never take control of touch or native scroll.
+  addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || reduced() || stage.time > 0.55) return;
+    stage.parallax((2 * event.clientX) / innerWidth - 1, (2 * event.clientY) / innerHeight - 1);
+  });
+  document.documentElement.addEventListener('pointerleave', () => stage.parallax(0, 0));
   motion.addEventListener('change', applyMotion);
   applyMotion();
   setupInteractions(director);
@@ -379,7 +407,10 @@ async function start(): Promise<void> {
     wireScene(stage, director);
     if (import.meta.env.DEV) Object.assign(window, { sirium: { stage, director } });
     stage.resize(innerWidth, innerHeight);
-    requestAnimationFrame(() => root.classList.add('ready'));
+    // Hold the frame-matched cover only during initial shader compilation and bronze loading.
+    const ready = () => requestAnimationFrame(() => root.classList.add('ready'));
+    if (stage.time > 1) ready();
+    else void Promise.race([stage.portico.loaded, new Promise((resolve) => setTimeout(resolve, 2200))]).then(ready);
   } catch (error) {
     console.warn('Sirium: showing the illustrated tour without WebGL.', error);
     setPlaying(false);

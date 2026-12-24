@@ -25,6 +25,8 @@ export interface Ring {
 export interface LoftOptions {
   /** Segments around the section. */
   around?: number;
+  /** Optional spacing around each ring, so detail can be spent on the face. */
+  sample?: (u: number) => number;
   /** Rows along the height. */
   rows?: number;
   /** Or the height of every row, lowest first: close together where the form turns, far apart where it runs straight. */
@@ -36,9 +38,8 @@ const spow = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e);
 /**
  * Builds a smooth surface through the given sections.
  *
- * Attributes: position, normal, uv, and `around` (0..1 around the section,
- * with 0.25 at the front centre) which the light shader uses to draw pleats
- * that converge with the form.
+ * The light shader uses `around` in turns, with 0.25 at the front centre.
+ * The first and last samples span one full turn, even if the seam is offset.
  */
 export function loft(rings: Ring[], options: LoftOptions = {}): BufferGeometry {
   const around = options.around ?? 128;
@@ -68,7 +69,7 @@ export function loft(rings: Ring[], options: LoftOptions = {}): BufferGeometry {
     const front = ff(y);
     const zo = fz(y);
     for (let j = 0; j < cols; j++) {
-      const u = j / around;
+      const u = options.sample ? options.sample(j / around) : j / around;
       const a = u * Math.PI * 2;
       const c = Math.cos(a);
       const s = Math.sin(a);

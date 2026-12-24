@@ -1,9 +1,7 @@
 import {
   Color,
-  CylinderGeometry,
   ExtrudeGeometry,
   Group,
-  LatheGeometry,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -11,7 +9,7 @@ import {
   PointLight,
   RingGeometry,
   Shape,
-  Vector2,
+  Vector3,
   type Material,
 } from 'three';
 import { ui, type LightState, type LookRoles } from '../../tokens';
@@ -41,13 +39,16 @@ export class Building {
   readonly finishes: Finishes;
   private readonly mass: Material[] = [];
   private readonly lines: Material[] = [];
-  private readonly lamps: { light: PointLight; level: number; gain: number }[] = [];
+  private readonly lamps: { light: PointLight; level: number; gain: number; priority: number }[] = [];
+  private readonly ray = new Vector3();
+  private readonly delta = new Vector3();
+  private readonly guide = new MeshBasicMaterial();
   private readonly deskLamp = new PointLight(0xffffff, 0, 3.2, 1.7);
   private readonly maps = { wall: concreteTexture('wall', 7), floor: concreteTexture('floor', 23) };
   private amount = 1;
   readonly atrium: Atrium;
 
-  constructor(private readonly rig: LookRig, invalidate: () => void) {
+  constructor(private readonly rig: LookRig) {
     const { facade, door, hub, wall, stair, shop, garden, end } = PLAN;
     const F = PLAN.forecourt;
 
@@ -103,30 +104,19 @@ export class Building {
     // It is open only under the hub's own floor, where the stair goes down through it.
     const wellN = tz + stair.half + wall;
     const wellS = tz - stair.half - wall;
-    k.land.slab(-110, hub.west - wall, F - 0.3, F, 8, -130);
-    k.land.slab(hub.west - wall, stair.head, F - 0.3, F, 8, wellN);
-    k.land.slab(hub.west - wall, stair.head, F - 0.3, F, wellS, -130);
-    k.land.slab(stair.head, 110, F - 0.3, F, 8, -130);
-    k.stone.slab(-70, 70, F - 0.3, F, 8, 90);
-    // Each step is a slab that floats on a recessed dark base, so the five read as five bars.
-    PLAN.steps.forEach((step, i) => {
-      const yTop = -PLAN.rise * i;
-      k.stone.slab(-step.half, step.half, yTop - 0.075, yTop, facade.front, step.front);
-      k.frame.slab(-step.half + 0.09, step.half - 0.09, F, yTop - 0.075, facade.front, step.front - 0.09);
-      k.light.slab(-step.half + 0.1, step.half - 0.1, yTop - 0.1, yTop - 0.082, step.front - 0.09, step.front - 0.084);
-    });
-    // The line that leads to the door.
-    k.brass.slab(-0.02, 0.02, F, F + 0.004, 16.7, 62);
-    k.light.slab(0.03, 0.04, F, F + 0.004, 16.7, 62);
-    // Garden walls either side of the façade, set back from it. The west one stops short: the horizon is open beside the door.
+    // The island sits just above sea level. Preserve the stair well over the trading pit.
+    k.land.slab(-16, hub.west - wall, -1.12, F, 8, -28);
+    k.land.slab(hub.west - wall, stair.head, -3.38, F, 8, wellN);
+    k.land.slab(hub.west - wall, stair.head, -3.38, F, wellS, -28);
+    k.land.slab(stair.head, 27.5, -3.38, F, 8, -28);
+    k.land.slab(-7, 34.65, -3.38, F, -28, -47.9);
+    k.land.slab(3.8, 52.4, -3.38, F, -47.9, -66.1);
+    k.land.slab(4.6, 26.7, -3.38, F, -66, -71);
+    k.land.slab(-27, 27, -3.38, -1.22, 8, 52);
+
+    // Garden walls either side of the inner door.
     k.concrete.slab(-10.6, -facade.halfWidth, F, 5.55, 8.6, 9.2);
     k.concrete.slab(facade.halfWidth, garden.east + wall, F, 5.55, 8.6, 9.2);
-
-    // Two cypresses at the door.
-    for (const [side, x] of [-9.0, 9.2].entries()) {
-      k.concrete.slab(x - 0.7, x + 0.7, F, F + 0.7, 11.6, 13);
-      cypress(k.leaf, x, 12.3, F + 0.5, side);
-    }
 
     // ---------- The façade, and the vault behind it ----------
     const front = new Mesh(archWall('x', -facade.halfWidth, facade.halfWidth, F, facade.top, facade.back, facade.front - facade.back, [doorArch]), concrete);
@@ -246,9 +236,8 @@ export class Building {
     pool(8.2, 13, -47, -58);
     // Cypresses in the garden, each in its planter.
     const trees: [number, number][] = [[12.3, 5.6], [23.7, 5.6], [23.7, -19.4], [23.7, -25], [7.2, -22.4], [7.2, -48.6], [10.6, -63.4]];
-    trees.forEach(([x, z], i) => {
+    trees.forEach(([x, z]) => {
       k.concrete.slab(x - 0.7, x + 0.7, 0, 0.5, z - 0.7, z + 0.7);
-      cypress(k.leaf, x, z, 0.3, i + 2);
     });
 
     // ---------- The south end: one arch onto the Orbital ----------
@@ -258,7 +247,7 @@ export class Building {
     );
     k.slits('z', end.z, end.x + 3.5, 0.5, 4.2, 1);
     k.brass.slab(end.x - 0.015, end.x + 0.015, 0, y, end.z + 9, end.balcony);
-    k.light.slab(end.x + 0.022, end.x + 0.03, 0, y, end.z + 9, end.balcony);
+    this.group.add(new Batch().slab(end.x + 0.022, end.x + 0.03, 0, y, end.z + 9, end.balcony).mesh(this.guide, false));
 
     for (const mesh of [front, vault, south, last]) {
       mesh.castShadow = true;
@@ -267,7 +256,7 @@ export class Building {
     }
     k.into(this.group, this.finishes);
 
-    this.atrium = new Atrium(rig, this, invalidate);
+    this.atrium = new Atrium(rig, this);
 
     // ---------- Light the architecture gives ----------
     this.lamp(0, 3.2, 8.2, 'slitLight', { day: 5.5, dusk: 6, night: 6 }, 12);
@@ -303,6 +292,25 @@ export class Building {
     this.group.add(this.deskLamp);
   }
 
+  /** Keep the point-light count constant across views to avoid recompiling material shaders.
+   * Rank by distance to the visible part of the camera path, with extra range for tall coffers. */
+  lightWalk(eye: Vector3, subject: Vector3): void {
+    const ray = this.ray.subVectors(subject, eye);
+    const reach = Math.max(.001, ray.lengthSq());
+    for (const entry of this.lamps) {
+      const relative = this.delta.subVectors(entry.light.position, eye);
+      const along = Math.max(0, Math.min(1, relative.dot(ray) / reach));
+      entry.priority = relative.addScaledVector(ray, -along).length() - entry.light.distance * .55;
+    }
+    this.lamps.sort((a,b) => a.priority - b.priority);
+    for (let i = 0; i < this.lamps.length; i++) this.lamps[i].light.visible = i < 7;
+  }
+
+  setDesk(progress: number): void {
+    this.deskLamp.intensity = progress * 2.6;
+    this.guide.color.copy((this.finishes.light as MeshBasicMaterial).color).multiplyScalar(1 - .97 * progress);
+  }
+
   /** The same concrete and floor, darker: for a room, or a way in, that keeps its own light. */
   shade(levels: Levels): { concrete: MeshStandardMaterial; floor: MeshStandardMaterial } {
     const make = (pick: (r: LookRoles) => string, options: object): MeshStandardMaterial => {
@@ -321,7 +329,7 @@ export class Building {
   lamp(x: number, y: number, z: number, tone: 'slitLight' | 'cofferPanel' | 'inlayLight', levels: Levels, reach: number): PointLight {
     const light = new PointLight(0xffffff, 1, reach, 1.5);
     light.position.set(x, y, z);
-    const entry = { light, level: 1, gain: 1 };
+    const entry = { light, level: 1, gain: 1, priority: 0 };
     this.rig.bind(light.color, (r) => r[tone]);
     this.rig.level(levels, (v) => {
       entry.level = v;
@@ -388,26 +396,4 @@ function annulus(x: number, z: number, r0: number, r1: number, y0: number, y1: n
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, y0, 0);
   return geometry;
-}
-
-const CROWN = [
-  [0.0, 0], [0.26, 0.05], [0.4, 0.5], [0.46, 1.3], [0.45, 2.4], [0.38, 3.6], [0.27, 4.7], [0.14, 5.6], [0.04, 6.2], [0.0, 6.4],
-].map(([r, h]) => new Vector2(r, h));
-
-/** A cypress: a turned crown, its silhouette broken a little, on a short trunk. */
-export function cypress(batch: Batch, x: number, z: number, base: number, seed: number): void {
-  const crown = new LatheGeometry(CROWN, 40);
-  const p = crown.getAttribute('position');
-  for (let i = 0; i < p.count; i++) {
-    const a = Math.atan2(p.getZ(i), p.getX(i));
-    const h = p.getY(i);
-    const k = 1 + 0.06 * Math.sin(a * 5 + h * 3.1) + 0.04 * Math.sin(a * 11 - h * 7.3) + 0.04 * Math.sin(h * 13 + seed);
-    p.setX(i, p.getX(i) * k);
-    p.setZ(i, p.getZ(i) * k);
-  }
-  crown.computeVertexNormals();
-  crown.translate(x, base + 0.5, z);
-  const trunk = new CylinderGeometry(0.07, 0.09, 0.5, 8);
-  trunk.translate(x, base + 0.25, z);
-  batch.add(crown).add(trunk);
 }

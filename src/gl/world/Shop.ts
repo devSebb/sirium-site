@@ -15,10 +15,12 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
+  Shape,
+  ShapeGeometry,
   TorusGeometry,
   Vector2,
   Vector3,
-  type BufferGeometry,
   type PointLight,
 } from 'three';
 import { ui } from '../../tokens';
@@ -27,7 +29,7 @@ import { SalesSun } from '../instruments/SalesSun';
 import type { LookRig } from '../look/LookRig';
 import type { Building } from './Building';
 import { Display, SHOP } from './Displays';
-import { Kit, Sign } from './kit';
+import { Batch, Kit, Sign } from './kit';
 import { PLAN } from './Plan';
 
 /**
@@ -35,7 +37,7 @@ import { PLAN } from './Plan';
  *
  * South of the hub, on the door's own axis: one long, bright hall. Its east side is
  * a row of columns open to the garden. Down the west side, what you sell stands on
- * plinths as forms of light under glass. Down the middle runs a brass line, and each
+ * plinths under glass. Down the middle runs a brass line, and each
  * order is a parcel of light that rides it to the far wall, where the day's sales hang as a sun.
  */
 const { shop, hub, wall } = PLAN;
@@ -147,22 +149,17 @@ export class Shop {
       this.lights.push(material);
       return material;
     };
-    const form = lit(new MeshBasicMaterial({ transparent: true }), { day: 1.3, dusk: 1.5, night: 1.5 });
+    const ceramic = new MeshStandardMaterial({ color: ui.ivorySecondary, roughness: .3, emissiveIntensity: .23 });
+    rig.bind(ceramic.emissive, r => r.inlayLight);
+    const forms = new Batch();
     // The glass is only a breath of the same light; it goes with the building in the glasses.
     const glass = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.07 });
     rig.level({ day: 0.9, dusk: 1, night: 1 }, (v) => glass.color.copy(tone).multiplyScalar(v));
     building.addMass(glass);
     const cased = lit(new LineBasicMaterial({ transparent: true }), { day: 0.9, dusk: 1.1, night: 1.1 });
 
-    // What you sell: five plinths down the west side, each a form of light under glass.
-    const forms: BufferGeometry[] = [
-      new LatheGeometry([[0, 0], [0.1, 0], [0.13, 0.2], [0.12, 0.22], [0, 0.22]].map(([r, h]) => new Vector2(r, h)), 28),
-      new BoxGeometry(0.3, 0.36, 0.03).translate(0, 0.18, 0),
-      new LatheGeometry([[0, 0], [0.075, 0], [0.075, 0.22], [0.03, 0.3], [0.03, 0.38], [0, 0.38]].map(([r, h]) => new Vector2(r, h)), 24),
-      new TorusGeometry(0.1, 0.022, 10, 28, Math.PI * 1.3).translate(0, 0.16, 0),
-      new BoxGeometry(0.22, 0.04, 0.3).translate(0, 0.02, 0),
-    ];
-    forms.forEach((geometry, i) => {
+    // Display the five stock items in the order they appear on the inventory board.
+    for (let i = 0; i < 5; i++) {
       const x = west + 1.5;
       const z = -22.4 - i * 4;
       column(k, x, z, 0, 0.93, 0.32);
@@ -173,13 +170,58 @@ export class Shop {
       k.brass.ring(x, z, 0.312, 0.29, 1.668, 1.683);
       bounce.stamp(x, 0.005, z, 2.1, 2.1, -0.71);
       bounce.stamp(x, 1.014, z, 0.7, 0.7, 0.42);
-      const piece = new Mesh(geometry, form);
-      piece.position.set(x, 1.03, z);
+      const y = 1.016;
+      const spin = (profile: [number, number][]) =>
+        new LatheGeometry(profile.map(([r, h]) => new Vector2(r, h)), 28).translate(x, y, z);
+      // Face the approaching visitor, slightly turned towards the centre aisle.
+      const yaw = .58;
+      if (i === 0) {
+        forms.add(spin([[.072, 0], [.074, .01], [.111, .045], [.128, .22], [.126, .225],
+          [.116, .224], [.102, .055], [0, .042]]));
+        forms.add(new TorusGeometry(.062, .016, 7, 22).translate(.138, .121, 0).rotateY(yaw).translate(x, y, z));
+        k.brass.add(spin([[.127, .196], [.128, .208]]));
+      } else if (i === 1) {
+        const apron = new Shape();
+        apron.moveTo(-.163, 0);
+        apron.lineTo(.163, 0);
+        apron.lineTo(.14, .22);
+        apron.quadraticCurveTo(.078, .26, .078, .356);
+        apron.lineTo(-.078, .356);
+        apron.quadraticCurveTo(-.078, .26, -.14, .22);
+        apron.closePath();
+        forms.add(new ShapeGeometry(apron).rotateY(yaw).translate(x, y, z));
+        forms.add(new TorusGeometry(.071, .009, 5, 20, Math.PI).translate(0, .356, 0).rotateY(yaw).translate(x, y, z));
+        k.felt.add(new BoxGeometry(.156, .096, .009).translate(0, .148, .005).rotateY(yaw).translate(x, y, z));
+        k.brass.add(new BoxGeometry(.277, .009, .01).translate(0, .222, .006).rotateY(yaw).translate(x, y, z));
+      } else if (i === 2) {
+        k.leaf.add(spin([[0, 0], [.074, 0], [.083, .013], [.083, .272], [.08, .289], [.066, .307],
+          [.039, .324], [.03, .345], [.03, .42]]));
+        k.brass.drum(x, z, y + .392, y + .448, .036, 24);
+        forms.add(spin([[.084, .061], [.084, .227]]));
+        for (const v of [.071, .204]) k.brass.add(spin([[.085, v], [.085, v + .009]]));
+        k.leaf.add(new CylinderGeometry(.036, .036, .004, 20).rotateX(Math.PI / 2)
+          .translate(0, .144, .085).rotateY(yaw).translate(x, y, z));
+      } else if (i === 3) {
+        // Two curved returns of an S-hook, suspended from the underside of the case.
+        k.brass.drum(x, z, y + .445, 1.671, .007, 8);
+        for (const side of [-1, 1]) {
+          k.brass.add(new TorusGeometry(.107, .025, 8, 26, Math.PI * 1.62)
+            .rotateZ(side > 0 ? -.42 : Math.PI - .42).translate(0, .229 + side * .107, 0)
+            .rotateY(yaw).translate(x, y, z));
+        }
+      } else {
+        forms.add(new BoxGeometry(.288, .391, .053).translate(.004, .2, 0).rotateY(yaw).translate(x, y, z));
+        for (const side of [-1, 1]) k.felt.add(new BoxGeometry(.303, .4, .009).translate(0, .2, side * .031)
+          .rotateY(yaw).translate(x, y, z));
+        k.brass.add(new BoxGeometry(.012, .398, .076).translate(-.147, .2, 0).rotateY(yaw).translate(x, y, z));
+        k.brass.add(new RingGeometry(.054, .061, 32).translate(0, .22, .036).rotateY(yaw).translate(x, y, z));
+      }
       const box = new BoxGeometry(0.6, 0.66, 0.6).translate(x, 1.34, z);
       const pane = new Mesh(box, glass);
       pane.renderOrder = 4;
-      this.group.add(piece, pane, new LineSegments(new EdgesGeometry(box), cased));
-    });
+      this.group.add(pane, new LineSegments(new EdgesGeometry(box), cased));
+    }
+    this.group.add(forms.mesh(ceramic, false));
 
     // The line down the middle, from the hub to the sun.
     k.frame.slab(-0.30, 0.30, 0, 0.005, south, north);

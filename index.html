@@ -3,20 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Sirium — Walk into your work</title>
+    <title>Sirium — Continuum</title>
     <meta
       name="description"
       content="Explore Sirium, a spatial headquarters for you and your AI agents. Build rooms for your projects, follow work as it happens and decide what ships. In development for Mac and XR."
     />
     <meta name="theme-color" content="#1b1714" />
-    <meta property="og:title" content="Sirium — Walk into your work" />
+    <meta property="og:title" content="Sirium — Continuum" />
     <meta
       property="og:description"
       content="A spatial headquarters for you and your AI agents. Explore the interactive concept for Mac and XR."
     />
-    <meta property="og:image" content="/orbital/day.webp" />
+    <meta property="og:image" content="/tour/front.webp" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
-    <link rel="preload" href="/orbital/day.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="/tour/front.webp" as="image" fetchpriority="high" media="(aspect-ratio > 1/1)" />
+    <link rel="preload" href="/tour/phone.webp" as="image" fetchpriority="high" media="(max-aspect-ratio: 1/1)" />
     <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Michroma-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles/site.css" />
@@ -41,9 +42,10 @@
     </svg>
     <canvas id="stage" aria-hidden="true"></canvas>
     <div id="court" aria-hidden="true">
-      <img src="/orbital/day.webp" alt="" fetchpriority="high" />
-      <img src="/orbital/dusk.webp" alt="" fetchpriority="low" />
-      <img src="/orbital/night.webp" alt="" fetchpriority="low" />
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/tour/phone.webp" />
+        <img src="/tour/front.webp" alt="" fetchpriority="high" />
+      </picture>
     </div>
     <div class="shade" aria-hidden="true"></div>
     <header class="bar">
@@ -413,7 +415,7 @@
           </div>
         </div>
       </section>
-      <section id="access" class="act close" data-act="11" data-step="5" data-stop="11.51">
+      <section id="access" class="act close" data-act="11" data-step="5" data-stop="11.88" style="--screens: 3">
         <img
           class="plate"
           loading="lazy"
@@ -421,18 +423,17 @@
           width="1280"
           height="800"
           src="/tour/access.webp"
-          alt="The Steward looking out through the last arch onto the Orbital at night"
+          alt="The illuminated headquarters and its gardens seen from above the water"
         />
         <div class="passages">
-          <div class="pin" data-from="11.09" data-to="99">
+          <div class="pin" data-from="11.59" data-to="12.1">
             <div class="close-copy">
               <p class="eyebrow">
                 <svg aria-hidden="true"><use href="#orbit" /></svg> About Sirium
               </p>
-              <h2>What would <em>you build?</em></h2>
+              <h2>A place for everything <em>you’re building.</em></h2>
               <p class="lede">
-                Sirium is in development for Mac and XR. We’re building rooms, live boards and a resident AI agent on Mac. This tour imagines how
-                teams of agents and mixed reality could extend that workspace.
+                Sirium is in development for Mac. Rooms, live boards and your Steward come first. The tour shows where we want to take agent teams and mixed reality next.
               </p>
               <form class="access" id="access-form" hidden>
                 <label class="visually-hidden" for="email">Email address</label>

@@ -31,6 +31,8 @@ export interface LookRoles {
   hermesShell: string;
   /** The Orbital outside: the sky, the ring's two tones, the far Hub, the lights on the land. */
   sky: {
+    cloud: string;
+    cloudShadow: string;
     top: string;
     mid: string;
     horizon: string;
@@ -60,14 +62,16 @@ export const look: Record<LightState, LookRoles> = {
     hermesCore: '#7DF5C4',
     hermesShell: '#E2D6C4',
     sky: {
-      top: '#9DB8D0',
-      mid: '#C6D5DC',
-      horizon: '#E9ECE4',
+      cloud: '#FFF2DD',
+      cloudShadow: '#B1B2C2',
+      top: '#4874A4',
+      mid: '#8FBBD7',
+      horizon: '#FFE3C0',
       ground: '#6A8A5A',
       sun: '#FFDEA9',
-      ring: '#EFE8DC',
-      ringShade: '#8FA8C8',
-      spire: '#A59C8E',
+      ring: '#F4E1C9',
+      ringShade: '#5A7B9A',
+      spire: '#4F666A',
       lights: '#FFE8B9',
     },
   },
@@ -87,14 +91,16 @@ export const look: Record<LightState, LookRoles> = {
     hermesCore: '#7DF5C4',
     hermesShell: '#E2D6C4',
     sky: {
-      top: '#2B2350',
-      mid: '#C46A8A',
-      horizon: '#F6A47B',
+      cloud: '#FFBC8D',
+      cloudShadow: '#9D687D',
+      top: '#464373',
+      mid: '#D28490',
+      horizon: '#FFBC82',
       ground: '#2F4A40',
       sun: '#FFD9A0',
-      ring: '#F4E6D8',
-      ringShade: '#9AA8D8',
-      spire: '#54434F',
+      ring: '#F2C5AB',
+      ringShade: '#735776',
+      spire: '#4F384C',
       lights: '#FFCF9A',
     },
   },
@@ -114,14 +120,16 @@ export const look: Record<LightState, LookRoles> = {
     hermesCore: '#7DF5C4',
     hermesShell: '#CFC4B2',
     sky: {
-      top: '#141A33',
-      mid: '#1C2752',
-      horizon: '#3A4A7A',
+      cloud: '#395886',
+      cloudShadow: '#1E2948',
+      top: '#111934',
+      mid: '#253E69',
+      horizon: '#796E99',
       ground: '#18262E',
       sun: '#DFE6F5',
-      ring: '#9FB0D8',
-      ringShade: '#5A6A9A',
-      spire: '#171A2A',
+      ring: '#A5B7DC',
+      ringShade: '#354B71',
+      spire: '#1C233B',
       lights: '#FFCF9A',
     },
   },

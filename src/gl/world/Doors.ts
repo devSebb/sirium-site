@@ -179,23 +179,54 @@ export class Doors {
       const y = 1.3;
       k.frame.drum(cx, c, 0.226, 0.28, 0.72, 48, 0.64);
       k.brass.drum(cx, c, 0.28, 0.45, 0.28, 32, 0.12);
-      for (const [radius, turn, pitch] of [[0.88, 0.12, 0.41], [0.75, 1.1, 0.0], [0.64, -0.72, 0.46], [0.53, 0.16, 1.1]]) {
+      k.brass.drum(cx, c, 0.45, 0.505, 0.118, 32, 0.074);
+      k.brass.add(dial(cx, .281, c, .613, .019, 56));
+      k.brass.add(dial(cx, .281, c, .52, .009, 56));
+      k.light.add(dial(cx, .005, c, 1.01, .016, 72));
+      for (let i = 0; i < 48; i++) {
+        k.brass.add(new BoxGeometry(.011, .005, i % 4 ? .025 : .062).translate(0, 0, .563)
+          .rotateY(i * Math.PI / 24).translate(cx, .283, c));
+      }
+      for (const [radius, turn, pitch] of [[0.88, 0.12, 0.0], [0.75, 1.1, 0.5], [0.64, -0.72, 0.46], [0.53, 0.16, 1.1]]) {
         k.brass.add(new TorusGeometry(radius, 0.034, 6, 52).rotateY(turn + Math.PI / 2).rotateX(pitch).translate(cx, y, c));
       }
       k.walnut.add(new SphereGeometry(0.36, 28, 16).translate(cx, y, c));
-      k.brass.add(new TorusGeometry(0.358, 0.014, 6, 32).rotateX(1.15).translate(cx, y, c));
+      // Latitude bands, an inclined polar shaft and its end bearings.
+      k.brass.add(new CylinderGeometry(.012, .012, 1.55, 10).rotateX(.5).translate(cx, y, c));
+      for (const t of [-.207, -.117, 0, .117, .207]) {
+        k.brass.add(new TorusGeometry(Math.sqrt(.36 * .36 - t * t), t === 0 ? .012 : .005, 5, 32)
+          .rotateX(Math.PI / 2).translate(0, t, 0).rotateX(.5).translate(cx, y, c));
+      }
+      for (let meridian = 0; meridian < 5; meridian++) {
+        k.brass.add(new TorusGeometry(.36, .004, 4, 32).rotateY(meridian * Math.PI / 5).rotateX(.5).translate(cx, y, c));
+      }
       for (const side of [-1, 1]) {
+        k.brass.add(new SphereGeometry(.054, 12, 8).translate(0, side * .75, 0).rotateX(.5).translate(cx, y, c));
         const z = c + side * 1.86;
         k.frame.drum(30.4, z, 0, 0.04, 0.28, 24);
         k.frame.drum(30.4, z, 0.04, 2.32, 0.024, 12);
+        k.brass.drum(30.4, z, .041, .078, .104, 16, .053);
+        k.brass.drum(30.4, z, 1.12, 1.19, .037, 12);
+        for (const a of [-1, 1]) k.brass.add(new BoxGeometry(.3, .02, .73)
+          .rotateY(side * .88).translate(30.4, 2.4 + .706 * a, z));
+        bounce.stamp(30.4, .006, z, 1.12, 1.24, -.84);
         k.frame.add(new BoxGeometry(0.28, 1.44, 0.72).rotateY(side * 0.88).translate(30.4, 2.4, z));
         k.light.add(new BoxGeometry(0.03, 1.33, 0.6).translate(0.15, 0, 0).rotateY(side * 0.88).translate(30.4, 2.4, z));
       }
       bounce.stamp(31.42, 1.72, c, 5.32, 5.5, 0.58, -Math.PI / 2);
       bounce.stamp(cx, 0.008, c, 4.36, 3.96, -0.76);
       bounce.stamp(32.6, 0.01, c, 6, 5.3, 0.4);
-      k.frame.slab(28.3, 28.34, 0, 1.45, c + 1.38, c + 1.42);
-      k.frame.slab(28.2, 28.5, 1.45, 1.65, c + 1.28, c + 1.52);
+      // Camera and tripod in front of the turntable.
+      for (let leg = 0; leg < 3; leg++) {
+        k.frame.add(new CylinderGeometry(.018, .011, 1.47, 8).rotateZ(.22)
+          .translate(.161, .717, 0).rotateY(leg * Math.PI * 2 / 3).translate(28.35, 0, c + 1.4));
+      }
+      k.frame.drum(28.35, c + 1.4, 1.42, 1.51, .081, 12);
+      k.frame.add(new BoxGeometry(.164, .179, .255).rotateY(.54).translate(28.35, 1.57, c + 1.4));
+      const barrel = (r: number, length: number, distance: number) => new CylinderGeometry(r, r, length, 20)
+        .rotateZ(Math.PI / 2).translate(distance, 0, 0).rotateY(.54).translate(28.35, 1.57, c + 1.4);
+      k.frame.add(barrel(.084, .19, .16));
+      k.brass.add(barrel(.088, .02, .24));
     }
 
     // Memory: stacks to the back of the room, every drawer a line of light, and one drawn out.
@@ -234,9 +265,21 @@ export class Doors {
         const a = ((-62 + i * 24.8) * Math.PI) / 180;
         const x = cx + Math.cos(a) * 2.5;
         const z = c + Math.sin(a) * 2.3;
-        k.stone.slab(x - 0.17, x + 0.17, 0, 2.1, z - 0.17, z + 0.17);
-        k.light.slab(x - 0.17, x + 0.17, 2.1, 2.125, z - 0.17, z + 0.17);
-        k.light.slab(x - 0.176, x - 0.17, 1.42, 1.7, z - 0.1, z + 0.1);
+        // Each client marker has a fluted stone shaft and a luminous medallion.
+        k.stone.drum(x, z, 0, .118, .222, 24, .202);
+        k.brass.drum(x, z, .118, .148, .202, 24, .188);
+        k.stone.add(reeded(x, z, .147, 1.19, .186, .149, 12));
+        k.brass.drum(x, z, 1.19, 1.23, .15, 24, .172);
+        k.stone.drum(x, z, 1.23, 1.954, .17, 24);
+        k.light.drum(x, z, 1.954, 1.979, .166, 24);
+        k.brass.drum(x, z, 1.979, 2.017, .175, 24, .166);
+        const face = (r: number, depth: number) => new CylinderGeometry(r, r, depth, 18)
+          .rotateZ(Math.PI / 2).translate(x - .161, 1.603, z);
+        k.brass.add(face(.135, .03));
+        k.frame.add(face(.111, .035));
+        k.light.add(face(.071, .039));
+        bounce.stamp(x, .007, z, 1.04, 1.1, -.8);
+        bounce.stamp(x - .185, 1.6, z, .435, .51, .4, -Math.PI / 2);
       }
       k.felt.drum(cx + 0.5, c, 0, 0.012, 1.55, 56);
       const centre = cx + 0.5;
@@ -263,7 +306,16 @@ export class Doors {
       k.brass.add(new TorusGeometry(0.94, 0.038, 6, 64).rotateX(Math.PI / 2).translate(centre, 2.9, c));
       k.light.add(new RingGeometry(0.91, 0.97, 64).rotateX(Math.PI / 2).translate(centre, 2.87, c));
       bounce.stamp(centre, 0.017, c, 2.8, 2.8, -0.7);
-      k.walnut.drum(cx + 0.5, c, 0.7, 0.75, 0.72, 48);
+      k.walnut.drum(centre, c, .7, .75, .72, 48);
+      k.brass.drum(centre, c, .695, .714, .725, 48);
+      k.frame.drum(centre, c, .751, .754, .533, 48);
+      k.brass.add(dial(centre, .758, c, .51, .012, 56));
+      for (const a of [-1.34, 1.34, Math.PI]) {
+        const x = centre + Math.cos(a) * .44, z = c + Math.sin(a) * .44;
+        k.brass.add(new BoxGeometry(.187, .01, .236).rotateY(-a).translate(x, .762, z));
+        k.frame.add(new BoxGeometry(.177, .009, .225).rotateY(-a).translate(x, .77, z));
+      }
+      bounce.stamp(centre, .778, c, 1.23, 1.23, .29);
     }
 
     // The hall behind the row. Bare: four walls, beams overhead, slits, and its own outline in the floor.

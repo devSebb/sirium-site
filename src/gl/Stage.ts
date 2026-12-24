@@ -8,9 +8,6 @@ import {
   PerspectiveCamera,
   PMREMGenerator,
   Scene,
-  SRGBColorSpace,
-  TextureLoader,
-  type Texture,
   Vector3,
   WebGLRenderer,
 } from 'three';
@@ -20,6 +17,10 @@ import { Finish } from './look/Finish';
 import { ui, type LightState } from '../tokens';
 import { LookRig } from './look/LookRig';
 import { Building } from './world/Building';
+import { Grove } from './world/Grove';
+import { Acropolis } from './world/Acropolis';
+import { Portico } from './world/Portico';
+import { Water } from './world/Water';
 import { Sky } from './world/Sky';
 
 /**
@@ -37,12 +38,14 @@ interface Shot {
 }
 
 const SHOTS: Shot[] = [
-  // The approach: the door from the forecourt, then square on to it.
-  { t: 0.0, eye: [-3.2, 1.25, 21], look: [-1.8, 2.4, 10], fov: 37, tall: [0, 3.4, 10] },
-  { t: 0.55, eye: [-1.4, 1.32, 18], look: [-0.55, 2.1, 10], fov: 38, tall: [0, 3.1, 10] },
-  { t: 1.0, eye: [0, 1.38, 15.9], look: [0, 1.9, 9], fov: 43 },
-  // Enter: up the steps and through the low vault.
-  { t: 1.2, eye: [0, 1.45, 12.6], look: [0, 1.75, 2], fov: 42 },
+  // Cross the pool, line up with the portico, then look down the colonnade.
+  { t: 0, eye: [-13.35, 1.05, 47.0], look: [-6.7, 3.49, 26], fov: 39, tall: [0, 3.45, 26] },
+  { t: 0.38, eye: [-10.84, 1.17, 44.3], look: [-6.15, 3.22, 26], fov: 40, tall: [0, 3.3, 26] },
+  { t: 0.68, eye: [-3.75, 1.36, 36.7], look: [-1.1, 2.84, 26], fov: 43, tall: [0, 3.16, 26] },
+  { t: 0.88, eye: [-0.6, 1.42, 31.5], look: [-0.25, 2.55, 25], fov: 48 },
+  { t: 1, eye: [0, 1.55, 26.8], look: [-0.62, 2.3, 16.8], fov: 49, tall: [0, 2.1, 16.8] },
+  { t: 1.18, eye: [0, 1.61, 18.6], look: [-1.36, 1.92, 10], fov: 45, tall: [0, 2, 10] },
+  { t: 1.29, eye: [0, 1.62, 13.8], look: [-1.16, 1.85, 6], fov: 42, tall: [0, 1.9, 6] },
   { t: 1.38, eye: [0, 1.62, 8.0], look: [0, 1.9, -6], fov: 44 },
   { t: 1.47, eye: [0, 1.62, 3.4], look: [0, 6.5, -6.4], fov: 52 },
   // The hall opens overhead. Stand under the eye and look straight up, long enough to take it in, turning a little.
@@ -122,17 +125,26 @@ const SHOTS: Shot[] = [
   // And out the way you came, to see it whole behind its arch, under its new name.
   { t: 9.94, eye: [20.4, 1.62, -58.6], look: [30.0, 3.7, -58.0], fov: 54, tall: [30.0, 3.4, -58] },
   // Carry: your desk, in the glasses.
-  { t: 10.1, eye: [22.3, 1.49, -61.55], look: [20.52, 0.86, -63.46], fov: 40, tall: [20.95, 0.98, -63.7] },
-  { t: 10.7, eye: [22.15, 1.41, -61.65], look: [20.52, 0.86, -63.46], fov: 40, tall: [20.95, 0.98, -63.7] },
-  // The ring, through the last arch.
-  { t: 11.0, eye: [19.0, 1.65, -58.0], look: [16.0, 2.8, -66.0], fov: 40, tall: [18.2, 2.5, -66.0] },
-  { t: 12.0, eye: [18.9, 1.68, -59.6], look: [16.1, 2.9, -66.0], fov: 40, tall: [18.2, 2.6, -66.0] },
+  { t: 10.1, eye: [22.49, 1.47, -61.64], look: [20.57, 0.84, -63.365], fov: 41, tall: [20.95, 0.98, -63.7] },
+  { t: 10.7, eye: [22.36, 1.35, -61.71], look: [20.57, 0.84, -63.365], fov: 41, tall: [20.95, 0.98, -63.7] },
+  // Leave through the last aperture, rise above the balcony, look back across the campus.
+  { t: 10.88, eye: [19.25, 1.63, -59.7], look: [17.8, 2.3, -66], fov: 44 },
+  { t: 11, eye: [18.1, 1.64, -62.2], look: [17.98, 2.25, -69], fov: 48 },
+  { t: 11.14, eye: [18, 1.76, -67.5], look: [17.14, 2.9, -78], fov: 51 },
+  { t: 11.26, eye: [18, 3.1, -71.8], look: [10, 5.1, -81], fov: 56 },
+  { t: 11.39, eye: [23.2, 9, -78.9], look: [6, 7.3, -76], fov: 57 },
+  { t: 11.52, eye: [35.6, 20, -86.8], look: [13.5, 7.8, -56.7], fov: 56, tall: [13, 7.5, -51] },
+  { t: 11.7, eye: [69, 36, -127], look: [37, 8.2, -24], fov: 51, tall: [11, 6.2, -29] },
+  { t: 12, eye: [90, 38, -134], look: [44, 8.2, -21], fov: 48, tall: [12, 6.3, -28] },
 ];
 
 export const LAST_ACT = SHOTS[SHOTS.length - 1].t;
 
 function track(pick: (shot: Shot) => number): (t: number) => number {
-  return pchip(SHOTS.map((s) => s.t), SHOTS.map(pick));
+  return pchip(
+    SHOTS.map((s) => s.t),
+    SHOTS.map(pick),
+  );
 }
 
 const path = {
@@ -149,7 +161,7 @@ export function lightAt(t: number): LightState {
   return 'night';
 }
 
-/** How much of the building the glasses leave, by the walk: all of it, except at Carry. */
+/** Steward scale and instrument handoff between the physical rooms and the XR desk. */
 export function massAt(t: number): number {
   return 1 - smoothstep(9.97, 10.1, t) + smoothstep(10.74, 10.94, t);
 }
@@ -162,6 +174,10 @@ export class Stage {
   readonly camera = new PerspectiveCamera(38, 1, 0.1, 400);
   readonly rig: LookRig;
   readonly sky: Sky;
+  readonly portico: Portico;
+  private readonly roofs: Acropolis;
+  private readonly grove: Grove;
+  readonly water: Water;
   readonly building: Building;
   /** Where the camera looks, for anything that wants to face you. */
   readonly lookTarget = new Vector3();
@@ -170,7 +186,6 @@ export class Stage {
 
   private goal = 0;
   private override: LightState | null = null;
-  private scheduled: LightState;
   private reduced = false;
   private readonly sun = new DirectionalLight(0xffffff, 1);
   private readonly sunAim = new Vector3(1, 1, 1);
@@ -179,15 +194,22 @@ export class Stage {
   /** When the last frame was drawn, on the frames' own clock. NaN after a rest: there is no interval to measure. */
   private last = Number.NaN;
   private massNow = 1;
-  private study?: Texture<HTMLImageElement>;
+  private elapsed = 0;
+  private readonly pointer = new Vector3();
+  private readonly offset = new Vector3();
+  private quality = 1;
+  private sampleCount = 0;
+  private sampleDuration = 0;
+  private fastWindows = 0;
+  private lastFrame = -1;
+  private lastLightChanging = false;
   private readonly graphite = new Color(ui.graphite);
   private film: Finish | null = null;
   private readonly size = { width: 1, height: 1 };
 
   constructor(canvas: HTMLCanvasElement, start: number) {
     this.time = this.goal = start;
-    this.scheduled = lightAt(start);
-    this.rig = new LookRig(this.scheduled);
+    this.rig = new LookRig(lightAt(start));
 
     const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 
@@ -196,30 +218,38 @@ export class Stage {
     // Neutral keeps a lit surface at its token colour, which is the point of having tokens.
     renderer.toneMapping = NeutralToneMapping;
     this.renderer = renderer;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     if (new URLSearchParams(location.search).has('film')) {
       const film = new Finish(renderer);
+      film.focus.set(0.45, 0.12, 70, 200);
+      film.softness = 0.0019;
+      film.glow = 0.55;
+      film.grain = 0.018;
       this.film = film.supported ? film : null;
     }
 
-    // What the glasses show in place of the building: a stand-in for your own room.
     this.scene.background = this.graphite;
-    new TextureLoader().load('/orbital/study.webp', texture => {
-      texture.colorSpace = SRGBColorSpace;
-      this.study = texture;
-      this.invalidate();
-    });
     const pmrem = new PMREMGenerator(renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const studio = new RoomEnvironment();
+    this.scene.environment = pmrem.fromScene(studio, 0.04).texture;
+    studio.dispose();
     pmrem.dispose();
 
     const rig = this.rig;
-    this.sky = new Sky(rig, { peakAzimuth: 73, peakElevation: 55, hubAzimuth: 3 });
+    this.sky = new Sky(rig, { peakAzimuth: 76, peakElevation: 22, hubAzimuth: -47 });
     // Warm diffuse light in the distance separates the long enfilade of arches.
-    const air = this.scene.fog = new FogExp2(0xffffff, 0.014);
-    const horizon = rig.bind(new Color(), r => r.sky.horizon);
-    rig.level({ day: 0.54, dusk: 0.24, night: 0.23 }, gain => air.color.copy(horizon).multiplyScalar(gain));
-    this.building = new Building(rig, () => this.invalidate());
-    this.scene.add(this.sky.mesh, this.building.group);
+    const air = (this.scene.fog = new FogExp2(0xffffff, 0.014));
+    const horizon = rig.bind(new Color(), (r) => r.sky.horizon);
+    rig.level({ day: 0.54, dusk: 0.24, night: 0.23 }, (gain) => air.color.copy(horizon).multiplyScalar(gain));
+    this.building = new Building(rig);
+    this.roofs = new Acropolis(rig, this.building);
+    this.grove = new Grove(rig, this.building);
+    this.scene.add(this.roofs.group, this.grove.group);
+    this.portico = new Portico(rig, this.building);
+    this.water = new Water(rig, this.sky.sunDirection);
+    this.scene.add(this.sky.mesh, this.building.group, this.portico.group, this.water.sea, this.water.mirror);
+    this.portico.loaded.then(() => this.invalidate());
 
     // Light. The sun through the colonnade, and the soft light of sky and coffers.
     const hemisphere = new HemisphereLight(0xffffff, 0xffffff, 1);
@@ -229,7 +259,10 @@ export class Stage {
     const white = new Color(0xffffff);
     rig.level({ day: 0.6, dusk: 0.4, night: 0.3 }, (v) => {
       hemisphere.color.copy(white).lerp(skyTone, v);
-      hemisphere.groundColor.copy(white).lerp(skyTone, v * 0.5).multiplyScalar(0.8);
+      hemisphere.groundColor
+        .copy(white)
+        .lerp(skyTone, v * 0.5)
+        .multiplyScalar(0.8);
     });
     rig.level({ day: 0.84, dusk: 1.36, night: 1.9 }, (v) => (hemisphere.intensity = v));
     this.scene.add(hemisphere);
@@ -237,9 +270,9 @@ export class Stage {
     const sun = this.sun;
     rig.bind(sun.color, (r) => r.sky.sun);
     rig.level({ day: 5.35, dusk: 3.2, night: 0.7 }, (v) => (sun.intensity = v));
-    rig.level({ day: 0.8, dusk: 0.86, night: 0.35 }, (v) => (this.sunAim.x = v));
+    rig.level({ day: 0.84, dusk: 0.86, night: 0.35 }, (v) => (this.sunAim.x = v));
     rig.level({ day: 0.32, dusk: 0.17, night: 0.62 }, (v) => (this.sunAim.y = v));
-    rig.level({ day: 0.42, dusk: -0.22, night: -0.7 }, (v) => (this.sunAim.z = v));
+    rig.level({ day: 0.48, dusk: 0.14, night: -0.7 }, (v) => (this.sunAim.z = v));
     sun.castShadow = true;
     const shadowSize = innerWidth < 800 ? 1024 : 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
@@ -271,11 +304,15 @@ export class Stage {
     this.invalidate();
   }
 
+  parallax(x: number, y: number): void {
+    this.pointer.set(clamp(x, -1, 1), clamp(y, -1, 1), 0);
+  }
+
   setReducedMotion(reduced: boolean): void {
     this.reduced = reduced;
   }
 
-  /** Steps the light by hand, as N does in Sirium. It holds until the walk next changes the light. */
+  /** Steps the light by hand, as N does in Sirium. A manual choice stays in force for the rest of the visit. */
   stepLight(): LightState {
     const order: LightState[] = ['day', 'dusk', 'night'];
     return this.setLight(order[(order.indexOf(this.rig.state) + 1) % order.length]);
@@ -300,12 +337,27 @@ export class Stage {
     this.size.width = width;
     this.size.height = height;
     // Cap fragment work on Retina displays and avoid reallocating render targets on scroll.
-    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(3_000_000 / (width * height)));
+    const ratio = this.quality * Math.min(devicePixelRatio, 2, Math.sqrt(2_700_000 / (width * height)));
     if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.pose();
     this.invalidate();
+  }
+
+  /** Adapt only the scene resolution. Leave type, controls and chapter measurements at native resolution. */
+  private budget(interval: number): void {
+    if (this.reduced || interval <= 0 || interval > 0.28) return;
+    this.sampleDuration += interval;
+    if (++this.sampleCount < 60) return;
+    const fps = this.sampleCount / this.sampleDuration;
+    this.sampleDuration = this.sampleCount = 0;
+    this.fastWindows = fps > 54 ? this.fastWindows + 1 : 0;
+    const next = fps < 28 ? Math.max(0.7, this.quality - 0.15) : this.fastWindows >= 4 ? Math.min(1, this.quality + 0.15) : this.quality;
+    if (next === this.quality) return;
+    this.fastWindows = 0;
+    this.quality = next;
+    this.resize(this.size.width, this.size.height);
   }
 
   invalidate(): void {
@@ -318,7 +370,9 @@ export class Stage {
     this.raf = 0;
     // One clock only: a frame's time is compared with the frame before it, never with the time of
     // the event that asked for it, which can be later than the frame's own and run the walk backwards.
-    const dt = Number.isNaN(this.last) ? 1 / 60 : clamp((now - this.last) / 1000, 0, 0.05);
+    const interval = Number.isNaN(this.last) ? 1 / 60 : (now - this.last) / 1000;
+    const dt = clamp(interval, 0, 0.066);
+    this.budget(interval);
     this.last = now;
     let moving = false;
 
@@ -330,22 +384,32 @@ export class Stage {
       this.time = this.goal;
     }
 
+    // Reuse shadows while stopped, except where the visitor can change the room geometry.
+    const lighting = this.rig.state;
     const scheduled = lightAt(this.time);
-    if (scheduled !== this.scheduled) {
-      this.scheduled = scheduled;
-      this.override = null;
-    }
     this.rig.set(this.override ?? scheduled, this.reduced);
-    moving = this.rig.update(dt) || moving;
+    const changing = this.rig.update(dt);
+    this.renderer.shadowMap.needsUpdate =
+      this.reduced ||
+      changing ||
+      (this.time >= 9.1 && this.time <= 9.96) ||
+      this.lastLightChanging ||
+      lighting !== this.rig.state ||
+      this.lastFrame !== this.time;
+    this.lastLightChanging = changing;
+    this.lastFrame = this.time;
+    moving = changing || moving;
 
+    if (!this.reduced) {
+      this.elapsed += dt;
+      this.offset.lerp(this.pointer, approach(dt, 0.21));
+    }
     this.pose();
     for (const update of this.updaters) moving = update(dt, now / 1000) || moving;
 
-    // Behind the opaque opening there is no reason to spend GPU time drawing the building.
-    if (this.time >= .56) {
-      if (this.film) this.film.render(this.renderer, this.scene, this.camera, 1);
-      else this.renderer.render(this.scene, this.camera);
-    }
+    if (this.film) this.film.render(this.renderer, this.scene, this.camera, 1);
+    else this.renderer.render(this.scene, this.camera);
+    if (!this.reduced && (this.time < 1.4 || this.time > 10.75)) moving = true;
     // Still moving: draw the next frame, and keep this one's time to measure it by.
     if (moving && !this.raf) this.raf = requestAnimationFrame(this.frame);
   };
@@ -363,6 +427,14 @@ export class Stage {
       lerp(path.look[1](t), path.tall[1](t), tall),
       lerp(path.look[2](t), path.tall[2](t), tall),
     );
+    if (!this.reduced) {
+      const drift = 1 - smoothstep(0.06, 0.7, t) + smoothstep(11.55, 11.99, t);
+      const entrance = 1 - smoothstep(0.04, 0.55, t);
+      camera.position.x += this.offset.x * 0.19 * entrance;
+      camera.position.y -= this.offset.y * 0.083 * entrance;
+      camera.position.x += Math.sin(this.elapsed * 0.22) * drift * 0.085;
+      camera.position.y += Math.sin(this.elapsed * 0.36) * drift * 0.028;
+    }
     camera.lookAt(this.lookTarget);
     // A narrow window sees less of the room at the same angle, so open it a little.
     const narrow = Math.max(0, 1.5 - camera.aspect);
@@ -379,28 +451,31 @@ export class Stage {
     }
     camera.updateProjectionMatrix();
 
-    // The glasses.
-    const mass = massAt(t);
-    if (mass !== this.massNow) {
-      this.massNow = mass;
-      this.building.setMass(mass);
-      this.sky.setOpacity(mass);
-      this.sun.castShadow = mass > 0.5;
-    }
-
-    if (this.study && mass < 1) {
-      const aspect = camera.aspect / (this.study.image.width / this.study.image.height);
-      this.study.repeat.set(Math.min(1, aspect), Math.min(1, 1 / aspect));
-      this.study.offset.set((1 - this.study.repeat.x) * .53, (1 - this.study.repeat.y) / 2);
-      this.scene.background = this.study;
-    } else this.scene.background = this.graphite;
+    // The miniature instruments join the desk. The building, sky and sun remain in place.
+    this.massNow = massAt(t);
+    this.building.setDesk(1 - this.massNow);
+    this.building.lightWalk(camera.position, this.lookTarget);
+    (this.scene.fog as FogExp2).density = 0.014 - 0.007 * (1 - smoothstep(0.1, 1.45, t)) - 0.0096 * smoothstep(11.1, 11.63, t);
+    this.sky.update(this.elapsed);
+    this.portico.update(t, this.elapsed);
+    this.roofs.update(t, this.elapsed);
+    this.grove.update(t, this.elapsed);
+    this.water.update(t, this.elapsed, this.reduced || this.renderer.shadowMap.needsUpdate);
 
     // The sun, and a shadow box that travels with you.
     const direction = this.sky.sunDirection.copy(this.sunAim).normalize();
+    const aerial = smoothstep(11.28, 11.64, t);
+    const extent = 30 + 48 * aerial;
+    const box = this.sun.shadow.camera;
+    if (box.top !== extent) {
+      box.left = box.bottom = -extent;
+      box.right = box.top = extent;
+      box.updateProjectionMatrix();
+    }
     const snap = 2;
     const cx = Math.round((camera.position.x * 0.5 + this.lookTarget.x * 0.5) / snap) * snap;
     const cz = Math.round((camera.position.z * 0.5 + this.lookTarget.z * 0.5) / snap) * snap;
-    this.sun.target.position.set(cx, 0, cz);
-    this.sun.position.set(cx, 0, cz).addScaledVector(direction, 100);
+    this.sun.target.position.set(lerp(cx, 13, aerial), 0, lerp(cz, -24, aerial));
+    this.sun.position.copy(this.sun.target.position).addScaledVector(direction, 100);
   }
 }

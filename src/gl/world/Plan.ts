@@ -1,7 +1,7 @@
 /**
  * The headquarters, in plan. Metres. Floors are y = 0; you walk in along -z; east is +x.
  *
- * A door above five steps. A low vault. Then the hub: a tall square hall open to the sky
+ * The portico above five steps, a covered walk, the low inner vault. Then the hub: a tall square hall open to the sky
  * through one round eye, with a way out on each side. West, the trading floor, sunk and dark.
  * South, on the door's own axis, the shop: long and bright, ending in its sun. East, a
  * colonnade onto the garden, where the idea room stands as a tower. Along the garden's far
@@ -14,14 +14,8 @@ export const PLAN = {
   forecourt: -0.8,
   facade: { front: 10, back: 9.2, halfWidth: 7.2, top: 8.4 },
   door: { halfWidth: 1.5, spring: 2.67 },
-  /** Five steps, top to bottom: half width and front edge. */
-  steps: [
-    { half: 2.2, front: 11.3 },
-    { half: 3.1, front: 12.5 },
-    { half: 4.1, front: 13.8 },
-    { half: 5.2, front: 15.2 },
-    { half: 6.4, front: 16.7 },
-  ],
+  /** The outer five bars, carried down into the approach pool. */
+  steps: Array.from({ length: 5 }, (_, i) => ({half: 3.62 + i*.61, front: 27.24 + i*.83})),
   rise: 0.16,
   wall: 0.6,
   /** The way in: the door's arch carried back as a vault through this block. */

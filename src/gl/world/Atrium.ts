@@ -1,4 +1,4 @@
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader, TorusGeometry } from 'three';
+import { BoxGeometry, Group, TorusGeometry } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Bounce, column } from './Joinery';
 import { Kit, type Batch } from './kit';
@@ -77,14 +77,12 @@ function orrery(k: Kit): void {
 /** The hall, the Steward's alcove, and the final loggia share the same details. */
 export class Atrium {
   private readonly bounce: Bounce;
-  private readonly vista = new MeshBasicMaterial({ fog: false, toneMapped: false, transparent: true });
-  private night = 0;
   private readonly hall = new Group();
   private readonly entry = new Group();
   private readonly loggia = new Group();
   private readonly dial = new Group();
 
-  constructor(rig: LookRig, building: Building, invalidate: () => void) {
+  constructor(rig: LookRig, building: Building) {
     const { hub, shop, end, door } = PLAN;
     let k = new Kit();
     const bounce = (this.bounce = new Bounce(rig));
@@ -193,34 +191,17 @@ export class Atrium {
     building.group.add(this.entry, this.hall, this.loggia, this.dial);
     bounce.into(building.group);
 
-    // A distant matte, seen only through the last opening at night. The physical reveal occludes it.
-    const panorama = new Mesh(new PlaneGeometry(19.2, 10.8), this.vista);
-    panorama.position.set(17.72, 3.12, -77.5);
-    this.vista.visible = false;
-    rig.level({ day: 0, dusk: 0, night: 1 }, (gain) => {
-      this.night = gain;
-      this.vista.opacity = gain;
-    });
-    new TextureLoader().load('/orbital/vista.webp', (texture) => {
-      texture.colorSpace = SRGBColorSpace;
-      this.vista.map = texture;
-      this.vista.visible = true;
-      this.vista.needsUpdate = true;
-      invalidate();
-    });
-    building.group.add(panorama);
   }
 
   /** Batches that cannot be seen through the intervening walls also leave the shadow pass. */
   show(t: number): void {
     this.entry.visible = t < 1.86 || (t > 5.86 && t < 6.17);
-    this.hall.visible = t < 5.2 || (t > 5.86 && t < 6.48);
+    this.hall.visible = (t > .66 && t < 5.2) || (t > 5.86 && t < 6.48);
     this.dial.visible = t > 1.33 && t < 2.12;
     this.loggia.visible = t > 8.66;
   }
 
   setMass(amount: number): void {
     this.bounce.set(amount);
-    this.vista.opacity = amount * this.night;
   }
 }

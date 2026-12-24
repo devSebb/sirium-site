@@ -1,4 +1,5 @@
 import { BoxGeometry, Group, Mesh, RingGeometry, Vector3 } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Constellation } from '../instruments/Constellation';
 import type { LookRig } from '../look/LookRig';
 import type { Building } from './Building';
@@ -91,7 +92,10 @@ export class IdeaRoom {
     k.brass.add(dial(x, 0.005, z, 1.86, 0.012));
     // A bench under the wall, to sit and look up from.
     k.stone.slab(x - 1.5, x + 1.5, 0, 0.36, z - half, z - half + 0.6);
-    for (let i = -1; i <= 1; i++) k.felt.slab(x + i - 0.49, x + i + 0.49, 0.36, 0.44, z - half, z - half + 0.6);
+    k.walnut.slab(x - 1.55, x + 1.55, .32, .36, z - half, z - half + .645);
+    for (let i = -1; i <= 1; i++) {
+      k.felt.add(new RoundedBoxGeometry(.988, .104, .61, 1, .041).translate(x + i, .411, z - half + .313));
+    }
     bounce.stamp(x, 0.008, z - half + 0.5, 5, 2, -0.85);
 
     // Slits in pairs: tall ones inside, and on the faces the garden sees.

@@ -3,6 +3,7 @@ import {
   CanvasTexture,
   Color,
   Group,
+  LOD,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
@@ -11,12 +12,15 @@ import {
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
-  TorusGeometry,
   Vector3,
+  type BufferGeometry,
+  type Material,
   type Texture,
 } from 'three';
 import { approach, clamp } from '../../math';
 import { identity, stateColour, STEP_EASE } from '../../tokens';
+import { regalia } from './Regalia';
+import { drape, mantleMaterial } from './Mantle';
 import { buildBody, buildHead, FIGURE } from './figure';
 import { createBodyMaterial, createCoreMaterial, createCrownMaterial, createSharedUniforms } from './lightMaterial';
 
@@ -79,6 +83,18 @@ export function glowTexture(): Texture {
   return texture;
 }
 
+/** Drop subpixel relief in the wide shots. Hysteresis keeps a slow scroll
+ * near the crossover from switching meshes back and forth. */
+function relief(build: (distant: boolean) => BufferGeometry, material: Material): LOD {
+  const model = new LOD();
+  const near = new Mesh(build(false), material);
+  const far = new Mesh(build(true), material);
+  near.renderOrder = far.renderOrder = 3;
+  model.addLevel(near, 0);
+  model.addLevel(far, 6, 0.1);
+  return model;
+}
+
 export class Companion {
   readonly group = new Group();
   /** Where it is now, in the world. */
@@ -96,6 +112,8 @@ export class Companion {
   private night = 0;
   private ghost = 0;
   private climb = 0;
+  private wind = 0;
+  private response = 0;
   private readonly drag = new Vector3();
   private reduced = false;
 
@@ -111,7 +129,7 @@ export class Companion {
   private readonly turn = new Group();
   private readonly headPivot = new Group();
   private readonly shared = createSharedUniforms();
-  private readonly lineMaterial = new MeshBasicMaterial();
+  private readonly trim = regalia();
   private readonly core = new Mesh(new SphereGeometry(0.036, 28, 18), createCoreMaterial(this.shared));
   private readonly halo: Sprite;
   private readonly pool: Mesh;
@@ -142,12 +160,11 @@ export class Companion {
     const bodyGeometry = buildBody();
     const bodyFar = new Mesh(bodyGeometry, createBodyMaterial(this.shared, 'back'));
     const bodyLight = new Mesh(bodyGeometry, createBodyMaterial(this.shared, 'mantle'));
-    const headLight = new Mesh(buildHead(), createBodyMaterial(this.shared, 'mask'));
+    const headLight = relief(buildHead, createBodyMaterial(this.shared, 'mask'));
     // Composite over the model and the translucent drawing, then the
     // face, the core spill and the agents. Opaque depth still occludes it.
     bodyFar.renderOrder = 1;
     bodyLight.renderOrder = 2;
-    headLight.renderOrder = 3;
 
     // Keep the moving hem inside the culling volume, and skip both
     // layers of glass entirely when the camera looks away.
@@ -157,16 +174,11 @@ export class Companion {
     this.headPivot.position.set(0, FIGURE.neck, 0);
     const headOffset = new Group();
     headOffset.position.set(FIGURE.chin[0], FIGURE.chin[1] - FIGURE.neck, FIGURE.chin[2]);
-    headOffset.add(headLight);
+    headOffset.add(headLight, this.trim.wreath);
     this.headPivot.add(headOffset);
     this.crown.position.set(0, 1.667, -0.064);
 
     this.core.position.set(...FIGURE.core);
-
-    // A collar of light, where the head meets the shoulders.
-    const ring = new Mesh(new TorusGeometry(0.074, 0.0028, 8, 64), this.lineMaterial);
-    ring.position.set(0, FIGURE.collar, 0);
-    ring.rotation.set(Math.PI / 2 + 0.12, 0, 0.06);
 
     this.halo = new Sprite(
       new SpriteMaterial({ map: glow, blending: AdditiveBlending, depthWrite: false, transparent: true }),
@@ -174,7 +186,8 @@ export class Companion {
     this.halo.position.set(FIGURE.core[0], FIGURE.core[1], FIGURE.core[2]);
     this.halo.renderOrder = 4;
 
-    this.turn.add(this.core, bodyFar, bodyLight, this.headPivot, this.crown, ring, this.halo);
+    const mantle = relief(drape, mantleMaterial(this.shared));
+    this.turn.add(this.core, bodyFar, bodyLight, this.headPivot, this.crown, this.trim.pins, this.halo, mantle);
     this.lean.add(this.turn);
 
     // On the ground it hovers over: by day the shade of it, by night the light it throws.
@@ -207,6 +220,10 @@ export class Companion {
   }
 
   setState(state: StewardState): void {
+    // A rapid sequence of state changes shares one gesture.
+    if (!this.reduced && this.response === 0 && this.state !== state && state !== 'idle' && state !== 'unbound') {
+      this.response = 1;
+    }
     this.state = state;
     if (this.reduced) Object.assign(this.pose, POSES[state]);
   }
@@ -236,6 +253,7 @@ export class Companion {
 
   /** Puts it where it should be, at once. */
   snap(): void {
+    this.response = 0;
     this.position.copy(this.goal);
     this.scale = this.goalScale;
     this.velocity.set(0, 0, 0);
@@ -305,6 +323,11 @@ export class Companion {
     }
 
     moving = this.aim(this.reduced ? 1 : approach(dt, 0.14)) || moving;
+    if (this.response > 0) {
+      this.response = this.reduced ? 0 : Math.max(0, this.response - dt / 1.05);
+      moving = true;
+    }
+    this.wind = (this.wind + dt * 5.2) % (2 * Math.PI);
     this.apply(voice);
     return moving;
   }
@@ -335,22 +358,31 @@ export class Companion {
     const { pose, shared } = this;
     const night = Math.max(this.night, this.ghost);
     const dim = 1 - pose.mind;
+    // A single nod of acknowledgment. Ease both ends so the pose comes to rest.
+    const beat = Math.sin(Math.PI * this.response) ** 2;
+    const nod = 0.12 * beat * (0.5 + this.response);
 
     this.group.position.set(0, 0, 0);
     this.lean.position.copy(this.position);
+    this.lean.position.y += (0.027 * beat + 0.007 * voice) * this.scale;
     this.lean.scale.setScalar(this.scale);
     // It leans a little into its travel, and its pleats stream out behind: most at the hem, not at all at the shoulder.
     const max = 0.07;
     this.lean.rotation.set(clamp(this.velocity.z * 0.03, -max, max), 0, clamp(-this.velocity.x * 0.03, -max, max));
     this.turn.rotation.y = this.yaw;
-    this.headPivot.rotation.set(FIGURE.restTilt + pose.pitch + this.headPitch, this.headYaw, 0);
+    this.headPivot.rotation.set(
+      FIGURE.restTilt + pose.pitch + this.headPitch + nod,
+      this.headYaw,
+      0.065 * beat * (pose.open - pose.waiting),
+    );
     this.crown.rotation.y = this.headYaw * 0.56;
-    this.crown.scale.setScalar(1 + pose.open * 0.055 + voice * 0.025);
+    this.crown.scale.setScalar(1 + pose.open * 0.055 + voice * 0.025 + 0.045 * beat);
     const cos = Math.cos(this.yaw);
     const sin = Math.sin(this.yaw);
     this.drag.set(this.velocity.x * cos - this.velocity.z * sin, 0, this.velocity.x * sin + this.velocity.z * cos).multiplyScalar(-0.085);
     this.drag.clampLength(0, MAX_DRAG);
     shared.uDrag.value.copy(this.drag);
+    shared.uWind.value = this.wind;
     shared.uThink.value = this.reduced ? 0 : clamp(pose.spin);
     shared.uClimb.value = this.climb - 0.15;
 
@@ -369,7 +401,7 @@ export class Companion {
     shared.uNight.value = night;
     shared.uOpacity.value = pose.presence;
     shared.uOpen.value = pose.open;
-    const glow = pose.glow * (1 + voice * 0.7);
+    const glow = pose.glow * (1 + voice * 0.7 + 0.24 * beat);
     shared.uCoreGlow.value = glow * pose.mind;
 
     // The mind itself.
@@ -382,8 +414,7 @@ export class Companion {
     halo.opacity = pose.mind * glow * (0.24 + 0.27 * night);
     this.halo.scale.setScalar(0.29 + 0.16 * glow + 0.09 * pose.open);
 
-    this.tmp.copy(this.cRim).lerp(this.white, 0.3).multiplyScalar(0.55 + 0.7 * pose.mind * (0.5 + 0.5 * night));
-    this.lineMaterial.color.copy(this.tmp);
+    this.trim.gold.emissiveIntensity = pose.presence * (0.31 + 0.64 * night + 0.15 * voice);
 
     // Beneath it: its shade by day, a pool of its own light by night.
     this.shade.position.set(this.position.x, this.ground + 0.01, this.position.z);
@@ -394,6 +425,6 @@ export class Companion {
     this.poolMaterial.color.copy(this.cRim);
     this.poolMaterial.opacity = pose.presence * (0.10 + 0.35 * night) * (0.5 + 0.5 * pose.mind);
 
-    this.labelAnchor.set(0, (FIGURE.crown + 0.06) * this.scale, 0).add(this.position);
+    this.labelAnchor.set(0, (FIGURE.crown + 0.06) * this.scale, 0).add(this.lean.position);
   }
 }
