@@ -5,6 +5,7 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   Points,
+  RingGeometry,
   BufferGeometry,
   Float32BufferAttribute,
   ShaderMaterial,
@@ -143,6 +144,30 @@ export class Portico {
     // A narrow causeway leaves the rippling field of the pool unbroken on the camera side.
     k.stone.slab(-1.12, 1.12, -1.23, F + 0.05, 30.54, 52.1);
     k.brass.slab(-0.015, 0.015, F + 0.05, F + 0.057, 30.54, 52.1);
+
+    // The sunlit garden wall continues the high gallery at a smaller scale.
+    const east = PLAN.garden.east + PLAN.wall;
+    const west = PLAN.facade.halfWidth;
+    const pitch = (east - west) / 6;
+    const bays = Array.from({ length: 6 }, (_, i) => ({
+      at: west + (i + 0.5) * pitch, half: 1.13, spring: 3.62, sill: 0.16,
+    }));
+    k.stone.add(worldUV(archWall('x', west, east, F, 5.55, 9.28, 0.44, bays)));
+    k.frame.slab(west, east, F, 5.55, 9.2, 9.29);
+    k.brass.slab(west, east, 5.47, 5.58, 8.57, 9.84);
+    k.stone.slab(west, east + 0.08, 5.58, 5.78, 8.47, 9.9);
+    k.frame.slab(west, east, 5.78, 5.85, 8.59, 9.77);
+    for (const { at, half, spring, sill } of bays) {
+      k.brass.add(new RingGeometry(half, half + 0.07, 24, 1, 0, Math.PI).translate(at, spring, 9.728));
+      k.stone.slab(at - 1.31, at + 1.31, sill - 0.17, sill, 9.62, 9.88);
+      k.light.slab(at - 1.06, at + 1.06, sill, sill + 0.06, 9.39, 9.6);
+      for (const side of [-1, 1]) {
+        const jamb = at + side * half;
+        k.brass.slab(jamb, jamb + side * 0.07, sill, spring, 9.7, 9.73);
+        const mullion = at + side * 0.48;
+        k.brass.slab(mullion, mullion + 0.04, sill, spring + 1.1, 9.3, 9.35);
+      }
+    }
     for (const sign of [-1, 1]) {
       for (const z of [11.16, 13.83, 16.5, 19.17, 21.84]) {
         column(k, sign * 3.95, z, 0, 6.46, 0.48);

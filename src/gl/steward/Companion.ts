@@ -18,6 +18,7 @@ import {
   type Texture,
 } from 'three';
 import { approach, clamp } from '../../math';
+import type { Study } from '../auditions/cast';
 import { identity, stateColour, STEP_EASE } from '../../tokens';
 import { regalia } from './Regalia';
 import { drape, mantleMaterial } from './Mantle';
@@ -155,7 +156,7 @@ export class Companion {
   private readonly amber = new Color(stateColour.waiting);
   private readonly unbound = new Color(stateColour.unbound);
 
-  constructor(glow: Texture) {
+  constructor(glow: Texture, private readonly study?: Study) {
     this.shared.uFade.value.set(...FIGURE.fade);
     const bodyGeometry = buildBody();
     const bodyFar = new Mesh(bodyGeometry, createBodyMaterial(this.shared, 'back'));
@@ -187,7 +188,16 @@ export class Companion {
     this.halo.renderOrder = 4;
 
     const mantle = relief(drape, mantleMaterial(this.shared));
-    this.turn.add(this.core, bodyFar, bodyLight, this.headPivot, this.crown, this.trim.pins, this.halo, mantle);
+    const original = new Group();
+    original.add(this.core, bodyFar, bodyLight, this.headPivot, this.crown, this.trim.pins, this.halo, mantle);
+    this.turn.add(original);
+    // The private review build keeps the same position, gaze and swarm anchors for each study.
+    if (study) {
+      original.visible = false;
+      study.root.scale.setScalar(0.94);
+      this.turn.add(study.root);
+      study.pose(0.4, 0);
+    }
     this.lean.add(this.turn);
 
     // On the ground it hovers over: by day the shade of it, by night the light it throws.
@@ -329,6 +339,10 @@ export class Companion {
     }
     this.wind = (this.wind + dt * 5.2) % (2 * Math.PI);
     this.apply(voice);
+    if (this.study && !this.reduced) {
+      this.study.pose(time, Math.sin(Math.PI * this.response) ** 2);
+      return true;
+    }
     return moving;
   }
 

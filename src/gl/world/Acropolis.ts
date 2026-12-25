@@ -1,12 +1,14 @@
 import { BoxGeometry, Color, Group, MeshBasicMaterial, MeshStandardMaterial, CylinderGeometry, TorusGeometry } from 'three';
 import type { LookRig } from '../look/LookRig';
 import type { Building } from './Building';
+import { rotunda } from './Rotunda';
 import { archWall, Batch, Kit, worldUV } from './kit';
 import { Bounce, column, dial } from './Joinery';
 
 /** Exterior envelopes, stepped quay and roof observatories, all measured from the occupied rooms. */
 export class Acropolis {
   readonly group = new Group();
+  private readonly gallery = new Group();
   private readonly exterior = new Group();
   private readonly armillary = new Group();
 
@@ -79,10 +81,7 @@ export class Acropolis {
       });
     }
 
-    arcade(shell, 'x', -10.2, 10.2, 3.8, 1, 8.42, 8.77, 7);
-    arcade(shell, 'z', -16.6, 3.8, -10.2, -1, 8.42, 8.77, 7);
-    arcade(shell, 'z', -16.6, 3.8, 10.2, 1, 8.42, 8.77, 7);
-    arcade(shell, 'x', -10.2, 10.2, -16.6, -1, 8.42, 8.77, 7);
+    const gallery = rotunda(shell, rig, fittings);
     // An outside gallery around the idea room leaves the two doorways free.
     arcade(k, 'x', 8.5, 19.3, -39.4, -1, 1.1, 10.78, 4);
     arcade(k, 'x', 8.5, 19.3, -28.6, 1, 1.1, 10.78, 4);
@@ -143,25 +142,23 @@ export class Acropolis {
       k.stone.slab(a, b, 4.72, 5, -69.74, -66.6);
       glow.slab(a, b, 4.64, 4.72, -69.6, -69.44);
     }
-    // Crown the oculus and the idea tower with open rings. Sunlight still falls through both.
-    const lantern = (x: number, z: number, base: number, r: number, small: boolean) => {
-      const g = small ? k : shell;
+    // Crown the idea tower with open rings.
+    const lantern = (x: number, z: number, base: number, r: number) => {
       for (let i = 0; i < 4; i++) {
         const outer = r * 1.85 - 0.51 * i;
         const h = base + i * 0.24;
-        g.stone.add(dial(x, h + 0.17, z, outer, outer - r, 96));
-        g.brass.add(new CylinderGeometry(outer, outer, 0.17, 96, 1, true).translate(x, h + 0.085, z));
-        g.light.add(new CylinderGeometry(outer - 0.19, outer - 0.19, 0.07, 96, 1, true).translate(x, h + 0.205, z));
+        k.stone.add(dial(x, h + 0.17, z, outer, outer - r, 96));
+        k.brass.add(new CylinderGeometry(outer, outer, 0.17, 96, 1, true).translate(x, h + 0.085, z));
+        k.light.add(new CylinderGeometry(outer - 0.19, outer - 0.19, 0.07, 96, 1, true).translate(x, h + 0.205, z));
       }
       const rad = r * 1.14;
       for (let i = 0; i < 48; i++) {
         const a = (i * Math.PI) / 24;
-        g.brass.drum(x + rad * Math.cos(a), z + rad * Math.sin(a), base + 0.85, base + 1.63, 0.05, 6);
+        k.brass.drum(x + rad * Math.cos(a), z + rad * Math.sin(a), base + 0.85, base + 1.63, 0.05, 6);
       }
-      g.light.add(new TorusGeometry(rad, 0.074, 6, 100).rotateX(Math.PI * 0.5).translate(x, base + 1.63, z));
+      k.light.add(new TorusGeometry(rad, 0.074, 6, 100).rotateX(Math.PI * 0.5).translate(x, base + 1.63, z));
     };
-    lantern(0, -6.4, 17.45, 3.16, false);
-    lantern(13.9, -34, 12.63, 2.41, true);
+    lantern(13.9, -34, 12.63, 2.41);
     // The roof terrace above Launch has a bronze orrery aligned to the main instrument.
     const cx = 42.8,
       cz = -58;
@@ -266,14 +263,16 @@ export class Acropolis {
     this.exterior.add(glow.mesh(goldLight, false), windows.mesh(backlight, false), glass.mesh(smoked, false));
     const swap = { light: goldLight, panel: backlight };
     k.into(this.exterior, fittings, swap);
-    shell.into(this.group, fittings, swap);
-    this.group.add(this.exterior);
+    shell.into(this.gallery, fittings, { ...swap, ...gallery });
+    this.group.add(this.gallery, this.exterior);
     contact.into(this.exterior);
   }
 
   update(t: number, elapsed: number): void {
     this.exterior.visible = t > 11.21;
-    this.group.visible = true;
+    // The gallery can still be seen through the east colonnade on the return
+    // from the trading floor. The rest of the route is enclosed until lift-off.
+    this.gallery.visible = t < 5.12 || (t > 5.94 && t < 6.34) || this.exterior.visible;
     this.armillary.rotation.y = elapsed * 0.055;
   }
 }

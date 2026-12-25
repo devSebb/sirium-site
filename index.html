@@ -16,18 +16,95 @@
     />
     <meta property="og:image" content="/tour/front.webp" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
-    <link rel="preload" href="/tour/front.webp" as="image" fetchpriority="high" media="(aspect-ratio > 1/1)" />
-    <link rel="preload" href="/tour/phone.webp" as="image" fetchpriority="high" media="(max-aspect-ratio: 1/1)" />
     <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Michroma-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles/site.css" />
     <script>
-      if (!new URLSearchParams(location.search).has('read')) document.documentElement.classList.add('live');
-      document.documentElement.classList.add('scripts');
+      const site = document.documentElement;
+      if (!new URLSearchParams(location.search).has('read')) {
+        site.classList.add('live');
+        if (location.protocol !== 'file:') {
+          const model = document.createElement('link');
+          Object.assign(model, { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: 'models/portico.glb' });
+          document.head.append(model);
+        }
+        // The illustrated tour still works if the entry script never arrives.
+        setTimeout(() => {
+          if (!site.classList.contains('scripts')) site.classList.remove('live');
+        }, 45000);
+      }
     </script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <div id="arrival">
+      <div class="arrival-art">
+        <svg viewBox="0 0 360 320" fill="none" stroke="currentColor" stroke-width="0.8" aria-hidden="true">
+          <defs>
+            <linearGradient id="gilt" x1="0" y1="0" x2="0.82" y2="1">
+              <stop stop-color="#af733b"/><stop offset=".31" stop-color="#ffe2af"/><stop offset=".5" stop-color="#dfb477"/>
+              <stop offset=".82" stop-color="#fff0c6"/><stop offset="1" stop-color="#aa7649"/>
+            </linearGradient>
+            <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#2c201b"/><stop offset=".58" stop-color="#6a3921"/><stop offset=".9" stop-color="#de8544"/>
+              <stop offset="1" stop-color="#ffdea2"/>
+            </linearGradient>
+            <radialGradient id="sunlight">
+              <stop stop-color="#fff5d1"/><stop offset=".18" stop-color="#ffbd6c" stop-opacity=".72"/>
+              <stop offset=".6" stop-color="#e78b31" stop-opacity=".16"/><stop offset="1" stop-color="#ff9337" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="horizon"><stop stop-color="#efc68d" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#ffe1af"/><stop offset="1" stop-color="#efc68d" stop-opacity="0"/>
+            </linearGradient>
+            <path id="vault" d="M145 190v-51a35 35 0 0 1 70 0v51"/>
+            <clipPath id="gate-cut"><use href="#vault"/></clipPath>
+            <path id="glint" d="M0 -7Q.6 -.8 6 0Q.6 .7 0 7Q-.6 .7 -6 0Q-.6 -.8 0 -7Z" stroke="none" fill="#f8d79f"/>
+          </defs>
+          <g stroke="url(#gilt)">
+            <circle cx="180" cy="161" r="134" opacity=".33"/>
+            <circle cx="180" cy="161" r="127" stroke-width="4" pathLength="180" stroke-dasharray=".12 .88" opacity=".65"/>
+            <circle cx="180" cy="161" r="121" opacity=".3"/>
+            <path d="M71 190v-51a109 109 0 0 1 218 0v51M85 190v-51a95 95 0 0 1 190 0v51" opacity=".18"/>
+            <path d="M99 190v-51a81 81 0 0 1 162 0v51" opacity=".28"/>
+            <path d="M180 18v70m0 179v38M124 242h112m-92 9h72" opacity=".38"/>
+          </g>
+          <g class="arrival-orbit">
+            <circle cx="180" cy="27" r="3.4" fill="#f4d79e" stroke="none"/>
+            <circle cx="180" cy="295" r="2" fill="currentColor" stroke="none"/>
+            <circle cx="180" cy="27" r="8" opacity=".6"/>
+          </g>
+          <use href="#glint" x="64" y="94"/><use href="#glint" x="278" y="252"/>
+          <use href="#glint" transform="translate(295 119) scale(.65)"/>
+          <use href="#glint" transform="translate(95 249) scale(.6)"/>
+          <path d="M0 190h360M12 194h336" stroke="url(#horizon)" opacity=".75"/>
+          <use href="#vault" fill="url(#dawn)" stroke="none"/>
+          <g clip-path="url(#gate-cut)">
+            <g class="arrival-sun" stroke="none">
+              <circle cx="180" cy="177" r="61" fill="url(#sunlight)"/>
+              <circle cx="180" cy="177" r="10.5" fill="#fff2b0"/>
+            </g>
+            <path d="M145 174l15 5 14 8 14-1 18-9 9-1v14h-70Z" stroke="none" fill="#753e25" opacity=".8"/>
+            <path d="M145 187l21-3 14 4 19-3 16-7v12h-70Z" stroke="none" fill="#3c261a"/>
+          </g>
+          <g stroke="url(#gilt)">
+            <path stroke-width="3" d="M113 190v-51a67 67 0 0 1 134 0v51"/>
+            <path d="M119 190v-51a61 61 0 0 1 122 0v51M124 190v-51a56 56 0 0 1 112 0v51" opacity=".5"/>
+            <path d="M132 190v-51a48 48 0 0 1 96 0v51" stroke-width="4"/>
+            <path d="M139 190v-51a41 41 0 0 1 82 0v51"/>
+            <use href="#vault" stroke-width="1.4"/>
+            <path d="M113 139l32 8m-22-43 26 18m-3-41 16 29m52-29-16 29m39-6-26 18m36 17-32 8" opacity=".4"/>
+          </g>
+          <use href="#glint" transform="translate(180 72) scale(1.6)"/>
+          <path d="M115 196h130M108 202h144M100 209h160M91 217h178M80 226h200" stroke="url(#horizon)" stroke-width="2"/>
+          <path d="M167 190l-17 36m43-36 17 36" opacity=".46"/>
+          <ellipse cx="180" cy="191" rx="63" ry="4" fill="url(#sunlight)" stroke="none" opacity=".8"/>
+        </svg>
+        <div class="arrival-name">Sirium</div>
+        <div class="arrival-track" aria-hidden="true"></div>
+        <div role="status" id="arrival-step">Opening the gates</div>
+      </div>
+      <a href="?read" id="arrival-read">View illustrated tour <span aria-hidden="true">→</span></a>
+    </div>
     <a class="skip" href="#enter">Skip to the tour</a>
     <a class="skip read-link" href="?read">Read the illustrated tour without animation</a>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -41,12 +118,7 @@
       </symbol>
     </svg>
     <canvas id="stage" aria-hidden="true"></canvas>
-    <div id="court" aria-hidden="true">
-      <picture>
-        <source media="(max-aspect-ratio: 1/1)" srcset="/tour/phone.webp" />
-        <img src="/tour/front.webp" alt="" fetchpriority="high" />
-      </picture>
-    </div>
+    <div id="court" aria-hidden="true"></div>
     <div class="shade" aria-hidden="true"></div>
     <header class="bar">
       <a class="brand" href="#top" aria-label="Sirium home">

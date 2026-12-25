@@ -31,9 +31,17 @@ Scroll at your own pace, press **Play tour** or jump directly to a chapter. The 
 
 [The illustrated edition](http://localhost:5199/?read) uses the same copy in normal document order with stills captured from the live scenes. It is also the fallback if WebGL cannot start or scripts are disabled. System reduced motion cuts between readable frames. For visual review, `?still&t=3.42` disables easing at a specific time on the path. `?film` enables the experimental higher-cost finish.
 
+## Steward studies
+
+The six designs are a separate review experience. Run `npm run build:studio` and then `npm run preview:studio` to open the [portrait gallery](http://127.0.0.1:5288/stewards.html). During development, the same gallery is available at [the development server](http://localhost:5199/stewards.html).
+
+Select a portrait, drag to turn the model or press **Greet**. **See in the hall** opens the real tour with that design. Use the menu at the top right or the **[** and **]** keys to switch Stewards while keeping the same camera, light and approval state. The preview characters share the tour's movement and agent positions. Their sample lines describe possible personalities.
+
+The models are in `src/gl/auditions/`. The gallery renders all six with a single WebGL context. The regular `npm run build` excludes the gallery and candidate models and keeps the original Steward.
+
 ## One continuous world
 
-The same Three.js camera travels through the portico, across the atrium and into the rooms, then out past the study to the islands. The sky, water and buildings share a lighting system. In `src/gl/world/`, edit `Portico.ts` for the entrance, `Sky.ts` and `Water.ts` for the horizon, `Acropolis.ts` and `Grove.ts` for the landscape, and `Study.ts` for the XR desk.
+The same Three.js camera travels through the portico, across the atrium and into the rooms, then out past the study to the islands. The sky, water and buildings share a lighting system. In `src/gl/world/`, edit `Portico.ts` for the entrance, `Rotunda.ts` for the domed gallery and solar dial, `Sky.ts` and `Water.ts` for the horizon, `Acropolis.ts` and `Grove.ts` for the landscape, and `Study.ts` for the XR desk.
 
 Blender builds the individual arch stones and bronze lining. The exported model is checked in at `public/models/portico.glb`. To regenerate it with Blender 5.2.5, run this command from the repository root.
 
@@ -48,7 +56,8 @@ blender -b --factory-startup -t 4 --python-exit-code 1 --python tools/blender/po
 - `src/gl/Stage.ts` defines the camera path, responsive framing, lighting and render budget. `src/gl/Director.ts` coordinates the Steward, agents and room instruments.
 - `src/gl/world/Plan.ts` defines the building in metres. `Building.ts`, `Atrium.ts` and `Joinery.ts` provide shared materials, architectural details, mouldings and contact lighting.
 - `src/gl/steward/` contains the geometry and shaders of the figure and agents. `src/gl/instruments/` contains the market relief, ticker, sales sun and constellation.
-- `public/tour/` contains stills captured from the live world for the illustrated tour. The opening frame (`front.webp` or `phone.webp`) covers WebGL initialization. Recapture the stills after substantial scene changes.
+- The animated seal is inline SVG in `index.html`. Production styles ship in the first HTML response. The line under the wordmark follows initialization milestones. The seal fades when the fonts and portico have settled and the scene has had a frame to render. Select **View illustrated tour** at any point to skip the 3D load.
+- `public/tour/` contains stills captured from the live world for the illustrated tour. Recapture the stills after substantial scene changes.
 - `archive/aurea/orbital/` preserves the five original Aurea images outside the published site.
 - `src/tokens.ts` and `src/gl/look/LookRig.ts` define and blend the material palette. The five state colours are paired with labels. Mint identifies the Steward. An asterisk marks sample data.
 - `archive/first-walk/`, the optional bake tools and the earlier trading room lightmaps remain for reference.

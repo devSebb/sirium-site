@@ -1,6 +1,7 @@
 import { Color, Vector3 } from 'three';
 import { clamp, pchip, smoothstep } from '../math';
 import type { Stage } from './Stage';
+import type { Study } from './auditions/cast';
 import { AGENT_COUNT, Attendants, STANDING } from './steward/Attendants';
 import { Companion, glowTexture, STATE_WORD, type StewardState } from './steward/Companion';
 import { FIGURE } from './steward/figure';
@@ -177,10 +178,10 @@ export class Director {
   private reduced = false;
   private lastMass = -1;
 
-  constructor(private readonly stage: Stage) {
+  constructor(private readonly stage: Stage, study?: Study) {
     const { rig, scene, building } = stage;
     const glow = glowTexture();
-    this.companion = new Companion(glow);
+    this.companion = new Companion(glow, study);
     this.attendants = new Attendants(glow);
     scene.add(this.companion.group, this.attendants.group);
 

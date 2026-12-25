@@ -127,7 +127,124 @@ svg {
   transform: none;
 }
 
-/* A capture of the first frame covers GPU initialization and serves the illustrated edition. */
+/* This seal is drawn by the browser before WebGL, fonts or the bronze model arrive. */
+#arrival {
+  display: none;
+}
+.live:not(.ready) {
+  overflow: hidden;
+}
+.live:not(.ready) body > :not(#arrival),
+.live:not(.ready) body > :not(#arrival) * {
+  visibility: hidden;
+}
+.live #arrival {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #f3d7a7;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 32% 42% at 50% 43%, #a65f2e24, transparent 100%),
+    radial-gradient(ellipse 70% 74% at 50% 45%, #29211b, #13110f);
+  transition: opacity 520ms ease, visibility 520ms;
+  --loaded: 0.1;
+}
+.live.ready #arrival {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.arrival-art {
+  margin-bottom: 3svh;
+}
+.arrival-art svg {
+  display: block;
+  width: min(78vw, 46svh, 21rem);
+  height: auto;
+  margin: 0 auto;
+  stroke-width: 0.8;
+  fill: none;
+  stroke: currentColor;
+}
+.arrival-name {
+  margin: min(2.7svh, 1.3rem) 0 0;
+  color: var(--ivory);
+  text-transform: uppercase;
+  font: clamp(1.24rem, 3.2svh, 2.1rem)/1.1 var(--sign);
+  letter-spacing: .31em;
+  padding-left: .31em;
+}
+.arrival-track {
+  margin: min(4.3svh, 2.2rem) auto 1rem;
+  height: 1px;
+  width: min(10.5rem, 62vw);
+  background: #e8cfa432;
+}
+.arrival-track::before {
+  content: '';
+  background: linear-gradient(90deg, #aa7c4c, #ffe4b0);
+  box-shadow: 0 0 9px #f3a44a88;
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--loaded));
+  transition: transform .36s ease;
+}
+#arrival-step {
+  font: 0.7rem/1.4 ui-monospace, 'SF Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .21em;
+  padding-left: .21em;
+}
+#arrival-read {
+  position: absolute;
+  bottom: max(3svh, env(safe-area-inset-bottom));
+  padding: .6rem;
+  font-size: .825rem;
+  color: var(--ivory-2);
+}
+#arrival-read span {
+  margin-left: .48em;
+  color: var(--gold);
+}
+#arrival-read:hover {
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live:not(.ready) .arrival-orbit {
+    transform-origin: 180px 161px;
+    animation: transit 10s linear infinite;
+  }
+  .live:not(.ready) .arrival-sun {
+    animation: sunrise 3.8s ease-in-out alternate infinite;
+  }
+}
+@keyframes transit {
+  to { transform: rotate(360deg); }
+}
+@keyframes sunrise {
+  from { transform: translateY(7px); }
+  to { transform: translateY(-17px); }
+}
+@media (max-height: 460px) {
+  .arrival-art {
+    margin-bottom: 11svh;
+  }
+  .arrival-art svg {
+    width: min(64vw, 38svh);
+  }
+  .arrival-track {
+    margin-block: 3svh 2svh;
+  }
+  #arrival-read {
+    bottom: 0;
+  }
+}
+
+/* Keep the stills exclusive to the illustrated edition. */
 #stage,
 #court,
 .shade {
@@ -137,21 +254,15 @@ svg {
   height: 100%;
   pointer-events: none;
 }
-#stage, #court img {
+#stage, #court {
   filter: contrast(1.11) saturate(1.04);
 }
 #court {
-  background: var(--ink);
-  overflow: hidden;
-}
-.live.ready #court {
   display: none;
 }
-#court img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 61% 50%;
+:root:not(.live) #court {
+  display: block;
+  background: var(--ink) url('/tour/front.webp') 61% 50% / cover no-repeat;
 }
 .shade {
   background: linear-gradient(180deg, rgb(17 14 12 / 71%), transparent 21%, transparent 74%, rgb(12 11 10 / 75%));
@@ -1008,8 +1119,9 @@ h2 {
   .live .hero .pin {
     padding-bottom: calc(var(--bottom) + 1svh);
   }
-  #court img {
-    object-position: 50% 36%;
+  :root:not(.live) #court {
+    background-image: url('/tour/phone.webp');
+    background-position: 50% 36%;
   }
   .shade,
   [data-scene='top'] .shade {
@@ -1325,7 +1437,33 @@ h2 {
     display: none;
   }
 }
+/* Leave a full silhouette above the decision card on short phones. */
+@media (max-height: 810px) and (max-aspect-ratio: 1/1) {
+  .live #ask .count {
+    display: none;
+  }
+}
 @media (max-height: 749px) and (max-aspect-ratio: 1/1) {
+  .live #ask .pin {
+    padding-bottom: 4.7rem;
+  }
+  .live #ask .slab {
+    font-size: 0.88rem;
+    line-height: 1.36;
+  }
+  .live #ask h2 {
+    font-size: 1.85rem;
+    margin-bottom: 0.5rem;
+  }
+  .live #ask .answer {
+    padding: 0.58rem 0.78rem;
+    margin-top: 0.65rem;
+    font-size: 0.84rem;
+  }
+  .live #ask .approve {
+    margin-top: 0.48rem;
+    padding-block: 0.55rem;
+  }
   .live .hero .pin {
     padding-bottom: var(--bottom);
   }
@@ -1334,6 +1472,12 @@ h2 {
   }
 }
 @media (max-height: 640px) and (max-aspect-ratio: 1/1) {
+  .live #ask .pin {
+    padding-bottom: 4rem;
+  }
+  .live #ask .speaker {
+    display: none;
+  }
   .live .pin {
     padding-bottom: 4rem;
   }

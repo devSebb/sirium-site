@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Sirium — Steward studies</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/studies.css" />
+    <script type="module" src="/src/studies.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand"><img width="30" height="30" alt="" src="/mark.svg" />Sirium</span>
+        <span class="caption">Character studies &nbsp; / &nbsp; Vol. 01</span>
+      </header>
+      <div class="intro">
+        <h1>Meet the <em>Stewards.</em></h1>
+        <p id="guide" role="status">Preparing the portraits…</p>
+      </div>
+      <div class="grid" aria-label="Choose a Steward to explore in 3D"></div>
+      <noscript>Enable JavaScript to see these six character studies.</noscript>
+    </main>
+    <dialog aria-labelledby="title">
+      <div class="spread">
+        <button id="close" class="round" aria-label="Close" autofocus>×</button>
+        <div class="stage">
+          <div
+            id="viewer"
+            tabindex="0"
+            role="group"
+            aria-label="3D portrait. Drag or press left and right to rotate. Press Home to reset."
+          ></div>
+          <div class="toolbar">
+            <button id="spin" aria-pressed="false">Rotate</button>
+            <button id="greet">Greet</button>
+            <button id="reset">Reset</button>
+          </div>
+        </div>
+        <article>
+          <div class="caption" id="index"></div>
+          <h2 id="title" aria-live="polite"></h2>
+          <p id="bio"></p>
+          <blockquote></blockquote>
+          <a id="try" target="_blank" rel="noopener">See in the hall <span aria-hidden="true">↗</span></a>
+          <div class="switch">
+            <button id="prev" class="round" aria-label="Previous design">←</button>
+            <div class="dots"></div>
+            <button id="next" class="round" aria-label="Next design">→</button>
+          </div>
+        </article>
+      </div>
+    </dialog>
+  </body>
+</html>

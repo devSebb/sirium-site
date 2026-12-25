@@ -47,7 +47,7 @@ function setHour(hour: LightState): void {
   for (const button of hours) button.setAttribute('aria-pressed', String(button.dataset.hour === hour));
 }
 
-// Keep the opening, navigation and form usable while the scene module loads.
+// The illustrated and live tours share navigation and the access form.
 let stage: Stage | undefined;
 let director: Director | undefined;
 let playing = false;
@@ -364,7 +364,9 @@ function wireScene(stage: Stage, director: Director): void {
   }
   addEventListener('scroll', syncPosition, { passive: true });
   addEventListener('resize', () => {
+    const at = timeAt(scrollY);
     measure();
+    scrollTo(0, scrollFor(at));
     stage.resize(innerWidth, innerHeight);
     syncPosition();
   });
@@ -388,29 +390,61 @@ function wireScene(stage: Stage, director: Director): void {
 }
 
 async function start(): Promise<void> {
+  root.classList.add('scripts');
   measure();
   setupNavigation();
   setupAccess();
   if (!root.classList.contains('live')) return;
+  const arrival = $('#arrival');
+  const read = $<HTMLAnchorElement>('#arrival-read');
+  read.hash = location.hash;
+  function milestone(message: string, amount: number) {
+    $('#arrival-step').textContent = message;
+    arrival.style.setProperty('--loaded', String(amount));
+  }
   const asked = query.has('t') ? Number(query.get('t')) : NaN;
   const target = sections.find((s) => '#' + s.id === location.hash);
-  if (Number.isFinite(asked) || target) {
-    history.scrollRestoration = 'manual';
-    scrollTo(0, scrollFor(Number.isFinite(asked) ? clamp(asked, 0, 12) : stop(target!)));
-  }
+  const entry = Number.isFinite(asked) ? clamp(asked, 0, 12) : target ? stop(target) : undefined;
+  if (entry !== undefined) history.scrollRestoration = 'manual';
   try {
-    const [{ Stage }, { Director }] = await Promise.all([import('./gl/Stage'), import('./gl/Director')]);
+    milestone('Opening the gates', 0.24);
+    const [{ Stage }, { Director }, studio] = await Promise.all([
+      import('./gl/Stage'),
+      import('./gl/Director'),
+      (import.meta.env.DEV || import.meta.env.MODE === 'studio') && query.has('steward')
+        ? import('./gl/auditions/review')
+        : undefined,
+    ]);
+    if (!root.classList.contains('live')) return;
+    milestone('Preparing the atrium', 0.48);
+    // Let the illustration paint before constructing the world on the main thread.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     measure();
-    stage = new Stage(canvas, timeAt(scrollY));
+    if (entry !== undefined) scrollTo(0, scrollFor(entry));
+    stage = new Stage(canvas, entry ?? timeAt(scrollY));
     if (root.dataset.light !== 'day') stage.setLight(root.dataset.light as LightState);
-    director = new Director(stage);
+    milestone('Preparing the rooms', 0.68);
+    director = new Director(stage, studio?.review(query.get('steward')!, stage));
     wireScene(stage, director);
     if (import.meta.env.DEV) Object.assign(window, { sirium: { stage, director } });
     stage.resize(innerWidth, innerHeight);
-    // Hold the frame-matched cover only during initial shader compilation and bronze loading.
-    const ready = () => requestAnimationFrame(() => root.classList.add('ready'));
-    if (stage.time > 1) ready();
-    else void Promise.race([stage.portico.loaded, new Promise((resolve) => setTimeout(resolve, 2200))]).then(ready);
+    milestone('Lighting the hall', 0.84);
+    await Promise.all([stage.portico.loaded, document.fonts.ready]);
+    if (!root.classList.contains('live')) return;
+    // A browser can scroll a new tab to the raw fragment while the modules load.
+    // The readable stop is a little further into each chapter, past its camera move.
+    if (entry !== undefined) {
+      measure();
+      scrollTo(0, scrollFor(entry));
+      stage.setGoal(entry, true);
+      director.cut();
+    }
+    // Paint the *complete* scene, even if a preliminary frame ran before the model arrived.
+    stage.invalidate();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    arrival.style.setProperty('--loaded', '1');
+    root.classList.add('ready');
+    if (document.activeElement === read) $('.brand').focus({ preventScroll: true });
   } catch (error) {
     console.warn('Sirium: showing the illustrated tour without WebGL.', error);
     setPlaying(false);
