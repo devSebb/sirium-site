@@ -411,8 +411,12 @@ async function start(): Promise<void> {
     const [{ Stage }, { Director }, studio] = await Promise.all([
       import('./gl/Stage'),
       import('./gl/Director'),
-      (import.meta.env.DEV || import.meta.env.MODE === 'studio') && query.has('steward')
-        ? import('./gl/auditions/review')
+      import.meta.env.DEV || import.meta.env.MODE === 'studio'
+        ? query.has('guide')
+          ? import('./gl/portraits/review')
+          : query.has('steward')
+            ? import('./gl/auditions/cast')
+            : undefined
         : undefined,
     ]);
     if (!root.classList.contains('live')) return;
@@ -424,7 +428,7 @@ async function start(): Promise<void> {
     stage = new Stage(canvas, entry ?? timeAt(scrollY));
     if (root.dataset.light !== 'day') stage.setLight(root.dataset.light as LightState);
     milestone('Preparing the rooms', 0.68);
-    director = new Director(stage, studio?.review(query.get('steward')!, stage));
+    director = new Director(stage, studio?.review(query.get('guide') ?? query.get('steward')!, stage));
     wireScene(stage, director);
     if (import.meta.env.DEV) Object.assign(window, { sirium: { stage, director } });
     stage.resize(innerWidth, innerHeight);

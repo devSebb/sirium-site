@@ -1,9 +1,14 @@
-import type { Group } from 'three';
+import { Group } from 'three';
+import type { Stage } from '../Stage';
+import { picker } from './review';
+import type { Projection } from '../portraits/Persona';
 import { page, valet } from './Service';
 import { archivist, sol } from './House';
 import { owl, orrery } from './Familiars';
 
-export interface Study {
+export type Study = Audition | Projection;
+
+export interface Audition {
   root: Group;
   pose(seconds: number, greeting: number): void;
 }
@@ -71,3 +76,19 @@ export const studies = [
     line: 'All clear. Your release is live!',
   },
 ];
+
+export function review(id: string, stage: Stage): Audition | undefined {
+  const first = studies.findIndex((study) => study.id === id);
+  if (first < 0) return;
+  const root = new Group();
+  const models = new Map<number, Audition>();
+  let active: Audition;
+  picker('steward', studies, first, stage, (i) => {
+    active = models.get(i) ?? studies[i].create();
+    models.set(i, active);
+    active.pose(0.4, 0);
+    root.clear();
+    root.add(active.root);
+  });
+  return { root, pose: (time, welcome) => active.pose(time, welcome) };
+}

@@ -18,7 +18,8 @@ import {
   type Texture,
 } from 'three';
 import { approach, clamp } from '../../math';
-import type { Study } from '../auditions/cast';
+import type { Audition, Study } from '../auditions/cast';
+import type { Projection } from '../portraits/Persona';
 import { identity, stateColour, STEP_EASE } from '../../tokens';
 import { regalia } from './Regalia';
 import { drape, mantleMaterial } from './Mantle';
@@ -156,7 +157,10 @@ export class Companion {
   private readonly amber = new Color(stateColour.waiting);
   private readonly unbound = new Color(stateColour.unbound);
 
-  constructor(glow: Texture, private readonly study?: Study) {
+  private readonly study?: Audition;
+  private readonly projection?: Projection;
+
+  constructor(glow: Texture, study?: Study) {
     this.shared.uFade.value.set(...FIGURE.fade);
     const bodyGeometry = buildBody();
     const bodyFar = new Mesh(bodyGeometry, createBodyMaterial(this.shared, 'back'));
@@ -194,21 +198,35 @@ export class Companion {
     // The private review build keeps the same position, gaze and swarm anchors for each study.
     if (study) {
       original.visible = false;
-      study.root.scale.setScalar(0.94);
       this.turn.add(study.root);
-      study.pose(0.4, 0);
+      if ('relay' in study) {
+        this.projection = study;
+        // Put the eyes on the same sight line as the standing Steward.
+        study.root.scale.setScalar(1.29);
+        study.root.position.y = 1.53 - 1.645 * study.root.scale.y;
+      } else {
+        this.study = study;
+        study.root.scale.setScalar(0.94);
+        study.pose(0.4, 0);
+      }
     }
     this.lean.add(this.turn);
 
     // On the ground it hovers over: by day the shade of it, by night the light it throws.
     this.shadeMaterial = new MeshBasicMaterial({ map: glow, color: 0x000000, depthWrite: false, transparent: true });
     this.shade = new Mesh(new PlaneGeometry(0.95, 0.95), this.shadeMaterial);
-    this.poolMaterial = new MeshBasicMaterial({ map: glow, blending: AdditiveBlending, depthWrite: false, transparent: true });
+    this.poolMaterial = new MeshBasicMaterial({
+      map: glow,
+      blending: AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+    });
     this.pool = new Mesh(new PlaneGeometry(1.7, 1.7), this.poolMaterial);
     this.shade.rotation.x = this.pool.rotation.x = -Math.PI / 2;
     this.shade.renderOrder = this.pool.renderOrder = 1;
 
-    this.group.add(this.lean, this.shade, this.pool);
+    if (this.projection) this.group.add(this.lean);
+    else this.group.add(this.lean, this.shade, this.pool);
 
     this.shared.uPleats.value = FIGURE.pleats;
     this.shared.uChest.value = FIGURE.chest;
@@ -264,6 +282,10 @@ export class Companion {
   /** Puts it where it should be, at once. */
   snap(): void {
     this.response = 0;
+    if (this.projection) {
+      this.project(this.projection, 0, true);
+      return;
+    }
     this.position.copy(this.goal);
     this.scale = this.goalScale;
     this.velocity.set(0, 0, 0);
@@ -274,6 +296,10 @@ export class Companion {
 
   /** Advances it. Returns true while anything is still changing. */
   update(dt: number, time: number): boolean {
+    if (this.projection) {
+      this.project(this.projection, dt, this.reduced);
+      return !this.reduced;
+    }
     let moving = false;
 
     // Follow.
@@ -346,6 +372,40 @@ export class Companion {
     return moving;
   }
 
+  /** A portrait has a fixed mark and facing. Only the light crosses the room. */
+  private project(guide: Projection, dt: number, snap: boolean) {
+    const { relay } = guide;
+    if (snap) relay.snap(this.goal, this.goalScale);
+    else relay.advance(dt, this.goal, this.goalScale);
+    this.position.copy(relay.position);
+    this.scale = relay.size;
+    this.lean.position.copy(this.position);
+    this.lean.scale.setScalar(this.scale);
+
+    const dx = this.gaze.x - this.position.x;
+    const dz = this.gaze.z - this.position.z;
+    const facing = Math.atan2(dx, dz);
+    if (snap || relay.presence === 0) this.yaw = facing;
+    this.turn.rotation.y = this.yaw;
+    const delta = facing - this.yaw;
+    const tracking = clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -0.24, 0.24);
+    const dy = this.gaze.y - this.position.y - 1.53 * this.scale;
+    const pitch = clamp(-Math.atan2(dy, Math.hypot(dx, dz)), -0.13, 0.13);
+    const intent =
+      this.state === 'listening'
+        ? 'listen'
+        : this.state === 'speaking'
+          ? 'call'
+          : this.state === 'thinking'
+            ? 'brief'
+            : 'rest';
+    guide.pose(intent, dt, relay.presence, snap, tracking, pitch);
+
+    // Keep orbiting agents anchored at the travelling light, below the face.
+    guide.root.localToWorld(this.heart.set(0, 1.28, 0));
+    this.labelAnchor.set(0, 1.92 * this.scale, 0).add(this.position);
+  }
+
   /** Turns body and head toward what it looks at. */
   private aim(k: number): boolean {
     const dx = this.gaze.x - this.position.x;
@@ -393,7 +453,9 @@ export class Companion {
     this.crown.scale.setScalar(1 + pose.open * 0.055 + voice * 0.025 + 0.045 * beat);
     const cos = Math.cos(this.yaw);
     const sin = Math.sin(this.yaw);
-    this.drag.set(this.velocity.x * cos - this.velocity.z * sin, 0, this.velocity.x * sin + this.velocity.z * cos).multiplyScalar(-0.085);
+    this.drag
+      .set(this.velocity.x * cos - this.velocity.z * sin, 0, this.velocity.x * sin + this.velocity.z * cos)
+      .multiplyScalar(-0.085);
     this.drag.clampLength(0, MAX_DRAG);
     shared.uDrag.value.copy(this.drag);
     shared.uWind.value = this.wind;
@@ -402,8 +464,14 @@ export class Companion {
 
     // Colour. The body keeps its identity; only the mind takes a state colour.
     this.tmp.copy(this.unbound).multiplyScalar(0.5);
-    this.cBody.copy(this.smoke).lerp(this.mint, 0.015 + 0.08 * night).lerp(this.tmp, dim);
-    this.cRim.copy(this.mintDay).lerp(this.mint, 0.25 + 0.75 * night).lerp(this.unbound, dim);
+    this.cBody
+      .copy(this.smoke)
+      .lerp(this.mint, 0.015 + 0.08 * night)
+      .lerp(this.tmp, dim);
+    this.cRim
+      .copy(this.mintDay)
+      .lerp(this.mint, 0.25 + 0.75 * night)
+      .lerp(this.unbound, dim);
     this.tmp.copy(this.mint).lerp(this.white, 0.45);
     this.cLine.copy(this.mintDay).multiplyScalar(0.8).lerp(this.tmp, night).lerp(this.unbound, dim);
     this.cCore.copy(this.mintDay).lerp(this.mint, night).lerp(this.amber, pose.waiting);
@@ -437,7 +505,7 @@ export class Companion {
     this.pool.position.set(this.position.x, this.ground + 0.012, this.position.z);
     this.pool.scale.setScalar(this.scale);
     this.poolMaterial.color.copy(this.cRim);
-    this.poolMaterial.opacity = pose.presence * (0.10 + 0.35 * night) * (0.5 + 0.5 * pose.mind);
+    this.poolMaterial.opacity = pose.presence * (0.1 + 0.35 * night) * (0.5 + 0.5 * pose.mind);
 
     this.labelAnchor.set(0, (FIGURE.crown + 0.06) * this.scale, 0).add(this.lean.position);
   }

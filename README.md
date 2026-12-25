@@ -33,11 +33,13 @@ Scroll at your own pace, press **Play tour** or jump directly to a chapter. The 
 
 ## Steward studies
 
-The six designs are a separate review experience. Run `npm run build:studio` and then `npm run preview:studio` to open the [portrait gallery](http://127.0.0.1:5288/stewards.html). During development, the same gallery is available at [the development server](http://localhost:5199/stewards.html).
+The private build has a [portrait studio](http://127.0.0.1:5288/presence.html) with Adrian, Luca and Cael. Run `npm run build:studio` and then `npm run preview:studio`. During development, use [the studio on the dev server](http://localhost:5199/presence.html).
 
-Select a portrait, drag to turn the model or press **Greet**. **See in the hall** opens the real tour with that design. Use the menu at the top right or the **[** and **]** keys to switch Stewards while keeping the same camera, light and approval state. The preview characters share the tour's movement and agent positions. Their sample lines describe possible personalities.
+Choose **Compare in motion** to watch all three at once. Select an individual portrait and choose **Play sequence** or trigger each gesture yourself. Drag to turn, or focus the portrait and use the arrow keys. **Close up** shows the eyes and small changes in expression. **In the hall** opens the landing page with that design. The selector and the **[** and **]** keys switch Stewards without changing the camera, light or approval state. The sample lines illustrate tone of voice.
 
-The models are in `src/gl/auditions/`. The gallery renders all six with a single WebGL context. The regular `npm run build` excludes the gallery and candidate models and keeps the original Steward.
+The heads and tailoring in `src/gl/portraits/` are procedural Three.js meshes. `Persona.ts` controls the gaze, eyelids, smile, head and shoulders. `Relay.ts` dissolves the bust on its mark and moves a light between places. The figure reforms once the destination settles. Reduced motion cuts to the destination pose. The studio uses a single WebGL context and captures the three thumbnails from the live models.
+
+The [first six designs](http://127.0.0.1:5288/stewards.html) are still available in `src/gl/auditions/`. The regular `npm run build` excludes both galleries and all candidate models, and retains the original Steward.
 
 ## One continuous world
 

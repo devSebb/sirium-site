@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => ({
     // The design review is opt-in. It never ships with the public landing page.
     ...(mode === 'studio' && {
       outDir: '.vite/studio',
-      rollupOptions: { input: ['index.html', 'stewards.html'] },
+      rollupOptions: { input: ['index.html', 'stewards.html', 'presence.html'] },
     }),
   },
   plugins: [
