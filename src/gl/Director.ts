@@ -4,7 +4,6 @@ import type { Stage } from './Stage';
 import type { Study } from './auditions/cast';
 import { AGENT_COUNT, Attendants, STANDING } from './steward/Attendants';
 import { Companion, glowTexture, STATE_WORD, type StewardState } from './steward/Companion';
-import { FIGURE } from './steward/figure';
 import { PLAN } from './world/Building';
 import { HALL } from './world/Plan';
 import { DeskSet } from './world/DeskSet';
@@ -28,7 +27,7 @@ interface Mark {
 
 const DESK = PLAN.desk;
 /** Where it stands on your desk: at the front, clear of what stands behind it. */
-const DOCK: [number, number, number] = [DESK.x + 0.72, DESK.top - FIGURE.hem * 0.2 + 0.02, DESK.z + 0.22];
+const DOCK: [number, number, number] = [DESK.x + 0.72, DESK.top, DESK.z + 0.22];
 const LEVEL = PLAN.trading.level;
 const PIT = LEVEL - PLAN.trading.tiers * PLAN.trading.drop;
 const GALLERY = PLAN.idea.gallery;
@@ -168,7 +167,7 @@ export class Director {
   private readonly offered = new Vector3();
   private readonly forward = new Vector3();
   private readonly across = new Vector3();
-  private readonly sunColour = new Color();
+  readonly loaded: Promise<void>;
   private readonly agentTone = new Color();
   private night = 0;
   private approvedAt = -100;
@@ -181,12 +180,12 @@ export class Director {
   constructor(private readonly stage: Stage, study?: Study) {
     const { rig, scene, building } = stage;
     const glow = glowTexture();
-    this.companion = new Companion(glow, study);
+    this.companion = new Companion(glow, stage.camera.position, study);
+    this.loaded = this.companion.loaded;
     this.attendants = new Attendants(glow);
     scene.add(this.companion.group, this.attendants.group);
 
     rig.level({ day: 0, dusk: 0.5, night: 1 }, (v) => (this.night = v));
-    rig.bind(this.sunColour, (r) => r.sky.sun);
     rig.bind(this.agentTone, (r) => r.inlayLight);
 
     this.model = new Model(rig, building);
@@ -337,7 +336,6 @@ export class Director {
     companion.setState(state);
     companion.setNight(this.night);
     companion.setGhost(1 - mass);
-    companion.setSun(stage.sky.sunDirection, this.sunColour);
 
     if (this.first || this.reduced) companion.snap();
     else moving = companion.update(dt, time) || moving;
@@ -388,6 +386,8 @@ export class Director {
     if (this.first || this.reduced) {
       attendants.snap(companion.heart, companion.yaw, companion.scale);
       yours.snap();
+      // Schedule the first live pose after a direct chapter cut.
+      moving = moving || !this.reduced;
       this.first = false;
     } else {
       moving = attendants.update(dt, companion.heart, companion.yaw, companion.scale) || moving;

@@ -17,8 +17,8 @@ import { stateColour } from '../../tokens';
  * Your other agents: small lights that keep station round the Steward until
  * one is sent somewhere. Each light is one agent at work.
  *
- * They hold still when nothing is asked of them. They move when they are sent,
- * and while one moves it draws a short tail behind it, which is gone the moment it stops.
+ * They orbit the Steward at rest. A departing agent draws a short tail
+ * behind it which disappears as it settles at its destination.
  *
  * Five are always with it. When a job is too big for one, it raises more:
  * the last three are not there until it does.
@@ -29,7 +29,7 @@ const STATIONS: [number, number, number][] = [
   [0.305, 0.42, -0.1],
   [-0.465, -0.02, 0.18],
   [-0.455, 0.237, -0.07],
-  [0.415, 0.045, -0.24],
+  [0.466, 0.045, -0.24],
   [-0.31, 0.475, -0.3],
   // Where the ones it raises gather, before each goes to its work.
   [0.84, 0.06, 0.12],
@@ -190,6 +190,7 @@ export class Attendants {
   private readonly night = { value: 0 };
   private reduced = false;
   private phase = 0;
+  private elapsed = 0;
 
   private readonly tailMaterial = new ShaderMaterial({
     name: 'AgentTails',
@@ -315,6 +316,7 @@ export class Attendants {
   }
 
   update(dt: number, heart: Vector3, yaw: number, scale: number): boolean {
+    if (!this.reduced) this.elapsed += dt;
     this.aim(heart, yaw, scale);
     let moving = false;
     this.agents.forEach((agent, i) => {
@@ -388,7 +390,7 @@ export class Attendants {
       } else {
         const [x, y, z] = STATIONS[i];
         const drift = this.reduced || i >= STANDING ? 0 : 0.083;
-        const a = this.phase + i * 2.4;
+        const a = this.phase + i * 2.4 + this.elapsed * (0.41 + i * 0.024);
         const dx = x + drift * 0.7 * Math.cos(a);
         const dy = y + drift * 1.22 * Math.sin(a);
         const dz = z + drift * Math.sin(a + 0.5) * 1.8;
@@ -403,7 +405,8 @@ export class Attendants {
     this.agents.forEach((agent, i) => {
       this.tmp.copy(this.warm).lerp(this.amber, agent.waiting);
       const size = agent.size * (1 + 0.48 * agent.waiting) * agent.present;
-      const tilt = i * 1.85 - 0.42 + agent.trail.y + agent.trail.x + this.phase * 0.53;
+      const orbit = this.reduced ? 0 : 0.29 * Math.sin(this.elapsed * 0.74 + i);
+      const tilt = i * 1.85 - 0.42 + agent.trail.y + agent.trail.x + this.phase * 0.53 + orbit;
       agent.position.toArray(this.origin.array, i * 3);
       agent.trail.toArray(this.trail.array, i * 3);
       agent.history.toArray(this.history.array, i * 3);

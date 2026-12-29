@@ -63,8 +63,8 @@ const SHOTS: Shot[] = [
   { t: 3.06, eye: [-1.9, 1.6, -3.4], look: [-9.6, 0.62, -5.2], fov: 42, tall: [-6.0, 1.06, -3.4] },
   { t: 3.62, eye: [-2.1, 1.6, -3.5], look: [-9.6, 0.62, -5.1], fov: 42, tall: [-6.0, 1.06, -3.4] },
   // The mind: closer.
-  { t: 4.0, eye: [-3.9, 1.5, -2.9], look: [-9.6, 1.3, -2.6], fov: 36, tall: [-6.0, 1.45, -3.4] },
-  { t: 4.62, eye: [-4.0, 1.5, -3.0], look: [-9.6, 1.3, -2.65], fov: 36, tall: [-6.0, 1.45, -3.4] },
+  { t: 4.0, eye: [-3.9, 1.5, -2.9], look: [-9.6, 1.3, -2.91], fov: 36, tall: [-6.0, 1.45, -3.4] },
+  { t: 4.62, eye: [-4.0, 1.5, -3.0], look: [-9.6, 1.3, -2.96], fov: 36, tall: [-6.0, 1.45, -3.4] },
   // The trading floor: down the stair in the hub's floor, out onto the gallery, once round the table.
   { t: 4.78, eye: [0.2, 1.6, -3.3], look: [-9.6, 0.6, -5.2], fov: 40 },
   { t: 4.9, eye: [-1.7, 1.6, -5.6], look: [-12, -3.0, -6.4], fov: 42 },
@@ -191,6 +191,7 @@ export class Stage {
   private readonly sunAim = new Vector3(1, 1, 1);
   private readonly updaters: Updater[] = [];
   private raf = 0;
+  private sized = false;
   /** When the last frame was drawn, on the frames' own clock. NaN after a rest: there is no interval to measure. */
   private last = Number.NaN;
   private massNow = 1;
@@ -334,6 +335,7 @@ export class Stage {
   }
 
   resize(width: number, height: number): void {
+    this.sized = true;
     this.size.width = width;
     this.size.height = height;
     // Cap fragment work on Retina displays and avoid reallocating render targets on scroll.
@@ -361,7 +363,10 @@ export class Stage {
   }
 
   invalidate(): void {
-    if (this.raf) return;
+    // Assets and fonts can settle before the character is ready. In that
+    // case the first resize draws everything together. A failed load that
+    // falls back to the illustrated page never starts a detached render loop.
+    if (this.raf || !this.sized) return;
     this.last = Number.NaN;
     this.raf = requestAnimationFrame(this.frame);
   }

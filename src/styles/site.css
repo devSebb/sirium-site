@@ -29,6 +29,7 @@
   --disconnected: #77808d;
   --unbound: #4f737c;
   --mint: #7df5c4;
+  --steward: #ffcf92;
   --sample: #f7f3ff;
 
   --sign: 'Michroma', 'Eurostile', 'Arial Black', sans-serif;
@@ -690,10 +691,10 @@ h2 {
 .s.disconnected {
   background: var(--disconnected);
 }
-.s.mint,
+.s.steward,
 [data-tone='plain'] .s {
-  background: var(--mint);
-  box-shadow: 0 0 10px #7df5c477;
+  background: var(--steward);
+  box-shadow: 0 0 10px #ffab5377;
 }
 .s.unbound,
 [data-tone='unbound'] .s {
@@ -703,17 +704,17 @@ h2 {
 
 /* The three hands-on stops */
 .answer {
-  border-left: 1px solid var(--mint);
+  border-left: 1px solid var(--steward);
   padding: 1.2rem 1.4rem;
   margin-top: 1.7rem;
-  background: rgb(13 19 17 / 49%);
+  background: rgb(24 17 12 / 56%);
   font-size: 0.955rem;
   line-height: 1.5;
 }
 .speaker {
   gap: 0.65rem;
   margin-bottom: 0.65rem;
-  color: var(--mint);
+  color: var(--steward);
 }
 .speaker span {
   margin-left: auto;
@@ -885,7 +886,7 @@ h2 {
   min-height: 2.75rem;
 }
 .summon svg {
-  color: var(--mint);
+  color: var(--steward);
   width: 1.68rem;
   height: 1.68rem;
 }

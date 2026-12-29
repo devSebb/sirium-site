@@ -429,6 +429,8 @@ async function start(): Promise<void> {
     if (root.dataset.light !== 'day') stage.setLight(root.dataset.light as LightState);
     milestone('Preparing the rooms', 0.68);
     director = new Director(stage, studio?.review(query.get('guide') ?? query.get('steward')!, stage));
+    await director.loaded;
+    if (!root.classList.contains('live')) return;
     wireScene(stage, director);
     if (import.meta.env.DEV) Object.assign(window, { sirium: { stage, director } });
     stage.resize(innerWidth, innerHeight);
