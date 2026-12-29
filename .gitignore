@@ -6,3 +6,6 @@ dist/
 
 # Working notes: kept on this machine, not published.
 docs/
+
+# Owner feedback lives only in the workshop worktree.
+/workshop/verdicts.json*
