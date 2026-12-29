@@ -1,0 +1,21 @@
+{
+  "id": "lucius3",
+  "file": "Lucius3",
+  "export": "lucius3",
+  "name": "Datum",
+  "family": "Hologram",
+  "tone": "Calm presence",
+  "idea": "A full-size person in a long wrapped coat, recorded as light and built up in level slices from an open brass ring on the floor.",
+  "copy": "Datum cups an ear to listen and rests a finger against the chin to think as the coat opens into wider slices. When a decision is yours, the light in the chest gathers into an open amber ring above one palm. On approval the ring closes, turns mint and travels down to the floor as Datum bows with a hand over the heart.",
+  "line": "Release 2.4 passed every check. I am holding the last step for you.",
+  "fits": "The slices are the section cuts an architect makes through a building, the coat is fluted at the back like the rotunda's columns, and the floor ring is a small copy of the orbital one.",
+  "build": "Loft the head from horizontal sections and sculpt the coat and hands around a single rig. Export a GLB of about 45,000 triangles with the seams and cuffs marked in vertex colours. Use the same skin weights for the surface and the points of light, and draw the cuts and the moving glints under the brow in the shader. Make the brass ring and its ten lenses separately.",
+  "light": "#414b58",
+  "frame": [
+    0.9,
+    2.02
+  ],
+  "angle": 0.3,
+  "redo": "lucius",
+  "style": "Realist"
+}

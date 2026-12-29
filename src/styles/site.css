@@ -685,6 +685,9 @@ h2 {
   border-radius: 1px;
   background: var(--waiting);
 }
+[data-tone='approved'] .s {
+  background: var(--mint);
+}
 .s.stale {
   background: var(--stale);
 }

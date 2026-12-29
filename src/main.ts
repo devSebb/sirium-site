@@ -342,14 +342,18 @@ function wireScene(stage: Stage, director: Director): void {
     for (const [chip, label] of chips) {
       const centre = chip.classList.contains('above');
       const show =
-        label.visible && label.text && !director.summoned && t >= 1 && t < 10 && label.y > (centre ? 116 : 88) && label.y < innerHeight * 0.86;
+        label.visible && label.text && (centre || !director.summoned) &&
+        t >= 1 && t < 10 && label.y > (centre ? 50 : 88) && label.y < innerHeight * 0.86;
       chip.hidden = !show;
       if (!show) continue;
       if (chip.dataset.tone !== label.tone) chip.dataset.tone = label.tone;
       const word = chip.lastElementChild!;
       if (word.textContent !== label.text) word.textContent = label.text;
       const x = clamp(label.x, centre ? 70 : 8, innerWidth - (centre ? 70 : 145));
-      chip.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(label.y) + 'px,0)';
+      // Keep the state just below the navigation when the figure fills a short screen.
+      const y = Math.round(label.y) + 'px';
+      const top = centre ? 'max(var(--bar) + 2.6rem, ' + y + ')' : y;
+      chip.style.transform = 'translate3d(' + Math.round(x) + 'px,' + top + ',0)';
     }
     return false;
   });
@@ -415,7 +419,10 @@ async function start(): Promise<void> {
         ? query.has('guide')
           ? import('./gl/portraits/review')
           : query.has('steward')
-            ? import('./gl/auditions/cast')
+            ? // The newest studies first, then the first six.
+              Promise.all([import('./gl/candidates/roster'), import('./gl/auditions/cast')]).then(([now, then]) => ({
+                review: (id: string, stage: Stage) => now.review(id, stage) ?? then.review(id, stage),
+              }))
             : undefined
         : undefined,
     ]);
@@ -429,24 +436,21 @@ async function start(): Promise<void> {
     if (root.dataset.light !== 'day') stage.setLight(root.dataset.light as LightState);
     milestone('Preparing the rooms', 0.68);
     director = new Director(stage, studio?.review(query.get('guide') ?? query.get('steward')!, stage));
-    await director.loaded;
-    if (!root.classList.contains('live')) return;
-    wireScene(stage, director);
-    if (import.meta.env.DEV) Object.assign(window, { sirium: { stage, director } });
-    stage.resize(innerWidth, innerHeight);
     milestone('Lighting the hall', 0.84);
     await Promise.all([stage.portico.loaded, document.fonts.ready]);
     if (!root.classList.contains('live')) return;
+    measure();
+    // Start the first stroke with the reveal, even on a slow connection.
+    wireScene(stage, director);
+    if (import.meta.env.DEV) Object.assign(window, { sirium: { stage, director } });
+    stage.resize(innerWidth, innerHeight);
     // A browser can scroll a new tab to the raw fragment while the modules load.
     // The readable stop is a little further into each chapter, past its camera move.
     if (entry !== undefined) {
-      measure();
       scrollTo(0, scrollFor(entry));
       stage.setGoal(entry, true);
       director.cut();
     }
-    // Paint the *complete* scene, even if a preliminary frame ran before the model arrived.
-    stage.invalidate();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     arrival.style.setProperty('--loaded', '1');
     root.classList.add('ready');

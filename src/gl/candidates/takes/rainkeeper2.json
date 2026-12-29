@@ -1,0 +1,21 @@
+{
+  "id": "rainkeeper2",
+  "file": "Rainkeeper2",
+  "export": "rainkeeper2",
+  "name": "Nocturne",
+  "family": "Hologram",
+  "tone": "Neon noir",
+  "idea": "A coat of wet ink with a drop of lit water for a head, standing under a wide disc that the rain breaks on, with its own night city in the fog behind it.",
+  "copy": "It leans in and the rain hangs still while you speak. A squall blows through as it thinks, then its coat opens and the rain climbs as it answers. When it needs you, it holds out the light from its lamp, still turning inside its brass ring.",
+  "line": "I kept one light on. This one needs you.",
+  "fits": "The disc echoes the oculus over the hall. The same arches run along the coat and frame the lamp, and the signs in the fog read Sirium, open all night.",
+  "build": "Rig the sleeves and hands in Blender and bake the folds of the coat into shape keys. Export the figure and brasswork as a GLB, then add the glass, rain, reflections and layered city in shaders.",
+  "light": "#4d4a52",
+  "frame": [
+    0.93,
+    2.1
+  ],
+  "angle": 0.25,
+  "redo": "rainkeeper",
+  "style": "Neon noir"
+}

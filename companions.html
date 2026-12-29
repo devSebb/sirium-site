@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Sirium — The Steward archive</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles/companions.css" />
+    <script type="module">
+      import { boot } from '/src/companions.ts';
+      boot(() => new Worker(new URL('./src/companions.ts', import.meta.url), { type: 'module' }));
+    </script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand"><img width="30" height="30" alt="" src="/mark.svg" />Sirium</span>
+        <span class="caption">Character studies &nbsp; / &nbsp; Studio</span>
+      </header>
+      <div class="intro">
+        <h1>The Steward <em>archive</em></h1>
+        <p id="guide"></p>
+      </div>
+      <section class="hero" aria-labelledby="chosen">
+        <div>
+          <span class="caption">Chosen for v1</span>
+          <h2 id="chosen"></h2>
+          <p id="concept"></p>
+          <button id="inspect" class="primary" aria-haspopup="dialog">Open study <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="instrument">
+          <button id="hero" aria-label="Open the chosen design" aria-haspopup="dialog"><canvas aria-hidden="true"></canvas></button>
+          <div class="toolbar moods" role="group" aria-label="Chosen Steward state"></div>
+        </div>
+      </section>
+      <p id="warning" role="status" hidden></p>
+      <section id="catalog" aria-label="Browse designs">
+        <div class="filters">
+          <label class="search">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18"/>
+            </svg>
+            <input type="search" id="search" aria-label="Search by name" placeholder="Search by name" />
+          </label>
+          <select id="group" aria-label="Group"><option value="">All groups</option></select>
+          <select id="family" aria-label="Family"><option value="">All families</option></select>
+          <select id="status" aria-label="Status"><option value="">All statuses</option></select>
+          <button id="starred" aria-pressed="false"></button>
+          <button id="copy">Copy my picks</button>
+          <button id="lineup" aria-controls="strip" aria-expanded="false">Line-up</button>
+        </div>
+        <div id="results" hidden>
+          <span id="count" role="status"></span>
+          <button id="clear">Clear filters</button>
+        </div>
+        <section id="strip" aria-label="Line-up at the same scale" hidden>
+          <div class="strip-head">
+            <span class="caption">At one scale</span>
+            <button data-night="0" aria-pressed="true">Day</button>
+            <button data-night="1" aria-pressed="false">Night</button>
+            <button id="left" aria-label="Scroll line-up left">←</button>
+            <button id="right" aria-label="Scroll line-up right">→</button>
+          </div>
+          <div id="row"></div>
+        </section>
+        <div id="groups"></div>
+      </section>
+      <noscript>Enable JavaScript to see these character studies.</noscript>
+    </main>
+    <aside id="tray" aria-label="Compare designs" hidden>
+      <div id="selection"></div>
+      <button id="compare" class="primary">Compare</button>
+      <button id="clear-selection" aria-label="Clear comparison">×</button>
+    </aside>
+    <div id="notice" role="status"></div>
+    <dialog aria-labelledby="title">
+      <div class="bar">
+        <div class="switch">
+          <button id="prev" class="round" aria-label="Previous design">←</button>
+          <span class="caption" id="place"></span>
+          <button id="next" class="round" aria-label="Next design">→</button>
+        </div>
+        <h2 id="title" aria-live="polite"></h2>
+        <button id="close" class="round" aria-label="Close" autofocus>×</button>
+      </div>
+      <div class="spread">
+        <div class="stage">
+          <div id="viewer" tabindex="0" role="group" aria-label="Drag or press Shift and an arrow key to turn. Home resets the view."></div>
+          <div id="controls">
+            <div class="toolbar moods" role="group" aria-label="State"></div>
+            <div class="toolbar">
+              <button id="tour" aria-pressed="false">Play all</button>
+              <button id="summon">Summon</button>
+              <button id="move" aria-pressed="false">Travel</button>
+              <button id="far" aria-pressed="false">Across the hall</button>
+              <button id="night" aria-pressed="false">Night</button>
+            </div>
+          </div>
+        </div>
+        <article>
+          <div class="caption" id="index"></div>
+          <p id="idea"></p>
+          <div class="actions">
+            <button id="favorite" aria-pressed="false"></button>
+            <button id="include" aria-pressed="false">Compare</button>
+            <a id="try" target="_blank" rel="noopener">See in the hall <span aria-hidden="true">↗</span></a>
+          </div>
+          <input id="note" maxlength="240" aria-label="My note" placeholder="Add a note…" />
+          <button id="original"></button>
+          <div id="story">
+            <p id="bio"></p>
+            <blockquote></blockquote>
+            <dl>
+              <dt class="caption">Why it fits</dt>
+              <dd id="fits"></dd>
+              <dt class="caption">How we would build it</dt>
+              <dd id="build"></dd>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </dialog>
+    <canvas id="solo" hidden></canvas>
+  </body>
+</html>

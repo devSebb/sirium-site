@@ -19,7 +19,7 @@ Run `npm run build` and `npm run preview`. With Chrome or Playwright Chromium in
 npm run verify:v1 -- http://127.0.0.1:5199/ --tour
 ```
 
-The interactive tests cover the loader, lighting, navigation, summoned character, release approval, model switch, room choices and XR simulation. The suite also checks a phone viewport, reduced motion, portrait asset failures, the illustrated tour and recovery with WebGL or JavaScript disabled. The final playback runs in real time and checks the order of every chapter and caption. The tests operate on loopback and simulate any access submission locally.
+The interactive tests cover the loader, lighting, navigation, summoned character, release approval, model switch, room choices and XR simulation. The suite also checks a phone viewport, reduced motion, missing and stalled portico models, the illustrated tour and recovery with WebGL or JavaScript disabled. The final playback runs in real time and checks the order of every chapter and caption. The tests operate on loopback and simulate any access submission locally.
 
 Omit `--tour` for the shorter run. Use `--only desktop`, `--only mobile`, `--only illustrated`, `--only assets` or `--only tour` to isolate a group. Set `CHROME_PATH` to choose a browser executable or `SOFTWARE_GL=1` to exercise software WebGL.
 
@@ -43,11 +43,29 @@ Scroll at your own pace, press **Play tour** or jump directly to a chapter. The 
 
 [The illustrated edition](http://localhost:5199/?read) uses the same copy in normal document order with stills captured from the live scenes. It is also the fallback if WebGL cannot start or scripts are disabled. System reduced motion cuts between readable frames. For visual review, `?still&t=3.42` disables easing at a specific time on the path. `?film` enables the experimental higher-cost finish.
 
-## Aurelio
+## Aureole
 
-Aurelio is the default Steward in the tour and the illustrated edition. In `src/gl/steward/`, `Solstice.ts` projects the portrait onto sculpted head and torso surfaces. The glasses and much of the lighting come from `solstice.webp`. The head turns independently, with animated eyelids, gaze and highlights. The tour keeps this projection facing the viewer. A freely walkable version would need a full sculpt and rig.
+Aureole is the Steward in the live tour and its illustrations. One line of champagne light draws a different figure for each state. Five smaller lights are the agents. The amber one brings you a release to approve.
 
-`Filaments.ts` builds two flowing coattails inspired by Solaria, along with their lining, sparks and floor ring. `Companion.ts` ties them to his posture, movement and interaction state. `Attendants.ts` controls the agents. With reduced motion enabled, each stop shows a stable pose.
+| State | What Aureole draws | Where to see it |
+| --- | --- | --- |
+| `idle` | A ring | The entrance and the spaces between tasks |
+| `listening` | An open bowl | Call Steward, or approach the Steward in the atrium |
+| `speaking` | A wave | The start of the release conversation |
+| `needs-you` | An amber question mark | The release is waiting for your decision |
+| `approved` | A mint tick | The first 1.8 seconds after you approve |
+| `unbound` | A short resting line | The 0.9 seconds while you switch models |
+| `thinking` | A ball of thread | The agents draw the Launch room |
+
+`src/gl/Director.ts` sets the state and the marks along the walk. `src/gl/steward/Companion.ts` imports `aureole()` directly from `src/gl/candidates/Aureole.ts`. It uses `Moods` and `Frame` from `kit.ts` to pass along the state, gaze, movement, light and a simulated voice level. The character draws its own pool. `Attendants.ts` moves the agents around its centre, 1.25 metres above the floor at full scale.
+
+The line draws itself as the hall opens, on a chapter cut and when you call it. Reduced motion shows the complete figure at once. On the XR desk the figure and its orbit shrink to one fifth of their size. The Steward stays out of the closing view from the water, where the line would be a few pixels wide.
+
+### Recapture the illustrated tour
+
+With `npm run dev` running, run `node tools/capture-v1.mjs` in another terminal to replace the WebPs in `public/tour/`. Pass a directory to write a review set elsewhere. Set `CHROME_PATH` as for the browser tests. The script reads the WebGL canvas before the page adds text and controls.
+
+The plates use each chapter’s `data-stop` and automatic light, with four camera positions chosen for a clear view of the work. Trading uses 5.49, the shop 6.78, the idea room 7.57 and Engineering 8.15. Inspect a frame with [`?still&t=5.49`](http://localhost:5199/?still&t=5.49). The landscape images are 1280 × 800. The phone cover uses a 390 × 844 viewport at double resolution. `front.webp` is also the social image.
 
 ## Steward studies
 
@@ -57,7 +75,13 @@ Choose **Compare in motion** to watch all three at once. Select an individual po
 
 The heads and tailoring in `src/gl/portraits/` are procedural Three.js meshes. `Persona.ts` controls the gaze, eyelids, smile, head and shoulders. `Relay.ts` dissolves the bust on its mark and moves a light between places. The figure reforms once the destination settles. Reduced motion cuts to the destination pose. The studio uses a single WebGL context and captures the three thumbnails from the live models.
 
-The [first six designs](http://127.0.0.1:5288/stewards.html) are still available in `src/gl/auditions/`. The regular `npm run build` excludes both galleries and all candidate models.
+The [first six designs](http://127.0.0.1:5288/stewards.html) are still available in `src/gl/auditions/`. The regular `npm run build` includes Aureole and excludes the galleries, their pickers and all other studies.
+
+### The Steward archive
+
+The [archive](http://localhost:5199/companions.html) opens with Aureole. Search the studies or filter by group, family and status. Open a study to try the states, **Travel**, **Summon** or **Across the hall**. **See in the hall** tries it in the tour. In development or the studio build, `?steward=aureole` opens the archive picker, `?steward=owl` opens the first six studies and `?guide=adrian` opens the portrait picker.
+
+Each study in `src/gl/candidates/` exports a factory. `roster.ts` loads the studies individually and supplies the archive copy and framing. To capture a study, run the dev server and use `node tools/shoot.mjs out.png "sheet=aureole"` for all seven states or `"solo=aureole&mood=speaking&t=3"` for one frame.
 
 ## One continuous world
 
@@ -75,11 +99,11 @@ blender -b --factory-startup -t 4 --python-exit-code 1 --python tools/blender/po
 - `src/main.ts` coordinates native scroll, guided playback, reduced motion and controls. `src/styles/site.css` lays out the page and both editions.
 - `src/gl/Stage.ts` defines the camera path, responsive framing, lighting and render budget. `src/gl/Director.ts` coordinates the Steward, agents and room instruments.
 - `src/gl/world/Plan.ts` defines the building in metres. `Building.ts`, `Atrium.ts` and `Joinery.ts` provide shared materials, architectural details, mouldings and contact lighting.
-- `src/gl/steward/` contains the geometry and shaders of the figure and agents. `src/gl/instruments/` contains the market relief, ticker, sales sun and constellation.
-- The animated seal is inline SVG in `index.html`. Production styles ship in the first HTML response. The line under the wordmark follows initialization milestones. The seal fades after the portrait, fonts and portico have settled and the scene has had a frame to render. If the portrait fails or initialization takes more than 45 seconds, the page opens the illustrated tour. Select **View illustrated tour** at any point to skip the 3D load.
+- `src/gl/steward/` connects the character to the walk and draws the agents. `src/gl/instruments/` contains the market relief, ticker, sales sun and constellation.
+- The animated seal is inline SVG in `index.html`. Production styles ship in the first HTML response. The line under the wordmark follows initialization milestones. The seal fades after the fonts and portico settle and the scene has rendered. A missing portico model leaves the entrance without its bronze lining. If the 3D scene fails to start or loading takes more than 45 seconds, the page opens the illustrated tour. Select **View illustrated tour** at any point to skip the 3D load.
 - `public/tour/` contains stills captured from the live world for the illustrated tour. Recapture the stills after substantial scene changes.
 - `archive/aurea/orbital/` preserves the five original Aurea images outside the published site.
-- `src/tokens.ts` and `src/gl/look/LookRig.ts` define and blend the material palette. The five state colours are paired with labels. Champagne gold identifies Aurelio. Mint confirms approval. An asterisk marks sample data.
+- `src/tokens.ts` and `src/gl/look/LookRig.ts` define and blend the material palette. The five state colours are paired with labels. Champagne gold identifies Aureole. Mint confirms approval. An asterisk marks sample data.
 - `archive/first-walk/`, the optional bake tools and the earlier trading room lightmaps remain for reference.
 
 ## Before publishing

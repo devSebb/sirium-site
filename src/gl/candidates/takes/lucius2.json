@@ -1,0 +1,18 @@
+{
+  "id": "lucius2",
+  "file": "Lucius2",
+  "export": "lucius2",
+  "name": "Skip",
+  "family": "Hologram",
+  "tone": "Quick wit",
+  "idea": "A jackrabbit courier, half ceramic and half pixels, rides a floating access card through the building.",
+  "copy": "His ears prick up to listen and flop when he gets to work. He sits down on the card and builds a small arch, block by block, while he thinks, then deals your options out in the air. When he needs you he holds up one card under a big exclamation mark. When he is off duty the card stands on end, asleep, with his ears poking out of the top.",
+  "line": "I found a shortcut. Want to take it?",
+  "fits": "He is made of the building's own ceramic, brass and dark glass, with one violet scarf. His floor reader borrows its rings from the rotunda, and the thing he builds while he thinks is an arch.",
+  "build": "Sculpt the helmet, hinged ears, gloves and high-tops in Blender and build the jersey, scarf and trousers from voxels. Export one rigged GLB with the card and signs as separate parts, then drive the tile reveal, the outline and the glitch in a shader.",
+  "light": "#705548",
+  "frame": [0.94, 1.97],
+  "angle": 0.24,
+  "redo": "lucius",
+  "style": "Virtual world"
+}
