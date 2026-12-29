@@ -1,0 +1,21 @@
+{
+  "id": "muse2",
+  "file": "Muse2",
+  "export": "muse2",
+  "name": "Tracery",
+  "family": "Humanoid",
+  "tone": "Kinetic architecture",
+  "idea": "Tracery wears a double spiral stair for a gown and carries one pearl of light inside a shell-shaped hood.",
+  "copy": "The pearl turns to you first, then the hood tips to listen. Twenty bone ribs open from a tulip into a sound shell, cross into a lattice as she thinks, and rise in two ranks of organ pipes as she speaks. When she needs you, they frame a doorway with an amber keystone held above it until your approval seats the stone and lights the arch in mint.",
+  "line": "The arch is up. It needs one stone from you, and then the release can go through.",
+  "fits": "Her stairs, fluted stone, brass rails and orbital ring echo the hall. The missing keystone gives you a part in building the arch.",
+  "build": "Model the bodice, hood, glass keystone and one stair tread in Blender and export them as a GLB. Build the stair ribbon and twenty ribs in Three.js. Drive each rib with a nine-point spline and give its gilt edges and the stair rail an emissive material.",
+  "light": "#6a5a48",
+  "frame": [
+    0.92,
+    2.0
+  ],
+  "angle": 0.3,
+  "redo": "muse",
+  "style": "Architectural"
+}

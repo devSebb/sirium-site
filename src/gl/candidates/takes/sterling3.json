@@ -1,0 +1,21 @@
+{
+  "id": "sterling3",
+  "file": "Sterling3",
+  "export": "sterling3",
+  "name": "Caper",
+  "family": "Robot",
+  "tone": "Punctilious",
+  "idea": "A pneumatic-post dispatch bird, much repaired, that prints every decision it needs from you through its brass beak.",
+  "copy": "Caper raises its neck and opens a red receiver to listen, and reads its own tape under a sliding loupe to think. When a decision is due it prints a long slip and holds it out for you. Say yes and it stamps the slip, tears it off and holds it up with a salute.",
+  "line": "One signature, please. I can still catch the lift.",
+  "fits": "It is what is left of the rotunda’s old mail system: worn ivory enamel, brass fittings, a paper reel on one side of its head and a replacement wing in dispatch red. It arrives in a mail canister and parks on its own perch.",
+  "build": "Model the enamel panels, reel, gear train and lift bells over a jointed frame in Blender, with edge wear and grime baked into one atlas. Rig the wing blades, rams, neck, eye shutters and tool arm with constraints. Export a GLB; the paper slip stays a strip bent in code so it can print, tear and take the stamp.",
+  "light": "#655450",
+  "frame": [
+    1.21,
+    1.25
+  ],
+  "angle": 0.28,
+  "redo": "sterling",
+  "style": "Used future"
+}

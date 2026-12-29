@@ -1,0 +1,18 @@
+{
+  "id": "muse3",
+  "file": "Muse3",
+  "export": "muse3",
+  "name": "Vesper",
+  "family": "Humanoid",
+  "tone": "Playful custodian",
+  "idea": "A little porcelain house spirit whose enormous hair does the acting, with sleeves of sunlight where her arms would be.",
+  "copy": "Vesper pricks up half her hair like an ear to listen, winds it into a spire to think and spreads it wide to talk, with the halo behind her head. When she needs you the hair drops, and she holds out the brass key inside the halo. Say yes and it bursts open as she lifts the halo over her head.",
+  "line": "I have the key. Shall we let them in?",
+  "fits": "Her hair sweeps up like the eaves of a roof, the rotunda’s arches run around her hem, and her halo is the building’s orbital ring. She arrives by climbing up through it like a doorway.",
+  "build": "Sculpt each lock of hair as a carved blade in Blender with a five-bone chain and a pose for every state, then add spring physics to the tips. Draw the eyes and mouth in the mask’s shader, and skin the sleeves to curves from the shoulders to the palms.",
+  "light": "#68597a",
+  "frame": [1.27, 1.32],
+  "angle": 0.18,
+  "redo": "muse",
+  "style": "Anime"
+}

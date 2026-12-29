@@ -1,0 +1,21 @@
+{
+  "id": "rainkeeper3",
+  "file": "Rainkeeper3",
+  "export": "rainkeeper3",
+  "name": "Pipkin",
+  "family": "Creature",
+  "tone": "Playfully earnest",
+  "idea": "A porcelain cloud duckling wears an umbrella with its handle on top, and the umbrella does the acting.",
+  "copy": "Pipkin tips the brim to hear you, twists it into a spire to think, and talks with it blown inside out like a fountain. When a decision is yours the rain stops, the umbrella swings back into a halo and two wings hold out the last drop. Say yes and you get a star jump and a mint rainbow; leave it alone and it sits down and pulls the umbrella over its head.",
+  "line": "I caught one for you. Shall I let it go?",
+  "fits": "The brim carries an arcade of gilt arches, the lining is coffered like the rotunda, and the cloud scrolls are inlaid in the same brass line as the floor. The red is the hall's felt, one shade louder.",
+  "build": "Sculpt the cloud, bill and boots in Blender and bake the glaze. Rig the umbrella as eight sprung ribs with cloth between them, so it can dome, furl and invert, and give the arms and scarf their own chains. Drive the eyes, rain and puddle in the viewer.",
+  "light": "#586478",
+  "frame": [
+    1.26,
+    1.38
+  ],
+  "angle": 0.21,
+  "redo": "rainkeeper",
+  "style": "Fun"
+}
