@@ -24,13 +24,13 @@ import { stateColour } from '../../tokens';
  * the last three are not there until it does.
  */
 
-/** Where each keeps station, relative to the Steward's chest, before it is turned to face. */
+/** Where each keeps station, around the figure, clear of the line and its label. */
 const STATIONS: [number, number, number][] = [
-  [0.305, 0.42, -0.1],
-  [-0.465, -0.02, 0.18],
-  [-0.455, 0.237, -0.07],
-  [0.466, 0.045, -0.24],
-  [-0.31, 0.475, -0.3],
+  [0.4, 0.31, -0.1],
+  [-0.38, -0.32, 0.18],
+  [-0.51, 0.03, -0.07],
+  [0.48, -0.22, -0.16],
+  [-0.36, 0.34, -0.12],
   // Where the ones it raises gather, before each goes to its work.
   [0.84, 0.06, 0.12],
   [-0.86, 0.02, 0.14],
@@ -46,8 +46,8 @@ const TAIL = { seconds: 0.18, longest: 0.46, width: 0.02 };
 
 /**
  * Every tail in one draw: a curved ribbon from each light back along the way it came,
- * turned to face you in the shader. By day it covers a little, like the Steward's
- * body, so it shows on pale concrete; by night it is only light.
+ * turned to face you in the shader. By day it covers a little of the pale
+ * concrete so it stays visible. By night it is only light.
  */
 const tailVertex = /* glsl */ `
 attribute vec3 origin;
@@ -380,7 +380,7 @@ export class Attendants {
     this.agents.forEach((agent, i) => {
       const place = this.sent[i];
       if (agent.wantPresent === 0 && agent.present < 0.02) {
-        // Not raised: it is nowhere but in the Steward's chest, so that is where it comes from.
+        // Not raised: it is at the heart of the Steward, so that is where it comes from.
         agent.goal.copy(heart);
         agent.position.copy(heart);
         agent.wantSize = scale;

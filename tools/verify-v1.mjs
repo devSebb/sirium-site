@@ -28,8 +28,15 @@ const failures = [];
 const visible = (page, selector) => page.locator(selector).waitFor({ state: 'visible' });
 const scene = (page, id) => visible(page, 'html[data-scene="' + id + '"] #' + id + ' .pin.is-on:not([inert])');
 
+async function testPage(options) {
+  const page = await browser.newPage(options);
+  // A file save on a shared Vite server must not restart a hold or the full playback.
+  await page.routeWebSocket((url) => url.host === base.host && url.searchParams.has('token'), () => {});
+  return page;
+}
+
 async function open({ mobile = false, fallback = false, noJS = false, suffix = '', loader = false } = {}) {
-  const page = await browser.newPage({
+  const page = await testPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 960, height: 600 },
     isMobile: mobile, hasTouch: mobile, reducedMotion: mobile ? 'reduce' : 'no-preference',
     javaScriptEnabled: !noJS, serviceWorkers: 'block',
@@ -55,6 +62,7 @@ async function open({ mobile = false, fallback = false, noJS = false, suffix = '
       failures.push('Unexpected ' + request.method() + ' ' + url.origin + url.pathname);
       return route.abort();
     }
+    if (/solstice.*webp/i.test(url.pathname)) failures.push('Unexpected portrait request');
     if (loader && url.pathname.endsWith('/portico.glb')) await gate;
     return route.continue();
   });
@@ -70,7 +78,11 @@ async function open({ mobile = false, fallback = false, noJS = false, suffix = '
     window.__THREE_DEVTOOLS__ = new EventTarget();
     window.scenes = [];
     window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
-      if (detail.isScene) window.scenes.push(detail);
+      if (detail.isScene) {
+        window.scenes.push(detail);
+        // Save the main camera after any reflection passes, including on a still frame.
+        detail.onAfterRender = (_renderer, _scene, camera) => { detail.lastCamera = camera; };
+      }
       if (detail.isWebGLRenderer) window.renderer = detail;
     });
     addEventListener('webglcontextlost', () => console.error('WebGL context lost'), true);
@@ -95,23 +107,47 @@ async function open({ mobile = false, fallback = false, noJS = false, suffix = '
   return page;
 }
 
-async function checkSteward(page) {
-  const position = await page.evaluate(() => {
-    const scene = window.scenes.find((scene) => scene.getObjectByName('Aurelio'));
-    if (!scene) throw new Error('Aurelio missing from the production scene');
-    const figure = scene.getObjectByName('Aurelio');
-    // Verify that the actual meshes made the draw list, even on a still frame.
-    const { opaque, transparent, transmissive } = window.renderer.renderLists.get(scene, 0);
+// Compare just the area around the line, with and without Aureole. A transparent
+// or occluded mesh can make the draw list without contributing a single pixel.
+async function checkSteward(page, approved = false) {
+  const sample = await page.waitForFunction((approved) => {
+    const scene = window.scenes.find((scene) => scene.getObjectByName('Aureole'));
+    if (!scene) throw new Error('Aureole missing from the production scene');
+    const figure = scene.getObjectByName('Aureole');
+    const camera = scene.lastCamera;
+    const { renderer } = window;
+    const { opaque, transparent, transmissive } = renderer.renderLists.get(scene, 0);
     const drawn = new Set([...opaque, ...transparent, ...transmissive].map((item) => item.object));
-    for (const name of ['Solstice · head', 'Solstice · coat']) {
-      if (!drawn.has(figure.getObjectByName(name))) throw new Error(name + ' missing from rendered Steward');
+    // The first frame of a new stroke is deliberately empty.
+    if (!figure.visible || !drawn.has(figure.getObjectByName('Aureole line'))) return false;
+
+    const gl = renderer.getContext();
+    const centre = figure.localToWorld(figure.position.clone().set(0, 1.25, 0)).project(camera);
+    const edge = figure.localToWorld(figure.position.clone().set(0, 1.7, 0)).project(camera);
+    const size = Math.round(Math.abs(edge.y - centre.y) * gl.drawingBufferHeight);
+    const x = Math.round(((1 + centre.x) * gl.drawingBufferWidth - size) / 2);
+    const y = Math.round(((1 + centre.y) * gl.drawingBufferHeight - size) / 2);
+    if (size < 12 || centre.z > 1 || Math.abs(centre.x) > 1 || Math.abs(centre.y) > 1) return false;
+    const render = (visible) => {
+      figure.visible = visible;
+      renderer.render(scene, camera);
+      const pixels = new Uint8Array(size * size * 4);
+      gl.readPixels(x, y, size, size, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      return pixels;
+    };
+    const background = render(false);
+    const pixels = render(true);
+    let lit = 0;
+    let mint = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 1] - background[i + 1] < 30) continue;
+      lit++;
+      if (pixels[i + 1] - pixels[i] > 18) mint++;
     }
-    const tails = figure.getObjectByName('Aurelio · filaments');
-    if (!tails?.children.some((mesh) => mesh.material?.name === 'Aurelio · silk' && drawn.has(mesh))) {
-      throw new Error('Aurelio’s silk ribbons were not rendered');
-    }
+    if (lit < size * size * 0.01 || (approved && mint < size)) return false;
     return figure.matrixWorld.elements.slice(12, 15);
-  });
+  }, approved, { polling: 150, timeout: 10_000 });
+  const position = await sample.jsonValue();
   assert(position.every(Number.isFinite));
   return position;
 }
@@ -144,6 +180,7 @@ async function checkAccess(page) {
 async function desktop() {
   const page = await open({ loader: true });
   await scene(page, 'top');
+  await checkSteward(page);
   assert.deepEqual(await page.locator('section[data-act]').evaluateAll((sections) => sections.map((s) => s.id)), scenes);
   for (const hour of ['dusk', 'night', 'day']) {
     if (hour === 'night') await page.keyboard.press('n');
@@ -162,6 +199,7 @@ async function desktop() {
   await scene(page, 'enter');
   await page.click('#next');
   await scene(page, 'see');
+  await checkSteward(page);
   await page.click('#room-toggle');
   await page.keyboard.press('Escape');
   await visible(page, '#room-toggle[aria-expanded=false]:focus');
@@ -170,15 +208,17 @@ async function desktop() {
   await scene(page, 'doors');
   await page.click('#review');
   await scene(page, 'ask');
+  await visible(page, '#chip-steward[data-tone=waiting]');
   const before = await checkSteward(page);
   await page.click('#summon');
   await visible(page, '#summon[aria-pressed=true]');
   await page.waitForFunction((before) => {
-    const figure = window.scenes.map((scene) => scene.getObjectByName('Aurelio')).find(Boolean);
-    return Math.hypot(...before.map((n, i) => n - figure.matrixWorld.elements[12 + i])) > 0.1;
+    const figure = window.scenes.map((scene) => scene.getObjectByName('Aureole')).find(Boolean);
+    return Math.hypot(...before.map((n, i) => n - figure.matrixWorld.elements[12 + i])) > 1.5;
   }, before);
+  await page.locator('#chip-steward').filter({ hasText: 'Listening' }).waitFor();
   await checkSteward(page);
-  console.log('✓ Aurelio, head, coat and silk ribbons rendered before and during summon');
+  console.log('✓ Aureole lit the scene and moved to listen when called');
   await page.click('#summon');
   await visible(page, '#summon[aria-pressed=false]');
   await page.click('#approve', { delay: 65 });
@@ -192,6 +232,8 @@ async function desktop() {
   } finally {
     await page.mouse.up();
   }
+  await visible(page, '#chip-steward[data-tone=approved]');
+  await checkSteward(page, true);
   assert.match(await page.textContent('#release-status'), /three agents/i);
   assert.equal(await page.locator('#review').evaluate((el) => el.hidden), true);
   console.log('✓ Navigation, summon and return, short tap, hold to approve, release state');
@@ -200,10 +242,13 @@ async function desktop() {
   for (const [value, pattern] of [['local', /on your Mac/i], ['cloud', /cloud/i]]) {
     await page.click('[name=mind][value=' + value + '] + span');
     assert.match(await page.textContent('#model-info'), pattern);
+    await visible(page, '#chip-steward[data-tone=unbound]');
   }
+  await checkSteward(page);
   for (const id of ['rooms', 'shop', 'ideas', 'doors', 'yours']) {
     await page.click('#next');
     await scene(page, id);
+    await checkSteward(page);
   }
   for (const [value, pattern] of [[1, /hearth/i], [0, /worktable/i]]) {
     await page.click('[name=plan][value="' + value + '"] + span');
@@ -214,14 +259,22 @@ async function desktop() {
   await page.click('a[data-step="4"]');
   await scene(page, 'carry');
   assert.match(await page.textContent('#truth'), /XR/);
+  await checkSteward(page);
   await page.click('#next');
   await scene(page, 'access');
+  // From the water the line would be an unreadable speck, so it must not be drawn at all.
+  await page.waitForFunction(() => {
+    const scene = window.scenes.find((scene) => scene.getObjectByName('Aureole'));
+    const line = scene.getObjectByName('Aureole line');
+    const { transparent } = window.renderer.renderLists.get(scene, 0);
+    return transparent.length > 0 && !transparent.some((item) => item.object === line);
+  });
   await checkAccess(page);
   await page.click('.bar .brand');
   await scene(page, 'top');
   assert.equal(await page.evaluate(() => document.querySelector('#stage').getContext('webgl2').getError()), 0);
   await page.close();
-  console.log('✓ All chapters, AI model and room choices, XR, exit and return');
+  console.log('✓ Aureole drawn in every room, AI model and room choices, XR, exit and return');
 }
 
 async function mobile() {
@@ -239,6 +292,8 @@ async function mobile() {
   await checkSteward(page);
   await page.locator('#approve').press('Enter');
   await visible(page, '#approve.done');
+  await visible(page, '#chip-steward[data-tone=approved]');
+  await checkSteward(page, true);
   await page.tap('#playback');
   await visible(page, 'html.playing');
   await page.tap('#playback');
@@ -271,11 +326,11 @@ async function illustrated() {
   console.log('✓ No WebGL, illustrated mobile tour, no JavaScript and every fallback plate');
 }
 
-// Simulate a missing or stalled portrait. Make only the arrival watchdog
-// expire early, after the asset request. Leave browser animation and input alone.
+// A missing bronze lining is optional. A stalled load still trips the
+// arrival watchdog. Expire only that timer, leaving animation and input alone.
 async function assets() {
   for (const stall of [false, true]) {
-    const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
+    const page = await testPage({ viewport: { width: 960, height: 600 } });
     page.on('pageerror', (error) => failures.push(String(error)));
     if (stall) await page.addInitScript(() => {
       const schedule = window.setTimeout;
@@ -287,30 +342,34 @@ async function assets() {
     let release;
     const blocked = new Promise((resolve) => { release = resolve; });
     let requested = false;
-    await page.route('**/*solstice*.webp', async (route) => {
+    await page.route('**/models/portico.glb', async (route) => {
       requested = true;
       if (stall) await blocked;
       await route.abort();
     });
     try {
-      const portrait = stall && page.waitForRequest('**/*solstice*.webp', { timeout: 15000 });
+      const portico = stall && page.waitForRequest('**/models/portico.glb', { timeout: 15000 });
       await page.goto(new URL('#ask', base).href, { waitUntil: 'domcontentloaded' });
       if (stall) {
-        await portrait;
+        await portico;
+        await page.locator('#arrival-step').filter({ hasText: 'Lighting the hall' }).waitFor();
         await visible(page, 'html.live:not(.ready) #arrival-read');
         await page.evaluate(() => window.expireArrival());
         await page.waitForURL('**/?read#ask');
+        await visible(page, 'html:not(.live) #court');
+        await page.waitForFunction(() => Math.abs(document.querySelector('#ask').getBoundingClientRect().top) < 5);
+        await page.locator('#ask .plate').evaluate((image) => image.decode());
+      } else {
+        await visible(page, 'html.live.ready #stage');
+        await scene(page, 'ask');
       }
-      await visible(page, 'html:not(.live) #court');
       assert(requested);
-      await page.waitForFunction(() => Math.abs(document.querySelector('#ask').getBoundingClientRect().top) < 5);
-      await page.locator('#ask .plate').evaluate((image) => image.decode());
     } finally {
       release();
       await page.close();
     }
   }
-  console.log('✓ Missing and stalled Aurelio portrait both recover to the illustrated Steward chapter');
+  console.log('✓ Missing portico keeps the live chapter, stalled portico opens its illustration');
 }
 
 async function tour() {

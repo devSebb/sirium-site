@@ -2,12 +2,14 @@ import { defineConfig } from 'vite';
 import { bakeSink } from './tools/bakeSink.mjs';
 
 export default defineConfig(({ mode }) => ({
+  // A study that is mid-edit shows as a gap in the studio, not as an error over the page.
+  server: { hmr: { overlay: false } },
   build: {
     target: 'es2022',
     // The design review is opt-in. It never ships with the public landing page.
     ...(mode === 'studio' && {
       outDir: '.vite/studio',
-      rollupOptions: { input: ['index.html', 'stewards.html', 'presence.html'] },
+      rollupOptions: { input: ['index.html', 'stewards.html', 'presence.html', 'companions.html'] },
     }),
   },
   plugins: [

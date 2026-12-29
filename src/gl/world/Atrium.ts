@@ -163,15 +163,17 @@ export class Atrium {
       k.slits('x', face + 0.163, z, 0.33, 7.92, 1, 0.022, 0.095);
       bounce.stamp(face + 0.177, 3.4, z, 0.81, 10, 0.18, Math.PI / 2);
     }
+    // Keep the dial above the Steward so the two rings never read as one.
+    const dialHeight = 4.95;
     for (const radius of [1.05, 1.11, 1.27]) {
       const material = radius === 1.11 ? k.light : k.brass;
-      material.add(new TorusGeometry(radius, radius === 1.11 ? 0.005 : 0.017, 5, 80).rotateY(Math.PI / 2).translate(face + 0.2, 1.7, -3.32));
+      material.add(new TorusGeometry(radius, radius === 1.11 ? 0.005 : 0.017, 5, 80).rotateY(Math.PI / 2).translate(face + 0.2, dialHeight, -3.32));
     }
     for (let i = 0; i < 72; i++) {
       const tick = new BoxGeometry(0.04, i % 6 ? 0.042 : 0.11, 0.012)
         .translate(0, 1.195, 0)
         .rotateX((Math.PI * i) / 36)
-        .translate(face + 0.21, 1.7, -3.32);
+        .translate(face + 0.21, dialHeight, -3.32);
       k.brass.add(tick);
     }
     bounce.stamp(face + 0.195, 1.6, -3.32, 5, 7.8, -0.75, Math.PI / 2);

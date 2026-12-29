@@ -147,7 +147,7 @@ export const stateColour = {
   disconnected: '#77808D',
 } as const;
 
-/** The Steward's identity mint. Identity, not "working". */
+/** Mint confirms approval. The working state has its own colour. */
 export const identity = {
   mint: '#7DF5C4',
   /** Solid day variant from the look lab, so the core reads in daylight. */

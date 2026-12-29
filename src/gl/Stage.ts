@@ -363,9 +363,7 @@ export class Stage {
   }
 
   invalidate(): void {
-    // Assets and fonts can settle before the character is ready. In that
-    // case the first resize draws everything together. A failed load that
-    // falls back to the illustrated page never starts a detached render loop.
+    // The first resize starts rendering once the fonts and portico have settled.
     if (this.raf || !this.sized) return;
     this.last = Number.NaN;
     this.raf = requestAnimationFrame(this.frame);
