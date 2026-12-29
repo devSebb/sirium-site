@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="robots" content="noindex" />
-    <title>Sirium — The Steward archive</title>
+    <title>Sirium — Steward workshop</title>
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles/companions.css" />
     <script type="module">
@@ -15,40 +15,43 @@
   <body>
     <main>
       <header>
-        <span class="brand"><img width="30" height="30" alt="" src="/mark.svg" />Sirium</span>
-        <span class="caption">Character studies &nbsp; / &nbsp; Studio</span>
+        <span class="brand"><img width="27" height="27" alt="" src="/mark.svg" />Sirium</span>
+        <button class="sync" disabled>Loading verdicts…</button>
+        <button id="copy">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="6" width="11" height="12" rx="1.5"/><path d="M13 4V2H3v12h1"/></svg>
+          Copy verdicts
+        </button>
       </header>
       <div class="intro">
-        <h1>The Steward <em>archive</em></h1>
-        <p id="guide"></p>
+        <h1>Steward <em>workshop</em></h1>
+        <div class="progress">
+          <span id="guide"></span>
+          <progress aria-label="Designs reviewed"></progress>
+        </div>
+        <button id="review" class="primary" aria-haspopup="dialog">
+          Start review <span aria-hidden="true">→</span>
+        </button>
       </div>
-      <section class="hero" aria-labelledby="chosen">
-        <div>
-          <span class="caption">Chosen for v1</span>
-          <h2 id="chosen"></h2>
-          <p id="concept"></p>
-          <button id="inspect" class="primary" aria-haspopup="dialog">Open study <span aria-hidden="true">↗</span></button>
-        </div>
-        <div class="instrument">
-          <button id="hero" aria-label="Open the chosen design" aria-haspopup="dialog"><canvas aria-hidden="true"></canvas></button>
-          <div class="toolbar moods" role="group" aria-label="Chosen Steward state"></div>
-        </div>
-      </section>
       <p id="warning" role="status" hidden></p>
       <section id="catalog" aria-label="Browse designs">
         <div class="filters">
           <label class="search">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18"/>
-            </svg>
-            <input type="search" id="search" aria-label="Search by name" placeholder="Search by name" />
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18"/></svg>
+            <input type="search" id="search" aria-label="Search designs" placeholder="Search designs" />
           </label>
-          <select id="group" aria-label="Group"><option value="">All groups</option></select>
-          <select id="family" aria-label="Family"><option value="">All families</option></select>
-          <select id="status" aria-label="Status"><option value="">All statuses</option></select>
-          <button id="starred" aria-pressed="false"></button>
-          <button id="copy">Copy my picks</button>
-          <button id="lineup" aria-controls="strip" aria-expanded="false">Line-up</button>
+          <select id="group" aria-label="Batch"><option value="">All batches</option></select>
+          <select id="status" aria-label="Verdict">
+            <option value="">All verdicts</option>
+            <option value="unrated">Unreviewed</option>
+            <option value="love">Love</option>
+            <option value="maybe">Maybe</option>
+            <option value="no">No</option>
+          </select>
+          <label class="hide"><input type="checkbox" id="hide" /> Hide rejected</label>
+          <button id="lineup" aria-controls="strip" aria-expanded="false">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h4v14H2zM9 3h3v14H9zM15 3h3v14h-3z"/></svg>
+            Line-up
+          </button>
         </div>
         <div id="results" hidden>
           <span id="count" role="status"></span>
@@ -68,6 +71,34 @@
       </section>
       <noscript>Enable JavaScript to see these character studies.</noscript>
     </main>
+    <template id="card">
+      <div class="card">
+        <button class="open" aria-haspopup="dialog">
+          <span class="picture"></span>
+          <span class="info">
+            <span class="name"></span>
+            <span class="meta"></span>
+            <span class="summary"></span>
+          </span>
+        </button>
+        <button class="add" title="Compare side by side">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h6v12H2zM12 4h6v12h-6z"/></svg>
+          <span>Compare</span>
+        </button>
+        <div class="feedback">
+          <div class="votes"></div>
+          <label class="note">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 13 11-11 4 4L7 17l-5 1zM12 4l4 4"/></svg>
+            <input maxlength="240" placeholder="Add a note…" />
+          </label>
+        </div>
+      </div>
+    </template>
+    <template id="votes">
+      <button data-vote="love"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17C7 14 2 11 2 6.6A4.3 4.3 0 0 1 10 4.5 4.3 4.3 0 0 1 18 6.6C18 11 13 14 10 17Z"/></svg>Love</button>
+      <button data-vote="maybe"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 8 8-8 8-8-8z"/></svg>Maybe</button>
+      <button data-vote="no"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg>No</button>
+    </template>
     <aside id="tray" aria-label="Compare designs" hidden>
       <div id="selection"></div>
       <button id="compare" class="primary">Compare</button>
@@ -82,6 +113,7 @@
           <button id="next" class="round" aria-label="Next design">→</button>
         </div>
         <h2 id="title" aria-live="polite"></h2>
+        <button class="sync" disabled>Loading verdicts…</button>
         <button id="close" class="round" aria-label="Close" autofocus>×</button>
       </div>
       <div class="spread">
@@ -101,12 +133,13 @@
         <article>
           <div class="caption" id="index"></div>
           <p id="idea"></p>
+          <div class="votes"></div>
+          <input id="note" maxlength="240" aria-label="My note" placeholder="Add a note…" />
+          <p class="keys"><kbd>←</kbd> <kbd>→</kbd> Browse　 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Vote<span class="cycle">　 <kbd>Space</kbd> Next state</span></p>
           <div class="actions">
-            <button id="favorite" aria-pressed="false"></button>
             <button id="include" aria-pressed="false">Compare</button>
             <a id="try" target="_blank" rel="noopener">See in the hall <span aria-hidden="true">↗</span></a>
           </div>
-          <input id="note" maxlength="240" aria-label="My note" placeholder="Add a note…" />
           <button id="original"></button>
           <div id="story">
             <p id="bio"></p>

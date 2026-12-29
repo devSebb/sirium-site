@@ -21,7 +21,8 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MOODS, Moods, voiceLevel, type Candidate, type Frame, type Mood } from './gl/candidates/kit';
-import { blankFrame, GROUPS, roster, type Entry } from './gl/candidates/roster';
+import { choices, verdicts, type Vote } from './verdicts';
+import { blankFrame, batchKey, roster, type Entry } from './gl/candidates/roster';
 import { clamp, lerp } from './math';
 
 const get = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -47,11 +48,7 @@ interface Shot {
 }
 
 async function createActor(entry: Entry): Promise<Actor> {
-  const model = await entry.create().catch((error) => {
-    if (!soloId) throw error;
-    console.warn(entry.name + ' did not load', error);
-    return { root: new Group(), update() {} };
-  });
+  const model = await entry.create();
   model.root.traverse((child) => {
     if (child instanceof Mesh) {
       const material = child.material as MeshStandardMaterial;
@@ -215,8 +212,7 @@ function studio(canvas?: OffscreenCanvas) {
   }
   const ratio = () => Math.min(2, Math.max(1.4, devicePixelRatio));
 
-  const black = new Color(0);
-  function portrait(actor: Actor, shot: Shot, w: number, h: number, mode: 'portrait' | 'hero' | 'strip' = 'portrait') {
+  function portrait(actor: Actor, shot: Shot, w: number, h: number, mode: 'portrait' | 'strip' = 'portrait') {
     size(w, h);
     const strip = mode === 'strip';
     slab.visible = strip;
@@ -227,7 +223,7 @@ function studio(canvas?: OffscreenCanvas) {
     }
     holder.rotation.y = shot.yaw;
     light(shot.night, strip);
-    scene.background = mode === 'hero' ? black : backdrop(strip ? '#6f5a44' : actor.entry.light, shot.night, strip);
+    scene.background = backdrop(strip ? '#6f5a44' : actor.entry.light, shot.night, strip);
     const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : actor.entry.frame;
     camera.fov = strip ? 7 : 17;
     const span = Math.max(height + Math.max(0, shot.pitch - 0.16) * 0.9, (shot.far ? 2 : 1.25) / camera.aspect);
@@ -241,7 +237,7 @@ function studio(canvas?: OffscreenCanvas) {
   return { step, run, portrait, copy, ratio };
 }
 
-// Review captures have their own deterministic clock, independent of archive loading and motion preferences.
+// Review captures have their own deterministic clock, independent of workshop loading and motion preferences.
 async function review(id: string) {
   const { step, run, portrait, copy, ratio } = studio();
   const entry = roster.find((e) => e.id === id);
@@ -317,7 +313,7 @@ async function review(id: string) {
 }
 
 // A render job contains only data. The same path runs locally when worker WebGL isn't available.
-type Mode = 'portrait' | 'hero' | 'strip';
+type Mode = 'portrait' | 'strip';
 interface Job {
   id: string;
   width: number;
@@ -434,19 +430,12 @@ if (typeof window === 'undefined') startWorker();
 
 export function boot(makeWorker: () => Worker) {
   if (soloId) {
-    void review(soloId);
+    void review(soloId).catch(() => { document.title = 'in progress'; });
     return;
   }
   const dialog = get<HTMLDialogElement>('dialog');
   const viewer = get('#viewer');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const chosen = roster.find((entry) => entry.chosen)!;
-  const takes = roster.filter((entry) => entry.redo);
-  const groups = [...GROUPS, 'Set aside'];
-  const category = (entry: Entry) => entry.shelved ? 'Set aside' : entry.group!;
-  const statusOf = (entry: Entry) => entry.pending ? 'In progress' : entry.chosen ? 'Chosen for v1'
-    : entry.shelved ? 'Set aside' : entry.redo ? 'New take' : 'Reviewed';
-  const lead = (entry: Entry) => entry.redo ? byId.get(entry.redo)?.name + ' → ' + entry.style : entry.tone;
   const pressed = (button: HTMLElement, on: boolean) => button.setAttribute('aria-pressed', String(on));
   function button(label: string, click: () => void) {
     const el = document.createElement('button');
@@ -467,32 +456,9 @@ export function boot(makeWorker: () => Worker) {
     return (mood: Mood) => buttons.forEach((el) => pressed(el, el.dataset.mood === mood));
   }
 
-  // Keep the picks local to this browser. On a plain HTTP LAN, the Clipboard API may be absent.
-  interface PickRecord { star: boolean; note: string }
-  const storageKey = 'sirium.steward.picks.v1';
-  const picks = new Map<Entry, PickRecord>();
   function warning(message: string) {
     get('#warning').hidden = false;
     get('#warning').textContent = message;
-  }
-  function readPicks() {
-    let stored: Record<string, PickRecord> = {};
-    try {
-      stored = JSON.parse(localStorage.getItem(storageKey) || '{}') ?? {};
-    } catch {
-      warning('Picks are available only until you reload this page.');
-    }
-    for (const entry of roster) {
-      const value = stored[entry.id];
-      picks.set(entry, { star: value?.star === true, note: typeof value?.note === 'string' ? value.note : '' });
-    }
-  }
-  function save() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries([...picks].map(([e, value]) => [e.id, value]))));
-    } catch {
-      warning('Picks could not be saved. Copy them before leaving this page.');
-    }
   }
   let noticeTimer = 0;
   function notice(message: string) {
@@ -500,17 +466,17 @@ export function boot(makeWorker: () => Worker) {
     get('#notice').textContent = message;
     noticeTimer = window.setTimeout(() => get('#notice').textContent = '', 3000);
   }
-  const starred = () => roster.filter((e) => picks.get(e)!.star);
   async function copyPicks() {
-    const value = starred().map((e) => {
-      const note = picks.get(e)!.note.trim();
-      return e.name + (e.redo ? ' (' + lead(e) + ')' : '') + (note ? ' — ' + note : '');
+    const value = roster.flatMap((e) => {
+      const { verdict, note } = feedback.get(e.id);
+      if (!verdict && !note.trim()) return [];
+      return [batchKey(e) + ' | ' + e.name + ' (' + e.id + ') | ' + (verdict ?? 'unreviewed') + (note ? ' — ' + note : '')];
     }).join('\n');
-    if (!value) return notice('Star a design to add it to your picks.');
+    if (!value) return notice('Give a verdict or add a note first.');
     try {
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(value);
-        return notice('Picks copied');
+        return notice('Verdicts copied');
       }
     } catch { /* Try a selection in browsers that restrict async clipboard writes. */ }
     const text = document.createElement('textarea');
@@ -521,45 +487,73 @@ export function boot(makeWorker: () => Worker) {
     text.select();
     text.setSelectionRange(0, value.length);
     try {
-      if (document.execCommand('copy')) return notice('Picks copied');
+      if (document.execCommand('copy')) return notice('Verdicts copied');
     } catch {
       // Offer a manual copy below.
     } finally {
       text.remove();
       get('#copy').focus();
     }
-    window.prompt('Copy your picks', value);
+    window.prompt('Copy verdicts', value);
   }
 
   const search = get<HTMLInputElement>('#search');
   const group = get<HTMLSelectElement>('#group');
-  const family = get<HTMLSelectElement>('#family');
   const status = get<HTMLSelectElement>('#status');
+  const hide = get<HTMLInputElement>('#hide');
   const row = get('#row');
-  const hero = get<HTMLCanvasElement>('#hero canvas');
-  let onlyStars = false;
+  const note = get<HTMLInputElement>('#note');
+  const selection = new Set<Entry>();
+  const cards = new Map<Entry, HTMLElement>();
+  const sections = new Map<string, HTMLElement>();
+  const feedback = verdicts(() => { updatePicks(); filter(); });
   let matches = roster;
   let nightStrip = 0;
-  const selection = new Set<Entry>();
-  const cards: { entry: Entry; node: HTMLElement; reference: boolean }[] = [];
-  const sections = new Map<string, HTMLElement>();
+
+  function vote(entry: Entry, verdict: Vote | null) {
+    if (!feedback.loaded || entry.pending) return;
+    feedback.edit(entry.id, { verdict });
+    updatePicks();
+    filter();
+  }
+
+  function setupFeedback(container: HTMLElement, target: () => Entry, input: HTMLInputElement) {
+    container.append(get<HTMLTemplateElement>('#votes').content.cloneNode(true));
+    for (const el of container.querySelectorAll('button')) {
+      const choice = el.dataset.vote as Vote;
+      el.onclick = () => {
+        const entry = target();
+        vote(entry, choice === feedback.get(entry.id).verdict ? null : choice);
+      };
+    }
+    input.oninput = () => {
+      const entry = target();
+      feedback.edit(entry.id, { note: input.value });
+      if (input === note) cards.get(entry)!.querySelector('input')!.value = input.value;
+    };
+    input.onblur = feedback.flush;
+    input.onkeydown = (event) => {
+      if (event.key === 'Enter') { input.blur(); if (dialog.open) viewer.focus(); }
+    };
+  }
+
+  function sync(container: HTMLElement, entry: Entry) {
+    const record = feedback.get(entry.id);
+    const disabled = !feedback.loaded || entry.pending;
+    const input = container.querySelector('input')!;
+    input.disabled = disabled;
+    if (input.value !== record.note) input.value = record.note;
+    for (const el of container.querySelectorAll<HTMLButtonElement>('[data-vote]')) {
+      el.disabled = disabled;
+      pressed(el, el.dataset.vote === record.verdict);
+    }
+    const add = container.querySelector<HTMLButtonElement>('.add, #include')!;
+    pressed(add, selection.has(entry));
+    add.disabled = entry.pending || (selection.size === 3 && !selection.has(entry));
+  }
 
   function updatePicks() {
-    const count = starred().length;
-    get('#starred').textContent = '★ Starred · ' + count;
-    pressed(get('#starred'), onlyStars);
-    get('#copy').toggleAttribute('disabled', !count);
-    for (const { entry, node } of cards) {
-      const star = node.querySelector('button.star')!;
-      const pick = picks.get(entry)!;
-      star.textContent = pick.star ? '★' : '☆';
-      star.setAttribute('aria-pressed', String(pick.star));
-      node.querySelector('.note')!.textContent = pick.note;
-      const add = node.querySelector<HTMLButtonElement>('.add')!;
-      pressed(add, selection.has(entry));
-      add.disabled = entry.pending || (selection.size === 3 && !selection.has(entry));
-      add.textContent = selection.has(entry) ? '✓ Compare' : '+ Compare';
-    }
+    for (const [entry, node] of cards) sync(node, entry);
     get('#tray').hidden = !selection.size;
     get('#selection').replaceChildren(...[...selection].map((e) => {
       const remove = button(e.name + ' ×', () => toggleCompare(e));
@@ -569,76 +563,62 @@ export function boot(makeWorker: () => Worker) {
     get<HTMLButtonElement>('#compare').disabled = selection.size < 2;
     get('#compare').textContent = selection.size === 1 ? 'Pick one more' : 'Compare ' + selection.size;
     if (dialog.open && current.length === 1) {
-      const entry = current[0];
-      const star = picks.get(entry)!.star;
-      pressed(get('#favorite'), star);
-      get('#favorite').textContent = star ? '★ Starred' : '☆ Star';
-      pressed(get('#include'), selection.has(entry));
-      get('#include').textContent = selection.has(entry) ? '✓ Compare' : '+ Compare';
-      get<HTMLButtonElement>('#include').disabled = entry.pending || (selection.size === 3 && !selection.has(entry));
+      sync(get('article'), current[0]);
+      get('#include').textContent = selection.has(current[0]) ? '✓ Compare' : '+ Compare';
     }
   }
 
-  function toggleStar(entry: Entry) {
-    const pick = picks.get(entry)!;
-    pick.star = !pick.star;
-    save();
-    updatePicks();
-    if (onlyStars) filter();
-  }
   function toggleCompare(entry: Entry) {
     if (!selection.delete(entry) && selection.size < 3) selection.add(entry);
     updatePicks();
   }
 
-  function card(entry: Entry, reference = false) {
-    const node = document.createElement('div');
-    node.className = 'card';
+  function card(entry: Entry) {
+    const node = get<HTMLTemplateElement>('#card').content.firstElementChild!.cloneNode(true) as HTMLElement;
     node.dataset.id = entry.id;
-    const open = button('', () => navigate([entry]));
-    open.className = 'open';
-    open.setAttribute('aria-haspopup', 'dialog');
-    open.innerHTML = '<span class="picture"></span><span class="name"></span><span class="meta"></span><span class="note"></span>';
-    const pic = open.querySelector<HTMLElement>('.picture')!;
+    node.classList.toggle('production', entry.id === 'aureole');
+    const open = node.querySelector<HTMLButtonElement>('.open')!;
+    open.setAttribute('aria-label', 'Open ' + entry.name);
+    open.onclick = () => navigate([entry]);
+    const pic = node.querySelector<HTMLElement>('.picture')!;
     still(pic, entry);
-    open.querySelector('.name')!.textContent = entry.name;
-    open.querySelector('.meta')!.textContent = reference ? 'Original' : entry.chosen ? 'Chosen for v1' : lead(entry);
-    const star = button('', () => toggleStar(entry));
-    star.className = 'star';
-    star.setAttribute('aria-label', 'Star ' + entry.name);
-    const add = button('', () => toggleCompare(entry));
-    add.className = 'add';
+    node.querySelector('.name')!.textContent = entry.name;
+    node.querySelector('.meta')!.textContent = entry.image ? 'Concept' : entry.id === 'aureole'
+      ? 'Current Steward' : entry.tone || entry.family || '3D study';
+    if (entry.image || entry.id === 'aureole') node.querySelector('.summary')!.textContent = entry.idea;
+    const add = node.querySelector<HTMLButtonElement>('.add')!;
     add.setAttribute('aria-label', 'Compare ' + entry.name);
-    node.append(open, star, add);
-    cards.push({ entry, node, reference });
+    add.onclick = () => toggleCompare(entry);
+    const input = node.querySelector('input')!;
+    input.setAttribute('aria-label', 'Note for ' + entry.name);
+    setupFeedback(node.querySelector('.votes')!, () => entry, input);
+    cards.set(entry, node);
     open.onpointerenter = (event) => {
-      if (event.pointerType !== 'touch' && !motion.matches && !entry.pending && !dialog.open) preview(entry, pic);
+      if (event.pointerType !== 'touch' && !motion.matches && !entry.pending && !entry.image && !dialog.open) preview(entry, pic);
     };
     open.onpointerleave = stopPreview;
     return node;
   }
+
   function buildGroups() {
-    for (const name of groups) {
-      const section = document.createElement('section');
-      sections.set(name, section);
-      const heading = document.createElement('h3');
-      heading.textContent = name;
-      heading.append(document.createElement('small'));
-      section.append(heading);
-      const grid = document.createElement('div');
-      grid.className = 'grid';
-      const entries = roster.filter((e) => category(e) === name);
-      if (name === 'New takes') {
-        grid.classList.add('takes');
-        for (const id of new Set(takes.map((e) => e.redo!))) {
-          const trio = document.createElement('div');
-          trio.className = 'trio';
-          trio.append(card(byId.get(id)!, true), ...entries.filter((e) => e.redo === id).map((e) => card(e)));
-          grid.append(trio);
-        }
-      } else grid.append(...entries.map((e) => card(e)));
-      section.append(grid);
-      get('#groups').append(section);
+    for (const entry of roster) {
+      const key = batchKey(entry);
+      let section = sections.get(key);
+      if (!section) {
+        section = document.createElement('section');
+        sections.set(key, section);
+        group.add(new Option(key));
+        const heading = document.createElement('h3');
+        heading.textContent = entry.batch;
+        const date = document.createElement('time');
+        date.textContent = entry.date;
+        heading.append(document.createElement('small'), date);
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        section.append(heading, grid);
+        get('#groups').append(section);
+      }
+      section.querySelector('.grid')!.append(card(entry));
     }
   }
 
@@ -660,57 +640,59 @@ export function boot(makeWorker: () => Worker) {
   function filter() {
     stopPreview();
     const term = search.value.trim().toLowerCase();
-    const narrow = !!(term || family.value || status.value || onlyStars);
-    matches = roster.filter((e) => (!onlyStars || picks.get(e)!.star)
-      && (!group.value || category(e) === group.value) && (!family.value || e.family === family.value)
-      && (!status.value || statusOf(e) === status.value
-        || (status.value === 'Reviewed' && !e.redo && !e.shelved)
-        || (status.value === 'New take' && e.redo))
-      && e.name.toLowerCase().includes(term));
-    get('#results').hidden = !(narrow || group.value);
+    const scope = roster.filter((e) => (!group.value || batchKey(e) === group.value)
+      && [e.name, e.id, e.family, e.tone, e.idea].join(' ').toLowerCase().includes(term));
+    const ready = scope.filter((e) => !e.pending);
+    const count = ready.filter((e) => feedback.get(e.id).verdict).length;
+    const progress = get<HTMLProgressElement>('progress');
+    progress.max = ready.length || 1;
+    progress.value = count;
+    get('#guide').textContent = count + ' / ' + ready.length + ' reviewed';
+    matches = scope.filter((e) => {
+      const value = feedback.get(e.id).verdict ?? 'unrated';
+      return (!hide.checked || value !== 'no') && (!status.value || status.value === value);
+    });
+    get('#results').hidden = !(term || group.value || status.value || hide.checked);
     get('#count').textContent = matches.length ? matches.length + ' of ' + roster.length + ' designs' : 'No matching designs';
-    for (const { entry, node, reference } of cards) node.hidden = reference ? narrow : !matches.includes(entry);
-    for (const [name, section] of sections) {
-      const count = matches.filter((e) => category(e) === name).length;
-      section.hidden = !count;
-      section.querySelector('small')!.textContent = String(count);
-      section.classList.toggle('narrow', narrow);
+    const visible = new Set(matches);
+    const counts = new Map<string, number>();
+    for (const [entry, node] of cards) {
+      node.hidden = !visible.has(entry);
+      const key = batchKey(entry);
+      if (!node.hidden) counts.set(key, (counts.get(key) ?? 0) + 1);
     }
+    for (const [name, section] of sections) {
+      section.hidden = !counts.has(name);
+      section.querySelector('small')!.textContent = String(counts.get(name) ?? 0).padStart(2, '0');
+    }
+    get<HTMLButtonElement>('#review').disabled = !matches.some((e) => !e.pending);
     lineup();
   }
 
-  function archive() {
-    readPicks();
-    const aside = roster.filter((entry) => entry.shelved).length;
-    get('#guide').textContent = `${roster.length} designs · ${takes.length} new takes · ${roster.length - takes.length - aside} reviewed · ${aside} set aside`;
-    get('#chosen').textContent = chosen.name;
-    get('#concept').textContent = 'Sirium’s guide takes the form of a single line of light. Each state has its own shape, even from across the hall.';
-    get('#inspect').onclick = get('#hero').onclick = () => navigate([chosen]);
-    const mark = stateButtons('.hero .moods', (mood) => {
-      heroMood = mood;
-      mark(mood);
-      drawSoon();
-    });
-    for (const name of groups) group.add(new Option(name));
-    for (const name of [...new Set(roster.map((e) => e.family))].sort()) family.add(new Option(name));
-    for (const name of ['Chosen for v1', 'New take', 'Reviewed', 'Set aside', 'In progress']) status.add(new Option(name));
+  function workshop() {
     buildGroups();
     const applyFilters = () => {
       filter();
       const catalog = get('#catalog');
       if (catalog.getBoundingClientRect().top < 0) catalog.scrollIntoView({ block: 'start' });
     };
-    search.oninput = group.onchange = family.onchange = status.onchange = applyFilters;
-    get('#starred').onclick = () => {
-      onlyStars = !onlyStars;
-      updatePicks();
+    search.oninput = group.onchange = applyFilters;
+    status.onchange = () => {
+      if (status.value === 'no') hide.checked = false;
+      applyFilters();
+    };
+    hide.onchange = () => {
+      if (hide.checked && status.value === 'no') status.value = '';
       applyFilters();
     };
     get('#clear').onclick = () => {
-      search.value = group.value = family.value = status.value = '';
-      onlyStars = false;
-      updatePicks();
+      search.value = group.value = status.value = '';
+      hide.checked = false;
       applyFilters();
+    };
+    get('#review').onclick = () => {
+      const ready = matches.filter((e) => !e.pending);
+      navigate([ready.find((e) => !feedback.get(e.id).verdict) ?? ready[0]]);
     };
     get('#copy').onclick = copyPicks;
     get('#clear-selection').onclick = () => { selection.clear(); updatePicks(); };
@@ -737,12 +719,8 @@ export function boot(makeWorker: () => Worker) {
     filter();
     setupViewer();
     restore();
-    new IntersectionObserver(([item]) => {
-      heroVisible = item.isIntersecting;
-      if (heroVisible) drawSoon();
-    }).observe(hero);
     new ResizeObserver(drawSoon).observe(viewer);
-    new ResizeObserver(drawSoon).observe(hero);
+    void feedback.load();
     motion.onchange = () => { stopPreview(); drawSoon(); };
   }
 
@@ -769,7 +747,7 @@ export function boot(makeWorker: () => Worker) {
     selection.delete(entry);
     updatePicks();
     if (current.includes(entry)) showPending();
-    if (status.value) filter();
+    filter();
   }
   const paint = connect(makeWorker);
   async function render(job: Job) {
@@ -779,7 +757,7 @@ export function boot(makeWorker: () => Worker) {
       return image;
     } catch {
       unavailable = true;
-      warning('Turn on WebGL 2 to preview these designs. You can still browse and save picks.');
+      warning('Turn on WebGL 2 to preview these designs. You can still browse and save verdicts.');
     }
   }
   function paste(canvas: HTMLCanvasElement, image: ImageBitmap | HTMLCanvasElement) {
@@ -799,9 +777,21 @@ export function boot(makeWorker: () => Worker) {
     scheduleTile();
   }, { rootMargin: '150px' });
 
+  function concept(pic: HTMLElement, entry: Entry) {
+    const image = new Image();
+    image.loading = 'lazy';
+    image.alt = entry.idea;
+    image.onerror = () => {
+      pending(pic);
+      failed(entry);
+    };
+    image.src = entry.image!;
+    pic.append(image);
+  }
   function still(pic: HTMLElement, entry: Entry, stripNight?: number) {
     tiles.set(pic, { entry, stripNight });
     if (entry.pending) pending(pic);
+    else if (entry.image) concept(pic, entry);
     else observer.observe(pic);
   }
   function unwatchRow() {
@@ -857,8 +847,6 @@ export function boot(makeWorker: () => Worker) {
     entry: Entry;
     canvas: HTMLCanvasElement;
   }
-  let heroVisible = false;
-  let heroMood: Mood = 'idle';
   let hover: View | undefined;
   let current: Entry[] = [];
   let views: View[] = [];
@@ -877,7 +865,6 @@ export function boot(makeWorker: () => Worker) {
   function live(entry: Entry, canvas: HTMLCanvasElement): View {
     return { entry, canvas };
   }
-  const featured = live(chosen, hero);
   let hoverTimer = 0;
   function preview(entry: Entry, pic: HTMLElement) {
     stopPreview();
@@ -920,22 +907,21 @@ export function boot(makeWorker: () => Worker) {
         else if (mood !== next) setMood(next, true);
       }
     }
-    const active = detail ? views : [heroVisible ? featured : undefined, hover];
+    const active = detail ? views : [hover];
     let playing = false;
     await Promise.all(active.map(async (view) => {
-      if (!view || view.entry.pending) return;
+      if (!view || view.entry.pending || view.entry.image) return;
       const { canvas, entry } = view;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) return;
-      const feature = view === featured;
-      const turn = entry.angle + (detail ? yaw : feature ? 0 : 0.28 * Math.sin(now * 0.0013));
+      const turn = entry.angle + (detail ? yaw : 0.28 * Math.sin(now * 0.0013));
       const look = Math.atan2(Math.sin(turn), Math.cos(turn));
       const scale = Math.min(devicePixelRatio, detail && current.length === 1 ? 1.75 : 1.5);
       const image = await render({
-        id: entry.id, width: w * scale, height: h * scale, mode: feature ? 'hero' : 'portrait',
+        id: entry.id, width: w * scale, height: h * scale, mode: 'portrait',
         shot: { yaw: turn, pitch: detail ? pitch : 0.113, night: detail ? night : 0, far: detail && far },
-        mood: detail ? mood : feature ? heroMood : 'idle', reduced: motion.matches, dt: motion.matches ? 0 : dt,
+        mood: detail ? mood : 'idle', reduced: motion.matches, dt: motion.matches ? 0 : dt,
         presence: detail ? presence : 1, moving: detail && moving && !motion.matches,
         look: { yaw: detail ? clamp(-look + pointer.x * 0.55, -0.7, 0.7) : 0, pitch: detail ? pointer.y * 0.35 : 0 },
       });
@@ -972,31 +958,35 @@ export function boot(makeWorker: () => Worker) {
     for (const view of views) {
       if (view.entry.pending && view.canvas.parentElement) pending(view.canvas.parentElement);
     }
-    get('#controls').hidden = current.every((e) => e.pending);
+    get('#controls').hidden = current.every((e) => e.pending || e.image);
     const entry = current[0];
-    get('#index').textContent = [statusOf(entry), entry.family, lead(entry)].join(' / ');
-    get('#story').hidden = get('#try').hidden = !!entry.pending;
+    const kind = entry.pending ? 'In progress' : entry.image ? 'Concept' : entry.id === 'aureole' ? 'In production' : '3D study';
+    get('#index').textContent = [kind, entry.family, entry.tone].filter(Boolean).join(' / ');
+    get('#story').hidden = entry.pending;
+    get('.keys .cycle').hidden = !!entry.image || entry.pending;
+    get('#try').hidden = !!entry.image || entry.pending;
     get('#idea').textContent = entry.pending ? 'This study is still in progress.' : entry.idea;
   }
 
-  const note = get<HTMLInputElement>('#note');
   let order: Entry[] = [];
   function show(entries: Entry[]) {
     stopPreview();
     const compare = entries.length > 1;
     const entry = entries[0];
     current = entries;
-    order = matches.includes(entry) ? matches : roster;
+    order = (matches.includes(entry) ? matches : roster).filter((e) => !e.pending || e === entry);
     dialog.classList.toggle('comparing', compare);
     get('#place').textContent = (order.indexOf(entry) + 1) + ' / ' + order.length;
     get('.switch').hidden = compare || order.length === 1;
     get('#title').textContent = compare ? 'Compare designs' : entry.name;
     get('#bio').textContent = entry.copy;
-    get('blockquote').textContent = '“' + entry.line + '”';
+    get('blockquote').textContent = entry.line ? '“' + entry.line + '”' : '';
+    get('dl').hidden = !entry.fits && !entry.build;
+    get('#fits').previousElementSibling!.toggleAttribute('hidden', !entry.fits);
+    get('#build').previousElementSibling!.toggleAttribute('hidden', !entry.build);
     get('#fits').textContent = entry.fits;
     get('#build').textContent = entry.build;
     get<HTMLAnchorElement>('#try').href = './?steward=' + entry.id + '#ask';
-    note.value = picks.get(entry)!.note;
     const original = entry.redo && byId.get(entry.redo);
     get('#original').hidden = !original;
     if (original) {
@@ -1009,7 +999,8 @@ export function boot(makeWorker: () => Worker) {
       const picture = document.createElement('div');
       const canvas = document.createElement('canvas');
       picture.className = 'model';
-      picture.append(canvas);
+      if (e.image && !e.pending) concept(picture, e);
+      else picture.append(canvas);
       panel.append(picture);
       if (compare) panel.append(button(e.name, () => navigate([e])));
       viewer.append(panel);
@@ -1029,7 +1020,7 @@ export function boot(makeWorker: () => Worker) {
     url.hash = '';
     url.searchParams.set('id', entries.map((e) => e.id).join(','));
     if (dialog.open) history.replaceState(history.state, '', url);
-    else history.pushState({ fromArchive: true }, '', url);
+    else history.pushState({ fromWorkshop: true }, '', url);
     show(entries);
   }
   function restore() {
@@ -1046,7 +1037,7 @@ export function boot(makeWorker: () => Worker) {
     }
   }
   function closeViewer() {
-    if (history.state?.fromArchive) history.back();
+    if (history.state?.fromWorkshop) history.back();
     else {
       const url = new URL(location.href);
       url.searchParams.delete('id');
@@ -1056,20 +1047,22 @@ export function boot(makeWorker: () => Worker) {
     }
   }
   function turnPage(delta: number) {
-    if (current.length === 1 && order.length > 1) navigate([order[(order.indexOf(current[0]) + delta + order.length) % order.length]]);
+    if (current.length !== 1) return;
+    // Keep the current position until the next arrow press, even if this vote
+    // just removed the current card from the filtered grid.
+    for (let i = 1; i <= order.length; i++) {
+      const next = order[(order.indexOf(current[0]) + i * delta + order.length) % order.length];
+      if (!next.pending && matches.includes(next)) return navigate([next]);
+    }
+    closeViewer();
   }
 
   function setupViewer() {
     window.addEventListener('popstate', restore);
     window.addEventListener('hashchange', restore);
     markMood = stateButtons('dialog .moods', (m) => setMood(m));
-    get('#favorite').onclick = () => toggleStar(current[0]);
+    setupFeedback(get('article .votes'), () => current[0], note);
     get('#include').onclick = () => toggleCompare(current[0]);
-    note.oninput = () => {
-      picks.get(current[0])!.note = note.value;
-      save();
-      for (const { node, entry } of cards) if (entry === current[0]) node.querySelector('.note')!.textContent = note.value;
-    };
     get('#tour').onclick = () => {
       if (touring >= 0) setMood(mood);
       else {
@@ -1106,7 +1099,11 @@ export function boot(makeWorker: () => Worker) {
     };
     dialog.onkeydown = (event) => {
       if (event.target === note || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === 'Home') resetView();
+      if (event.key === ' ' && !get('#controls').hidden) {
+        setMood(MOODS[(MOODS.indexOf(mood) + 1) % MOODS.length]);
+      } else if (current.length === 1 && ['1', '2', '3'].includes(event.key)) {
+        vote(current[0], choices[Number(event.key) - 1]);
+      } else if (event.key === 'Home') resetView();
       else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         const delta = event.key === 'ArrowLeft' ? -1 : 1;
         if (event.shiftKey || current.length > 1) yaw += delta * 0.24;
@@ -1138,5 +1135,5 @@ export function boot(makeWorker: () => Worker) {
     viewer.onpointerleave = () => (pointer.x = pointer.y = 0);
   }
 
-  archive();
+  workshop();
 }

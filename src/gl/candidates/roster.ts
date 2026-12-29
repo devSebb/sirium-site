@@ -5,66 +5,71 @@ import { Moods, TONE, finish, type Candidate, type Frame, type Mood } from './ki
 
 // Each design loads on its own, so one file that is mid-edit cannot take the studio down.
 const files = import.meta.glob<Record<string, () => Candidate>>(['./*.ts', '!./kit.ts', '!./roster.ts']);
-const lazy = (file: string, name: string) => async () => (await files['./' + file + '.ts']())[name]();
-
-export type Family = 'Robot' | 'Humanoid' | 'Drone' | 'Light' | 'Hologram' | 'Creature' | 'Object' | 'Abstract';
-
-export const GROUPS = ['Reference: best of the earlier rounds', 'In production'];
-type Group_ = string;
+// Read text first. A half-written JSON document must only affect its own card.
+const takes = import.meta.glob<string>('./takes/*.json', { query: '?raw', eager: true, import: 'default' });
+const images = import.meta.glob<string>('./takes/*.{svg,png,jpg,jpeg,webp}', { query: '?url', eager: true, import: 'default' });
 
 export interface Entry {
   id: string;
-  create: () => Promise<Candidate>;
   name: string;
-  family: Family;
-  /** One word for the feeling. */
-  tone: string;
-  /** The idea in a sentence. */
-  idea: string;
-  /** How it behaves, for the detail page. */
-  copy: string;
-  /** A sample line in its voice. */
-  line: string;
-  /** Why it belongs in this building. */
-  fits: string;
-  /** How the final asset would be made. */
-  build: string;
-  /** Backdrop tint for its card. */
-  light: string;
-  /** Portrait framing: the height the lens centres on and the height it shows, in metres. */
-  frame: [centre: number, height: number];
-  /** Resting turn for the portrait, radians. */
-  angle: number;
-  /** Where it stands in the studio. */
-  group?: Group_;
-  /** Passed over in review. Kept for comparison, out of the line-up. */
-  shelved?: boolean;
-  /** The earlier design this one reimagines. */
-  redo?: string;
-  /** The lead it was drawn from: anime, used-future, realist and so on. */
-  style?: string;
-  /** The one going into the v1 tour. */
-  chosen?: boolean;
-  /** The take is still a draft or its module has not landed yet. */
-  pending?: boolean;
-}
-
-/** A new take describes itself in takes/<id>.json, so each can be written without touching this file. */
-interface Take extends Omit<Entry, 'create' | 'group'> {
+  date: string;
   batch: string;
   order: number;
-  file: string;
-  export: string;
+  family: string;
+  tone: string;
+  idea: string;
+  copy: string;
+  line: string;
+  fits: string;
+  build: string;
+  light: string;
+  frame: [centre: number, height: number];
+  angle: number;
+  redo: string;
+  image?: string;
+  pending: boolean;
+  create: () => Promise<Candidate>;
 }
-export const roster: Entry[] = Object.values(import.meta.glob<Take>('./takes/*.json', { eager: true, import: 'default' }))
-  .sort((a, b) => a.order - b.order)
-  .map(({ file, export: name, batch, ...entry }): Entry => ({
-    ...entry,
-    create: lazy(file, name),
-    group: batch,
-    chosen: entry.id === 'aureole',
-    pending: entry.idea === 'In progress.' || !files['./' + file + '.ts'],
-  }));
+
+export const reference = 'Reference: best of the earlier rounds';
+export const production = 'In production';
+export const batchKey = (entry: Entry) => entry.date ? entry.date + ' · ' + entry.batch : entry.batch;
+const rank = (entry: Entry) => entry.id === 'aureole' ? 3 : entry.batch === reference ? 2 : entry.date ? 0 : 1;
+
+function readEntry([path, source]: [string, string]): Entry {
+  const id = path.slice('./takes/'.length, -'.json'.length);
+  let data: Record<string, unknown> = {};
+  try {
+    data = JSON.parse(source) ?? {};
+  } catch { /* Display the filename while a designer is writing the take. */ }
+  const text = (key: string) => typeof data[key] === 'string' ? data[key].trim() : '';
+  const file = files['./' + text('file') + '.ts'];
+  const image = images['./takes/' + text('image')];
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(text('date')) ? text('date') : '';
+  const batch = id === 'aureole' ? production : text('batch');
+  const frame = data.frame;
+  const ready = /^[a-z0-9][a-z0-9-]{0,79}$/.test(id) && (!data.id || data.id === id)
+    && text('name') && text('idea') && text('idea') !== 'In progress.' && date && batch
+    && !data.pending && (text('image') ? image : typeof file === 'function' && text('export'));
+  return {
+    id, date, batch: batch || 'In progress', pending: !ready, image,
+    name: text('name') || id, idea: text('idea'), family: text('family'), tone: text('tone'),
+    copy: text('copy'), line: text('line'), fits: text('fits'), build: text('build'), redo: text('redo'),
+    order: typeof data.order === 'number' ? data.order : 0,
+    light: /^#[\da-f]{6}$/i.test(text('light')) ? text('light') : '#6f5a44',
+    frame: Array.isArray(frame) && frame.length === 2 && frame.every(Number.isFinite) && frame[1] > 0
+      ? [frame[0], frame[1]] : [0.95, 2.1],
+    angle: typeof data.angle === 'number' ? data.angle : 0,
+    async create() {
+      const factory = (await file())[text('export')];
+      return factory();
+    },
+  };
+}
+
+export const roster = Object.entries(takes).map(readEntry).sort((a, b) =>
+  rank(a) - rank(b) || b.date.localeCompare(a.date) || a.batch.localeCompare(b.batch)
+  || a.order - b.order || a.name.localeCompare(b.name));
 
 export function blankFrame(moods: Moods): Frame {
   return {
@@ -90,7 +95,8 @@ export interface Understudy {
 
 /** Local review only: put a candidate in the hall, with the same picker as the earlier studies. */
 export function review(id: string, stage: Stage): Understudy | undefined {
-  const first = roster.findIndex((entry) => entry.id === id);
+  const modelsOnly = roster.filter((entry) => !entry.image && !entry.pending);
+  const first = modelsOnly.findIndex((entry) => entry.id === id);
   if (first < 0) return;
   const root = new Group();
   // Small floor-standers would hide behind the model table, so the hall stands them on a stone drum.
@@ -104,13 +110,25 @@ export function review(id: string, stage: Stage): Understudy | undefined {
   const frame = blankFrame(moods);
   let active: Candidate | undefined;
   let chosen = first;
-  picker('steward', roster, first, stage, (i) => {
+  let failActive: () => void;
+  picker('steward', modelsOnly, first, stage, (i) => {
     chosen = i;
+    active = undefined;
+    root.clear();
+    delete document.body.dataset.steward;
+    const failed = () => {
+      if (chosen !== i) return;
+      active = undefined;
+      root.clear();
+      document.body.dataset.steward = 'pending';
+      stage.invalidate();
+    };
+    failActive = failed;
     const show = (model: Candidate) => {
       if (chosen !== i) return;
       active = model;
       active.update({ ...frame, dt: 0 });
-      const lift = roster[i].frame[0] < 0.9 ? 1.25 - roster[i].frame[0] : 0;
+      const lift = modelsOnly[i].frame[0] < 0.9 ? 1.25 - modelsOnly[i].frame[0] : 0;
       stone.scale.y = lift || 1;
       stone.position.y = lift / 2;
       band.position.y = lift - 0.03;
@@ -120,15 +138,14 @@ export function review(id: string, stage: Stage): Understudy | undefined {
       root.clear();
       root.add(seat);
       if (lift) root.add(drum);
+      document.body.dataset.steward = modelsOnly[i].id;
       stage.invalidate();
     };
     const ready = models.get(i);
-    if (ready) show(ready);
-    else
-      void roster[i].create().then((model) => {
-        models.set(i, model);
-        show(model);
-      });
+    void (ready ? Promise.resolve(ready) : modelsOnly[i].create()).then((model) => {
+      models.set(i, model);
+      show(model);
+    }).catch(failed);
   });
   return {
     root,
@@ -141,7 +158,7 @@ export function review(id: string, stage: Stage): Understudy | undefined {
       frame.time += dt;
       frame.dt = dt;
       frame.beat = moods.beat;
-      active?.update(frame);
+      try { active?.update(frame); } catch { failActive(); }
     },
   };
 }
