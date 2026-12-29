@@ -77,13 +77,21 @@ The heads and tailoring in `src/gl/portraits/` are procedural Three.js meshes. `
 
 The [first six designs](http://127.0.0.1:5288/stewards.html) are still available in `src/gl/auditions/`. The regular `npm run build` includes Aureole and excludes the galleries, their pickers and all other studies.
 
-### The Steward archive
+### Steward workshop
 
-The original 49 studies, their metadata and their registry are preserved in [commit `d7aa4ef`](https://github.com/devSebb/sirium-site/tree/d7aa4ef/src/gl/candidates). This branch keeps production Aureole and five references, Fold, Datum, Lucius, Visage and Rainkeeper.
+Open the [workshop](http://192.168.68.134:5210/) on the LAN or [browse locally](http://127.0.0.1:5210/companions.html). On the `steward-workshop` branch, start it with `npx vite --port 5210 --strictPort --host 0.0.0.0`. Keep the main server on 5199. Only the bare root on 5210 redirects to the workshop. Use `/index.html` for the unmodified tour or `/?steward=fold#ask` to audition a design.
 
-The [archive](http://localhost:5199/companions.html) opens with Aureole. Search the studies or filter by group, family and status. Open a study to try the states, **Travel**, **Summon** or **Across the hall**. **See in the hall** tries it in the tour. In development or the studio build, `?steward=aureole` opens the archive picker, `?steward=owl` opens the first six studies and `?guide=adrian` opens the portrait picker.
+Choose a batch and **Start review**. Use ← / → to browse, **1** for Love, **2** for Maybe, **3** for No and **Space** to cycle states. Verdicts and notes are saved in the worktree under `workshop/verdicts.json`. See [the workshop guide](docs/workshop.md) for the design contract, concept cards and review loop.
 
-Each study in `src/gl/candidates/` exports a factory. `roster.ts` loads the studies individually and supplies the archive copy and framing. To capture a study, run the dev server and use `node tools/shoot.mjs out.png "sheet=aureole"` for all seven states or `"solo=aureole&mood=speaking&t=3"` for one frame.
+With the workshop server running and `CHROME_PATH` set as above, capture an individual study, its place in the hall or an entire batch.
+
+```sh
+node tools/shoot.mjs .vite/states.png "sheet=fold"
+node tools/shoot-hall.mjs .vite/hall.png lucius3
+node tools/contact-sheet.mjs .vite/references.png reference
+```
+
+The original 49 studies, their metadata and their registry are preserved in [commit `d7aa4ef`](https://github.com/devSebb/sirium-site/tree/d7aa4ef/src/gl/candidates). This branch keeps production Aureole and five references, Fold, Datum, Lucius, Visage and Rainkeeper. The separate earlier galleries still use `?steward=owl` and `?guide=adrian` in development and studio builds.
 
 ## One continuous world
 
