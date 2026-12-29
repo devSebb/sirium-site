@@ -1,0 +1,22 @@
+{
+  "id": "rainkeeper",
+  "file": "Rainkeeper",
+  "export": "rainkeeper",
+  "name": "Rainkeeper",
+  "family": "Hologram",
+  "tone": "Rain",
+  "idea": "A shower of gold light with a person-shaped dry space walking inside it.",
+  "copy": "You never see the butler, only where the rain is not: a tailcoat, a bow tie, a cloth over one arm. He cups an ear to listen, the rain runs upward while he thinks, and it all but stops when one drop rests on his palm for you.",
+  "line": "One drop left. It has your name on it.",
+  "fits": "The most holographic design here, and still plainly a person. It can be anywhere in the building without ever being a body in the room.",
+  "build": "Instanced streaks clipped against a few soft volumes, so there is nothing to sculpt. All of the character is in the poses of the hollow.",
+  "light": "#4f6274",
+  "frame": [
+    1.05,
+    2.1
+  ],
+  "angle": 0.3,
+  "batch": "Reference: best of the earlier rounds",
+  "date": "2026-12-29",
+  "order": 5
+}

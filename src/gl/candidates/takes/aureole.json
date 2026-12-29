@@ -1,0 +1,22 @@
+{
+  "id": "aureole",
+  "file": "Aureole",
+  "export": "aureole",
+  "name": "Aureole",
+  "family": "Light",
+  "tone": "Abstract",
+  "idea": "A single line of light that writes itself into a new figure for each state.",
+  "copy": "A ring at rest. It opens into a bowl to listen, winds into a ball of thread to think and runs as a wave when it speaks. It draws an amber question mark when it needs you and strikes a mint tick when you approve. No face and no body, only gestures you learn in a minute.",
+  "line": "Listening.",
+  "fits": "The most restrained option, and the closest to the inlaid brass lines that already run through the floors and walls.",
+  "build": "Built already: a ribbon drawn entirely in a shader, with a pearl that runs the line, silk threads behind it and a pool on the floor. Six draw calls and no assets.",
+  "light": "#57507a",
+  "frame": [
+    1.25,
+    1.2
+  ],
+  "angle": 0,
+  "batch": "In production",
+  "date": "2026-12-29",
+  "order": 6
+}

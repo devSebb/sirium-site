@@ -79,6 +79,8 @@ The [first six designs](http://127.0.0.1:5288/stewards.html) are still available
 
 ### The Steward archive
 
+The original 49 studies, their metadata and their registry are preserved in [commit `d7aa4ef`](https://github.com/devSebb/sirium-site/tree/d7aa4ef/src/gl/candidates). This branch keeps production Aureole and five references, Fold, Datum, Lucius, Visage and Rainkeeper.
+
 The [archive](http://localhost:5199/companions.html) opens with Aureole. Search the studies or filter by group, family and status. Open a study to try the states, **Travel**, **Summon** or **Across the hall**. **See in the hall** tries it in the tour. In development or the studio build, `?steward=aureole` opens the archive picker, `?steward=owl` opens the first six studies and `?guide=adrian` opens the portrait picker.
 
 Each study in `src/gl/candidates/` exports a factory. `roster.ts` loads the studies individually and supplies the archive copy and framing. To capture a study, run the dev server and use `node tools/shoot.mjs out.png "sheet=aureole"` for all seven states or `"solo=aureole&mood=speaking&t=3"` for one frame.

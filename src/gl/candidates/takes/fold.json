@@ -1,0 +1,22 @@
+{
+  "id": "fold",
+  "file": "Fold",
+  "export": "fold",
+  "name": "Fold",
+  "family": "Object",
+  "tone": "Origami",
+  "idea": "A sheet of ceramic paper that folds itself into whatever the moment needs.",
+  "copy": "A crane at rest. A turning pinwheel when it thinks, an open fan when it speaks, a paper dart when it travels, a sealed letter with a wax light when something waits for you, and a star when you approve.",
+  "line": "A letter for you. It is short.",
+  "fits": "Every state becomes an object you already understand, so nobody has to learn its language. The creases are brass inlay, like the lines in the floor.",
+  "build": "Rigid panels on real hinges, folded in code. Each figure is a crease pattern on the same square.",
+  "light": "#7f6a52",
+  "frame": [
+    1.2,
+    1.2
+  ],
+  "angle": 0,
+  "batch": "Reference: best of the earlier rounds",
+  "date": "2026-12-29",
+  "order": 1
+}

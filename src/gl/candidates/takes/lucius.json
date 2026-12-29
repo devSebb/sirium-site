@@ -1,0 +1,22 @@
+{
+  "id": "lucius",
+  "file": "Lucius",
+  "export": "lucius",
+  "name": "Lucius",
+  "family": "Hologram",
+  "tone": "Gentleman",
+  "idea": "The butler recast in light: a holographic gentleman you can walk all the way round.",
+  "copy": "A full figure in a tailcoat, drawn in gold contour lines, with a moustache of light and two bright eyes. He strokes his moustache to think, presents a calling card when he needs you and sinks back into his projector when dismissed.",
+  "line": "Release 2.4 is ready, and I have checked it twice.",
+  "fits": "It keeps the host you chose, with his manners and his moustache, and replaces the painted portrait with a real volume of light that belongs in a sci-fi building.",
+  "build": "A stylised character sculpted and rigged in Blender, rendered with a contour hologram shader. A standard skeleton, so performance capture would apply.",
+  "light": "#7c5a34",
+  "frame": [
+    0.98,
+    1.95
+  ],
+  "angle": -0.26,
+  "batch": "Reference: best of the earlier rounds",
+  "date": "2026-12-29",
+  "order": 3
+}

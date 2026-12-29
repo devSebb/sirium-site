@@ -1,0 +1,22 @@
+{
+  "id": "visage",
+  "file": "Visage",
+  "export": "visage",
+  "name": "Visage",
+  "family": "Hologram",
+  "tone": "Classical",
+  "idea": "A theatre mask drawn in light inside a brass halo: a face without a head.",
+  "copy": "Brows, eyes and a mouth made of a few bright strokes that redraw for each mood. The halo behind it turns like the solar dial in the hall.",
+  "line": "I have read all of it. Two things matter.",
+  "fits": "The building is classical and the product is futuristic. A mask of light is both at once, and it is the most expressive face of the ten.",
+  "build": "A brass frame modelled in Blender. The face is vector strokes drawn in a shader, so it stays sharp at any size.",
+  "light": "#7a5a3a",
+  "frame": [
+    1.3,
+    1.15
+  ],
+  "angle": 0.2,
+  "batch": "Reference: best of the earlier rounds",
+  "date": "2026-12-29",
+  "order": 4
+}
