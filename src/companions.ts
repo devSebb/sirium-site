@@ -716,7 +716,9 @@ export function boot(makeWorker: () => Worker) {
   function filter() {
     stopPreview();
     const term = search.value.trim().toLowerCase();
-    const scope = roster.filter((e) => (!portraits || e.portrait) && (!group.value || batchKey(e) === group.value)
+    get('#groups').classList.toggle('portraits', portraits);
+    row.classList.toggle('portraits', portraits);
+    const scope = roster.filter((e) => (!portraits || e.portrait || e.face) && (!group.value || batchKey(e) === group.value)
       && directions.every(({ key, menu }) => !menu.value || menu.value === e[key])
       && [e.name, e.id, e.family, e.tone, e.idea, e.artStyle, e.movement, e.palette, e.agents].join(' ').toLowerCase().includes(term));
     const ready = scope.filter((e) => !e.pending);
@@ -933,7 +935,19 @@ export function boot(makeWorker: () => Worker) {
       failed(entry);
     };
     image.src = src;
-    pic.append(image);
+    if (entry.face && src === entry.image) {
+      // Anchor the crop to the square artwork, even in a tall comparison panel.
+      // Clamp the origin so off-centre faces never pan past an edge.
+      const [x, y, zoom] = entry.face;
+      const origin = (centre: number) => Math.max(0, Math.min(100, (centre * zoom - 50) / (zoom - 1))) + '%';
+      pic.classList.add('face');
+      pic.style.setProperty('--face-x', origin(x));
+      pic.style.setProperty('--face-y', origin(y));
+      pic.style.setProperty('--face-zoom', String(zoom));
+      const square = document.createElement('span');
+      square.append(image);
+      pic.append(square);
+    } else pic.append(image);
   }
   function still(pic: HTMLElement, entry: Entry, stripNight?: number) {
     tiles.set(pic, { entry, stripNight });
@@ -1015,6 +1029,33 @@ export function boot(makeWorker: () => Worker) {
   const art = get<HTMLButtonElement>('#artwork');
   const pair = get('#pair');
   const cropArt = get('#crop-art');
+  const atrium = byId.get('survey-atrium');
+  const compareArt = get('#with-atrium');
+  const zoomFace = get('#zoom-face');
+  function sourcePlate(entry: Entry, label?: string) {
+    const source = document.createElement('div');
+    source.className = 'source';
+    source.dataset.source = entry.id;
+    if (label) source.dataset.label = label;
+    const surface = document.createElement('div');
+    surface.className = 'model plate';
+    concept(surface, entry, entry.artwork);
+    source.append(surface);
+    viewer.prepend(source);
+  }
+  // The reference is read-only. Only the illustration on the right gets a vote.
+  function framePrints(zoom: boolean, reference: boolean) {
+    viewer.classList.toggle('portraits', zoom);
+    pressed(zoomFace, zoom);
+    zoomFace.textContent = zoom ? 'Full portrait' : 'Face detail';
+    const paired = reference && current.length === 1 && !!atrium?.artwork;
+    pressed(compareArt, paired);
+    compareArt.textContent = paired ? 'Hide Atrium' : 'Compare with Atrium';
+    viewer.classList.toggle('paired', paired);
+    const source = viewer.querySelector('.source');
+    if (!paired) source?.remove();
+    else if (!source && atrium) sourcePlate(atrium, atrium.name);
+  }
   function frameArt() {
     viewer.classList.toggle('portraits', closeup);
     pressed(cropArt, closeup);
@@ -1033,16 +1074,7 @@ export function boot(makeWorker: () => Worker) {
     viewer.querySelector('.source')?.remove();
     const model = views[0].canvas.parentElement!.parentElement!;
     model.hidden = showingArt;
-    if (next !== 'live') {
-      const source = document.createElement('div');
-      source.className = 'source';
-      source.dataset.source = entry.id;
-      const surface = document.createElement('div');
-      surface.className = 'model plate';
-      concept(surface, entry, entry.artwork);
-      source.append(surface);
-      viewer.prepend(source);
-    }
+    if (next !== 'live') sourcePlate(entry);
     viewer.classList.toggle('paired', paired);
     showPending();
     frameArt();
@@ -1191,7 +1223,7 @@ export function boot(makeWorker: () => Worker) {
     }
     get('#controls').hidden = showingArt || current.every((e) => e.pending || e.image);
     const entry = current[0];
-    const kind = showingArt ? 'Original artwork' : entry.pending ? 'In progress' : entry.image ? 'Concept' :
+    const kind = showingArt ? 'Original artwork' : entry.pending ? 'In progress' : entry.face ? 'Illustration' : entry.image ? 'Concept' :
       entry.id === 'aureole' ? 'In production' : '3D study';
     const traits = [entry.movement, entry.palette, entry.agents].map((v) => optionLabels[v] ?? v);
     get('#index').textContent = [kind, entry.family, entry.artStyle, entry.tone, ...traits].filter(Boolean).join(' / ');
@@ -1250,6 +1282,12 @@ export function boot(makeWorker: () => Worker) {
     art.textContent = 'Original art';
     get('#versions').hidden = !entry.artwork || compare;
     if (entry.artwork) get<HTMLAnchorElement>('#full-art').href = entry.artwork;
+    const prints = entries.every(e => e.face && !e.pending);
+    get('#print-tools').hidden = !prints;
+    compareArt.hidden = compare || !atrium?.artwork;
+    const full = get<HTMLAnchorElement>('#full-print');
+    full.hidden = compare;
+    if (entry.image) full.href = entry.image;
     dialog.classList.toggle('comparing', compare);
     setOrder(entry);
     get('#title').textContent = compare ? 'Compare designs' : entry.name;
@@ -1266,12 +1304,14 @@ export function boot(makeWorker: () => Worker) {
     get('#original').hidden = !original;
     if (original) {
       const pair = entry.image || entry.states.arriving;
-      get('#original').textContent = pair ? 'Compare with ' + original.name + ' →' : 'View original · ' + original.name + ' →';
+      get('#original').textContent = entry.face ? 'Compare with earlier 3D · ' + original.name + ' →'
+        : pair ? 'Compare with ' + original.name + ' →' : 'View original · ' + original.name + ' →';
       get('#original').onclick = () => navigate(pair ? [original, entry] : [original]);
     }
     viewer.replaceChildren();
     views = entries.map((e) => {
       const panel = document.createElement('div');
+      if (e.face) panel.dataset.label = e.name;
       const picture = document.createElement('div');
       const canvas = document.createElement('canvas');
       picture.className = 'model';
@@ -1288,7 +1328,8 @@ export function boot(makeWorker: () => Worker) {
     viewer.setAttribute('aria-label', staticView ? 'Concept art' : 'Drag or press Shift and an arrow key to turn. Home resets the view.');
     resetView();
     const requested = new URLSearchParams(location.search).get('view');
-    if (requested === 'art' || requested === 'pair') changeVersion(requested);
+    if (prints) framePrints(portraits || requested === 'atrium', requested === 'atrium');
+    else if (requested === 'art' || requested === 'pair') changeVersion(requested);
     if (!motion.matches && !staticView && version === 'live' && entries.some(e => !e.image && e.states.arriving)) playAll();
     if (!dialog.open) dialog.showModal();
     // The comparison label that had focus may have been removed with its panel.
@@ -1300,7 +1341,7 @@ export function boot(makeWorker: () => Worker) {
 
   // Entering the viewer adds one history entry. Paging replaces it, so Back returns
   // directly to the filtered grid, and Forward restores the last design or comparison.
-  function navigate(entries: Entry[], display: Version = 'live') {
+  function navigate(entries: Entry[], display: Version | 'atrium' = 'live') {
     const url = new URL(location.href);
     url.hash = '';
     url.searchParams.set('id', entries.map((e) => e.id).join(','));
@@ -1342,7 +1383,11 @@ export function boot(makeWorker: () => Worker) {
       const next = order[(order.indexOf(current[0]) + i * delta + order.length) % order.length];
       if (!next.pending && matches.includes(next)) {
         const keepPortrait = version !== 'live' && closeup !== portraits;
-        navigate([next], version);
+        const keepPrint = current[0].face && next.face;
+        const zoom = viewer.classList.contains('portraits');
+        const compare = keepPrint && viewer.classList.contains('paired');
+        navigate([next], compare ? 'atrium' : version);
+        if (keepPrint && zoom !== viewer.classList.contains('portraits')) zoomFace.click();
         if (keepPortrait) get('#closeup').click();
         return;
       }
@@ -1359,6 +1404,15 @@ export function boot(makeWorker: () => Worker) {
     art.onclick = toggleArt;
     pair.onclick = () => changeVersion(version === 'pair' ? 'live' : 'pair');
     cropArt.onclick = () => get('#closeup').click();
+    zoomFace.onclick = () => framePrints(!viewer.classList.contains('portraits'), viewer.classList.contains('paired'));
+    compareArt.onclick = () => {
+      const reference = !viewer.classList.contains('paired');
+      framePrints(reference || viewer.classList.contains('portraits'), reference);
+      const url = new URL(location.href);
+      if (reference) url.searchParams.set('view', 'atrium');
+      else url.searchParams.delete('view');
+      history.replaceState(history.state, '', url);
+    };
     get('#tour').onclick = () => {
       if (touring >= 0) setMood(mood);
       else playAll();
@@ -1413,7 +1467,10 @@ export function boot(makeWorker: () => Worker) {
         next.scrollIntoView({ block: 'nearest' });
       } else if (current.length === 1 && ['1', '2', '3'].includes(event.key)) {
         vote(current[0], choices[Number(event.key) - 1]);
-      } else if (event.key === 'Home') resetView();
+      } else if (event.key === 'Home') {
+        if (!get('#print-tools').hidden) framePrints(portraits, viewer.classList.contains('paired'));
+        else resetView();
+      }
       else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         const delta = event.key === 'ArrowLeft' ? -1 : 1;
         if (event.shiftKey || current.length > 1) yaw += delta * 0.24;

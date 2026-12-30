@@ -34,6 +34,8 @@ export interface Entry {
   angle: number;
   redo: string;
   image?: string;
+  /** Centre in percent of the square original, followed by magnification. */
+  face?: [x: number, y: number, zoom: number];
   artwork?: string;
   portrait: boolean;
   pending: boolean;
@@ -54,6 +56,10 @@ function readEntry([path, source]: [string, string]): Entry {
   const text = (key: string) => typeof data[key] === 'string' ? data[key].trim() : '';
   const file = files['./' + text('file') + '.ts'];
   const image = images['./takes/' + text('image')];
+  const crop = data.face;
+  const face: Entry['face'] = image && Array.isArray(crop) && crop.length === 3
+    && crop.every(Number.isFinite) && crop[0] >= 0 && crop[0] <= 100 && crop[1] >= 0 && crop[1] <= 100
+    && crop[2] > 1 && crop[2] <= 8 ? [crop[0], crop[1], crop[2]] : undefined;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(text('date')) ? text('date') : '';
   const batch = id === 'aureole' ? production : text('batch');
   const framing = (value: unknown, centre: number, height: number): [number, number] =>
@@ -71,7 +77,7 @@ function readEntry([path, source]: [string, string]): Entry {
     && !data.pending && (text('image') ? image : typeof file === 'function' && text('export'));
   return {
     id, date, batch: batch || 'In progress', pending: !ready, image, artwork: images['./takes/' + text('artwork')],
-    portrait: text('file').startsWith('motion/'),
+    portrait: text('file').startsWith('motion/'), face,
     name: text('name') || id, idea: text('idea'), family: text('family'), tone: text('tone'),
     artStyle: text('artStyle'), movement: text('movement'), palette: text('palette'), agents: text('agents'), states,
     copy: text('copy'), line: text('line'), fits: text('fits'), build: text('build'), redo: text('redo'),

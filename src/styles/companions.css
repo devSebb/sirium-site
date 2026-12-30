@@ -150,8 +150,8 @@ h3 time { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 
 #originals .picture { grid-column: 1/-1; width: 100%; }
 #originals .name { margin: 12px; }
 #originals .meta { margin-right: 12px; }
-#versions { padding: 9px; border-bottom: 1px solid var(--rule); align-items: center; }
-#full-art { color: var(--gold); font-size: 13px; padding: 7px; white-space: nowrap; }
+#versions, #print-tools { padding: 9px; border-bottom: 1px solid var(--rule); align-items: center; }
+#full-art, #full-print { color: var(--gold); font-size: 13px; padding: 7px; white-space: nowrap; }
 #viewer.paired { container-type: size; align-items: center; background: #151310; }
 #viewer.paired > div { position: relative; height: min(100cqh, 50cqw); }
 @media (min-width: 1020px) {
@@ -170,6 +170,26 @@ h3 time { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 
   border-radius: 3px;
 }
 #viewer.paired .source::after { content: 'Original'; }
+#viewer.paired > div[data-label]::after { content: attr(data-label); pointer-events: none; }
+.face { container-type: size; }
+.face > span {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.portraits .face img {
+  transform-origin: var(--face-x) var(--face-y);
+  transform: scale(var(--face-zoom));
+}
+@media (max-width: 560px) {
+  #print-tools { gap: 4px; padding: 6px; }
+  #print-tools > * { padding-inline: 5px; font-size: 12px; }
+  #viewer.paired > div[data-label]::after { font-size: 11px; padding: 3px 5px; bottom: 4px; left: 4px; }
+  .stage #viewer.paired:has([data-label]) { height: 46vw; }
+}
 .plate { overflow: hidden; container-type: size; }
 /* Frame the head within the unchanged square illustration. */
 .portraits .plate img {
@@ -179,6 +199,8 @@ h3 time { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 
   inset: 0 auto auto 50%;
   transform: translateX(calc(-1 * var(--cx, 50%)));
 }
+/* The original Atrium plate is a full-length figure. Match the new head scale. */
+#viewer.portraits.paired .source[data-label] .plate img { width: 558cqh; }
 .card:is(:hover, :focus-visible) canvas { transform: none; }
 .pending {
   display: grid;

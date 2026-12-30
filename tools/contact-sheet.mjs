@@ -1,8 +1,9 @@
 import { writeFileSync } from 'node:fs';
 import { base, hall, launch, studio } from './steward-capture.mjs';
 
-const [out, batch] = process.argv.slice(2);
-if (!out || !batch) throw new Error('Usage: node tools/contact-sheet.mjs <out.png> "<batch name or dated label>"');
+const [out, batch, mode] = process.argv.slice(2);
+const faces = mode === '--faces';
+if (!out || !batch || (mode && !faces)) throw new Error('Usage: node tools/contact-sheet.mjs <out.png> "<batch name or dated label>" [--faces]');
 
 const browser = await launch();
 try {
@@ -18,8 +19,8 @@ try {
     const matches = roster.filter((e) => batchKey(e) === name || e.batch === name);
     const labels = new Set(matches.map(batchKey));
     if (labels.size !== 1) throw new Error('Choose one batch from ' + [...new Set(roster.map(batchKey))].join(' / '));
-    const entries = matches.map(({ id, name, image, pending, family, artStyle, movement, palette, agents }) =>
-      ({ id, name, image, pending, family, artStyle, movement, palette, agents }));
+    const entries = matches.map(({ id, name, image, face, pending, family, artStyle, movement, palette, agents }) =>
+      ({ id, name, image, face, pending, family, artStyle, movement, palette, agents }));
     return { label: batchKey(matches[0]), entries };
   }, batch);
 
@@ -30,10 +31,11 @@ try {
 
   // A concept has a single key image. Give it the whole cell, with no empty hall columns.
   const conceptsOnly = entries.every((entry) => entry.image);
+  if (faces && !entries.every(e => e.face)) throw new Error('Face sheets need a portrait frame on every illustration.');
   const perPage = conceptsOnly ? 36 : 32;
   for (let start = 0; start < entries.length; start += perPage) {
     const rows = entries.slice(start, start + perPage);
-    if (conceptsOnly) await sheet.evaluate(drawConcepts, { label, rows, start });
+    if (conceptsOnly) await sheet.evaluate(drawConcepts, { label, rows, start, faces });
     else await drawStudies(rows);
     const path = start ? out.replace(/(\.png)?$/i, '-' + (1 + start / perPage) + '.png') : out;
     const png = await sheet.locator('#solo').evaluate((canvas) => canvas.toDataURL());
@@ -96,16 +98,17 @@ try {
   await browser.close();
 }
 
-async function drawConcepts({ label, rows, start }) {
+async function drawConcepts({ label, rows, start, faces }) {
   await Promise.all([document.fonts.load('24px Inter'), document.fonts.load('18px Tech')]);
   const canvas = document.querySelector('#solo');
   // For an interleaved set of variants keep one column per family.
   const families = [...new Set(rows.map((e) => e.family))];
   const grouped = families.length >= 3 && families.length <= 6
     && rows.every((e, i) => e.artStyle && e.family === families[i % families.length]);
-  const columns = grouped ? families.length : Math.ceil(Math.sqrt(rows.length));
+  const portraits = rows.every(e => e.face);
+  const columns = grouped ? families.length : Math.ceil(Math.sqrt(rows.length * (portraits ? 1.25 : 1)));
   const width = 380;
-  const height = grouped ? width : 304;
+  const height = grouped || portraits ? width : 304;
   const pitch = height + 94;
   const gap = 16;
   canvas.width = columns * (width + gap) + gap;
@@ -115,7 +118,7 @@ async function drawConcepts({ label, rows, start }) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#eac68b';
   ctx.font = '19px Tech';
-  ctx.fillText('SIRIUM   /   STEWARD     +     CONCEPTS', gap, 37, canvas.width - gap * 2);
+  ctx.fillText('SIRIUM   /   STEWARD     +     ' + (faces ? 'FACE DETAIL' : 'CONCEPTS'), gap, 37, canvas.width - gap * 2);
   ctx.fillStyle = '#f7f1e7';
   ctx.font = '35px Inter';
   ctx.fillText(label, gap, 83, canvas.width - gap * 2);
@@ -127,7 +130,12 @@ async function drawConcepts({ label, rows, start }) {
     const img = new Image();
     img.src = entry.image;
     const ready = !entry.pending && await img.decode().then(() => true, () => false);
-    if (ready) {
+    if (ready && faces) {
+      const [cx, cy, zoom] = entry.face;
+      const side = img.width / zoom;
+      const offset = centre => Math.max(0, Math.min(img.width - side, img.width * centre / 100 - side / 2));
+      ctx.drawImage(img, offset(cx), offset(cy), side, side, x, y, width, height);
+    } else if (ready) {
       const scale = Math.min(width / img.width, height / img.height);
       const w = img.width * scale, h = img.height * scale;
       ctx.drawImage(img, x + (width - w) / 2, y + (height - h) / 2, w, h);
