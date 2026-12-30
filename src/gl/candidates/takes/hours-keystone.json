@@ -1,0 +1,27 @@
+{
+  "id": "hours-keystone",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 10,
+  "family": "Atrium",
+  "artStyle": "Hologram",
+  "redo": "survey-atrium",
+  "name": "Keystone",
+  "idea": "He lifts the model as a single travertine keystone rises above the arch between two lit rooms.",
+  "image": "hours-keystone.png",
+  "face": [
+    52,
+    22,
+    2.25
+  ],
+  "states": {
+    "arriving": "He lifts the model as the keystone rises from the arch.",
+    "idle": "He holds the model level while the keystone hovers.",
+    "listening": "He turns his head toward you and steadies the model.",
+    "thinking": "His gaze follows the two room lights as they brighten in turn.",
+    "speaking": "He tips the model gently toward each room as he names it.",
+    "needs-you": "He extends the model so one amber light shines clear of his shoulder.",
+    "approved": "The keystone settles into the arch and both lights flash mint once.",
+    "unbound": "He steps away with the model and the room lights fade."
+  }
+}

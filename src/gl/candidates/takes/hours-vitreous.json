@@ -1,0 +1,27 @@
+{
+  "id": "hours-vitreous",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 20,
+  "family": "Materials",
+  "artStyle": "Glass",
+  "redo": "survey-atrium",
+  "name": "Vitreous",
+  "idea": "He turns to listen and his glass lapels cast a ribbon of color along his jaw.",
+  "image": "hours-vitreous.png",
+  "face": [
+    50,
+    34,
+    1.4
+  ],
+  "states": {
+    "arriving": "A spectrum sweeps across the wall as he steps into the light.",
+    "idle": "A glint rises and falls on each lapel with his breath.",
+    "listening": "He turns his head toward you and a rainbow settles under his jaw.",
+    "thinking": "He dips his chin until the two lapel reflections meet.",
+    "speaking": "Small nods send light along his collar in time with his voice.",
+    "needs-you": "He angles a lapel to hold an amber spot on the wall beside him.",
+    "approved": "He nods and the colors merge into one mint flash that fades.",
+    "unbound": "He steps away and the last band of color slips off the wall."
+  }
+}

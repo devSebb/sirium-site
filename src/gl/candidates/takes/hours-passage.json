@@ -1,0 +1,27 @@
+{
+  "id": "hours-passage",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 5,
+  "family": "Atrium",
+  "artStyle": "Hologram",
+  "redo": "atrium-arcade",
+  "name": "Passage",
+  "idea": "He opens one hand toward the hall as gold thread traces its arches along his lapel.",
+  "image": "hours-passage.png",
+  "face": [
+    33,
+    24,
+    2.32
+  ],
+  "states": {
+    "arriving": "He turns to greet you as the arches light up along his lapel.",
+    "idle": "The gold thread rises and falls with his breathing.",
+    "listening": "He turns his head toward you as the little arches dim.",
+    "thinking": "His gaze follows a glint of gold from the largest arch to the smallest.",
+    "speaking": "His open hand and the light along the stitches rise and fall with his voice.",
+    "needs-you": "He holds a small amber arch above his palm at arm’s length.",
+    "approved": "He nods as a single mint shimmer runs through the arches and fades.",
+    "unbound": "He walks away down the hall until the last arch hides him."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "hours-downbeat",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 16,
+  "family": "Baton",
+  "artStyle": "Hologram",
+  "redo": "cadence-baton",
+  "name": "Downbeat",
+  "idea": "She draws a breath and holds four lights still above the tip of her brass baton.",
+  "image": "hours-downbeat.png",
+  "face": [
+    38,
+    27,
+    1.91
+  ],
+  "states": {
+    "arriving": "She lifts her wrist and four lights rise into a diagonal.",
+    "idle": "The baton rests low as her silk collar moves with each breath.",
+    "listening": "She turns her head toward you and stills the baton.",
+    "thinking": "Her eyes follow the four lights as she traces a small arc with the tip.",
+    "speaking": "Her wrist marks the rhythm of each phrase with the baton.",
+    "needs-you": "She holds one amber light at the baton tip well clear of her shoulder.",
+    "approved": "At one downbeat the lights flash mint once and settle back to gold.",
+    "unbound": "She steps away and the four lights fade."
+  }
+}

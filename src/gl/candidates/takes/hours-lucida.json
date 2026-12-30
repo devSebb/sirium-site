@@ -1,0 +1,27 @@
+{
+  "id": "hours-lucida",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 17,
+  "family": "Edition",
+  "artStyle": "Hologram",
+  "redo": "edition-index",
+  "name": "Lucida",
+  "idea": "She tips a pierced brass card until its arch catches the light in her glasses and glass lapel.",
+  "image": "hours-lucida.png",
+  "face": [
+    64,
+    33,
+    1.68
+  ],
+  "states": {
+    "arriving": "She lifts the brass card into the sunlight as she catches your eye.",
+    "idle": "The reflected arch rises and falls on her lapel with each breath.",
+    "listening": "She turns her head toward you and holds the card still.",
+    "thinking": "She rolls the card between her fingers and follows the light across her lapel.",
+    "speaking": "She tilts the card in time with the rise and fall of her voice.",
+    "needs-you": "She holds the card clear of her shoulder as its arch glows amber.",
+    "approved": "She nods as a single mint glint crosses the arch and fades.",
+    "unbound": "She lowers the card and walks away down the hall."
+  }
+}

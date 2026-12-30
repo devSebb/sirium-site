@@ -1,0 +1,27 @@
+{
+  "id": "hours-reed",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 14,
+  "family": "Survey",
+  "artStyle": "Robot",
+  "redo": "survey-dial",
+  "name": "Reed",
+  "idea": "Reed turns to listen as a pinprick of light traces the hall on her brass shoulder dial.",
+  "image": "hours-reed.png",
+  "face": [
+    52,
+    31,
+    1.68
+  ],
+  "states": {
+    "arriving": "A spark climbs the brass grille and settles on the dial as Reed steps in.",
+    "idle": "A warm glint rests at the foot of the engraved arch.",
+    "listening": "Reed turns her head toward the speaker and the brass curls catch the light.",
+    "thinking": "Her gaze dips as a light traces the curve of the arch.",
+    "speaking": "She tips her chin on each stressed phrase as the grille brightens with her voice.",
+    "needs-you": "An amber point lifts from the dial and hovers clear of her shoulder.",
+    "approved": "A mint glint sweeps the arch once and fades.",
+    "unbound": "Reed turns away and leaves the hall as her dial goes dark."
+  }
+}

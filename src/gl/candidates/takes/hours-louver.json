@@ -1,0 +1,27 @@
+{
+  "id": "hours-louver",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 23,
+  "family": "Materials",
+  "artStyle": "Sunlight",
+  "redo": "lucius3",
+  "name": "Louver",
+  "idea": "She rolls one shoulder and a fan of brass slats sweeps sunlight across the hall.",
+  "image": "hours-louver.png",
+  "face": [
+    37,
+    17,
+    2.97
+  ],
+  "states": {
+    "arriving": "Her slats fan open as she steps into the light.",
+    "idle": "The slats tilt slowly to follow the sun.",
+    "listening": "She turns her head toward you and the slats hold still.",
+    "thinking": "She tips the slats one by one until their shadows meet.",
+    "speaking": "Small turns of her wrist tilt the slats in time with her voice.",
+    "needs-you": "The outer slat holds a point of amber light clear of her shoulder.",
+    "approved": "A single mint glint travels along the slats and fades at the tip.",
+    "unbound": "She folds the slats against her coat and walks out of the hall."
+  }
+}

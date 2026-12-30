@@ -1,0 +1,27 @@
+{
+  "id": "hours-swifts",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 6,
+  "family": "Baton",
+  "artStyle": "Hologram",
+  "redo": "baton-murmuration",
+  "name": "Swifts",
+  "idea": "Her jacket seam lifts into a wing as folded gold swifts sweep up past her shoulder.",
+  "image": "hours-swifts.png",
+  "face": [
+    35,
+    32,
+    1.72
+  ],
+  "states": {
+    "arriving": "She steps into the light as the first swift unfolds from her shoulder.",
+    "idle": "A folded wing rises and falls with her breath.",
+    "listening": "She turns her head toward you as the swifts glide closer to her ear.",
+    "thinking": "Her eyes follow two swifts as they circle each other.",
+    "speaking": "She lifts a hand with each phrase and the swifts follow her fingertips.",
+    "needs-you": "One swift turns amber and hovers an arm’s length from her shoulder.",
+    "approved": "The swifts flash mint once and fold back into the seam.",
+    "unbound": "She walks away as the last swift follows her out of sight."
+  }
+}

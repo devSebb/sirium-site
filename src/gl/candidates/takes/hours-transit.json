@@ -1,0 +1,27 @@
+{
+  "id": "hours-transit",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 9,
+  "family": "Baton",
+  "artStyle": "Hologram",
+  "redo": "baton-ephemeris",
+  "name": "Transit",
+  "idea": "He catches a sun between two fingertips as three gold orbits pass through his cobalt jacket.",
+  "image": "hours-transit.png",
+  "face": [
+    38,
+    28,
+    1.84
+  ],
+  "states": {
+    "arriving": "He opens his hand and the suns trace three tilted ellipses through his coat.",
+    "idle": "The suns drift in pairs through the blue pleats and out behind his back.",
+    "listening": "He turns his head toward you as the suns slow in their tracks.",
+    "thinking": "He rolls a sun between finger and thumb until the three orbits align.",
+    "speaking": "Each phrase lifts his index finger and sends a sun along the nearest arc.",
+    "needs-you": "He holds one amber sun at arm’s length and waits.",
+    "approved": "One mint pulse circles all three paths and fades to gold.",
+    "unbound": "He steps away and the empty orbits fade behind him."
+  }
+}

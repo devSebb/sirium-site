@@ -1,0 +1,27 @@
+{
+  "id": "hours-cameo",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 24,
+  "family": "Materials",
+  "artStyle": "Relief",
+  "redo": "visage",
+  "name": "Cameo",
+  "idea": "A ripple crosses the brass fins and lifts Cameo out of the wall in folds of golden light.",
+  "image": "hours-cameo.png",
+  "face": [
+    33,
+    26,
+    1.97
+  ],
+  "states": {
+    "arriving": "A wave gathers the brass fins into the folds of her tunic, then lifts her face into view.",
+    "idle": "The ripples at her shoulder rise and fall with her breathing.",
+    "listening": "She turns her head toward you as the ripples settle.",
+    "thinking": "Her gaze dips as a ripple travels back along the folds of her tunic.",
+    "speaking": "Each nod sends a ripple across the brass in time with her voice.",
+    "needs-you": "An amber ripple holds on the wall a handspan beyond her shoulder.",
+    "approved": "A single mint ripple crosses the fins and fades.",
+    "unbound": "While she is away, the fins lie still and only the bare brass wall remains."
+  }
+}

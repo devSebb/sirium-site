@@ -1,0 +1,27 @@
+{
+  "id": "hours-typesetter",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 13,
+  "family": "Edition",
+  "artStyle": "Hologram",
+  "redo": "edition-folio",
+  "name": "Typesetter",
+  "idea": "He looks up from his glass proofs as gold dots on his lapel merge into the contours of his neck.",
+  "image": "hours-typesetter.png",
+  "face": [
+    48,
+    32,
+    1.39
+  ],
+  "states": {
+    "arriving": "Gold dots gather into his lapel as he lifts the glass proofs.",
+    "idle": "He squares the edges of the leaves against his thumb.",
+    "listening": "He stills the top leaf and turns his head toward you.",
+    "thinking": "He traces the edge of a glass leaf with one fingertip.",
+    "speaking": "He lifts a corner of the top leaf with each stressed word.",
+    "needs-you": "He holds one amber glass leaf out to his side at arm’s length.",
+    "approved": "He nods as a single mint glint crosses the glass and fades.",
+    "unbound": "He sets the glass proofs down and walks away."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "hours-filament",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 21,
+  "family": "Materials",
+  "artStyle": "Filament",
+  "redo": "aureole",
+  "name": "Filament",
+  "idea": "A single gold thread winds into her smile, sweeps through her hair and slips free as a circle.",
+  "image": "hours-filament.png",
+  "face": [
+    42,
+    41,
+    1.53
+  ],
+  "states": {
+    "arriving": "A thread climbs her collar, draws her profile and curls into a loose knot of hair.",
+    "idle": "The circle above her shoulder rises and falls with her breath.",
+    "listening": "She turns her head toward you and the loose strands follow a beat later.",
+    "thinking": "Her gaze dips as the wide loops draw closer to her nape.",
+    "speaking": "She tips her chin on each stressed word and the circle dips with it.",
+    "needs-you": "The circle turns amber and holds still in the air clear of her shoulder.",
+    "approved": "The circle closes in a single sweep of mint and fades back to gold.",
+    "unbound": "When she steps away, the last loop unwinds and the gallery goes dark."
+  }
+}

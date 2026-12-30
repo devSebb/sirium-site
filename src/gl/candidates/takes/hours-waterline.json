@@ -1,0 +1,27 @@
+{
+  "id": "hours-waterline",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 12,
+  "family": "Contour",
+  "artStyle": "Hologram",
+  "redo": "survey-contour",
+  "name": "Waterline",
+  "idea": "Gold ripples rise from a floating pool through his midnight tunic to form his face.",
+  "image": "hours-waterline.png",
+  "face": [
+    64,
+    32,
+    1.6
+  ],
+  "states": {
+    "arriving": "The pool opens from a single drop as gold ripples rise to form his face.",
+    "idle": "The water lifts and settles with his breathing.",
+    "listening": "He turns his head toward you as the water falls still.",
+    "thinking": "Two ripples cross and trace a shifting pattern on his collar.",
+    "speaking": "A small tilt of his chin sends a ripple out with each phrase.",
+    "needs-you": "An amber drop rises from the far rim and hangs clear of his shoulder.",
+    "approved": "One mint ripple reaches the rim and fades.",
+    "unbound": "While he is away, the pool shrinks to a single still drop."
+  }
+}

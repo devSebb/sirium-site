@@ -1,0 +1,27 @@
+{
+  "id": "hours-cross-section",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 1,
+  "family": "Atrium",
+  "artStyle": "Hologram",
+  "redo": "atrium-parallax",
+  "name": "Cross Section",
+  "idea": "He turns his shoulder to reveal three lamplit rooms linked by a stair inside his lapel.",
+  "image": "hours-cross-section.png",
+  "face": [
+    41,
+    31,
+    1.58
+  ],
+  "states": {
+    "arriving": "As he steps in, the lamps come on from the lowest room up.",
+    "idle": "The three pools of lamplight rise and fall with his breath.",
+    "listening": "He turns his head toward you and the lamp over the armchair brightens.",
+    "thinking": "His gaze drops as light climbs the stair one tread at a time.",
+    "speaking": "He lifts a hand with each phrase and the stair lights follow his fingers.",
+    "needs-you": "He holds an amber light from the desk lamp at arm’s length on his open palm.",
+    "approved": "He nods as a single mint ripple runs down the stair and fades.",
+    "unbound": "He steps away and the last lamp in his collar goes dark."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "hours-sunroom",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 11,
+  "family": "Survey",
+  "artStyle": "Hologram",
+  "redo": "datum-survey",
+  "name": "Sunroom",
+  "idea": "She balances a brass sundial on one fingertip and turns a stripe of sunlight across her cheek.",
+  "image": "hours-sunroom.png",
+  "face": [
+    60,
+    30,
+    1.61
+  ],
+  "states": {
+    "arriving": "She lifts the sundial until sunlight catches her collar.",
+    "idle": "The reflection rises and falls on her collar with each breath.",
+    "listening": "She turns her head toward you and holds the dial level.",
+    "thinking": "She turns the dial slowly, watching the shadow cross each mark.",
+    "speaking": "She lifts the dial a little on each word she stresses.",
+    "needs-you": "She holds the dial away from her body as its rim glows amber.",
+    "approved": "A single mint glint circles the rim and fades.",
+    "unbound": "She takes the sundial with her as she leaves the hall."
+  }
+}

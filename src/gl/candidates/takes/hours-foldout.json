@@ -1,0 +1,27 @@
+{
+  "id": "hours-foldout",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 4,
+  "family": "Atrium",
+  "artStyle": "Hologram",
+  "redo": "atrium-palimpsest",
+  "name": "Foldout",
+  "idea": "She opens a vellum book and its pages fold into the arches and dome of a tiny rotunda.",
+  "image": "hours-foldout.png",
+  "face": [
+    39,
+    28,
+    1.57
+  ],
+  "states": {
+    "arriving": "She opens the book and the dome rises one fold at a time.",
+    "idle": "A loose page lifts and settles under her thumb.",
+    "listening": "She turns her head toward you and holds the page still.",
+    "thinking": "She traces a crease as the dome folds halfway shut.",
+    "speaking": "Her fingertips lift a paper arch with each phrase.",
+    "needs-you": "She holds an amber page out to one side, clear of her body.",
+    "approved": "A single mint ripple circles the dome and fades.",
+    "unbound": "She closes the book and walks away."
+  }
+}

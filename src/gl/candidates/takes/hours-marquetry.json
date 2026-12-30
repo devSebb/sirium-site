@@ -1,0 +1,27 @@
+{
+  "id": "hours-marquetry",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 22,
+  "family": "Materials",
+  "artStyle": "Walnut",
+  "redo": "fold",
+  "name": "Marquetry",
+  "idea": "A curl of walnut lifts from his collar and creases into a small floating fold.",
+  "image": "hours-marquetry.png",
+  "face": [
+    44,
+    35,
+    1.38
+  ],
+  "states": {
+    "arriving": "A strip of walnut rises from his collar and folds into two peaks.",
+    "idle": "The fold rocks gently above his shoulder with each breath.",
+    "listening": "He turns his head toward you and the fold tilts to match.",
+    "thinking": "He lowers his gaze as the two peaks draw together.",
+    "speaking": "The fold opens on each stressed syllable and rests between phrases.",
+    "needs-you": "The fold drifts clear of his shoulder and holds a steady amber glow.",
+    "approved": "A mint glint runs once along the crease as he nods.",
+    "unbound": "The fold slips back into his collar as he walks away."
+  }
+}

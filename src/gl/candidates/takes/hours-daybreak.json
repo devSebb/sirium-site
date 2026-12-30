@@ -1,0 +1,27 @@
+{
+  "id": "hours-daybreak",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 2,
+  "family": "Contour",
+  "artStyle": "Hologram",
+  "redo": "contour-eclipse",
+  "name": "Daybreak",
+  "idea": "She turns back as a disc of indigo glass lets a crescent of sunlight spill over her cape.",
+  "image": "hours-daybreak.png",
+  "face": [
+    36,
+    35,
+    1.65
+  ],
+  "states": {
+    "arriving": "The glass slides behind her shoulder as she steps into the light.",
+    "idle": "The crescent rests on a fold of her cape that rises with each breath.",
+    "listening": "She turns her head back to listen as the glass holds still.",
+    "thinking": "She lowers her gaze as the disc tilts and the crescent narrows.",
+    "speaking": "She tips her chin on each stressed word and the crescent widens in time.",
+    "needs-you": "The disc glides clear of her shoulder and holds an amber crescent beside her.",
+    "approved": "A single mint ripple crosses the glass and fades as she nods.",
+    "unbound": "While she is away, the disc slips out of sight and the window stands clear."
+  }
+}

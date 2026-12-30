@@ -36,6 +36,18 @@ The test is whether you would be glad to share the room on an ordinary morning. 
 
 ### After hours
 
+The [new illustrated batch](http://192.168.68.134:5210/companions.html?batch=2026-12-29+%C2%B7+After+hours) replaces the nine 3D cards at the owner's bookmark. The owner preferred the likeness and detail of the original Atrium illustration even after we revised the 3D heads. All 24 new illustrations use Atrium as their visual reference. Each has an independent vote, a full 1254 × 1254 PNG, a face crop and eight written gestures. Keep the [original prompts](../workshop/after-hours-prompts.json) keyed by the new IDs.
+
+- **01–09** revisit Parallax, Eclipse, Bridge, Palimpsest, Arcade, Murmuration, Armillary, Iris and Ephemeris, in that order. Look at the eyes and the set of the shoulders before reading the concept. Can you tell who is listening?
+- **10–17** explore the eight earlier picks. Compare Keystone against Atrium for likeness, Reed against Dial for a mechanical head, and Typesetter against Folio for age and character.
+- **18–24** explore [different materials](http://192.168.68.134:5210/companions.html?batch=After%20hours&family=Materials). The rain, reflections, light and walnut can change the face itself. The more disruptive cuts and moving parts work better in the collar, the coat or the architecture. Check that they leave the gaze readable.
+
+Use **Portraits** to compare faces across the grid. Open a picture and choose **Compare with Atrium** to pin the original on the left. [Start with Cross Section](http://192.168.68.134:5210/companions.html?batch=After%20hours&id=hours-cross-section&view=atrium). The arrows change the new picture on the right. Only that picture gets a vote. **Full portrait** restores the complete composition and **Full size** opens the source PNG. The gestures describe planned motion. An explicit link to the earlier 3D study lets you see the starting point. Build a new performance only for a Love or Maybe. Compare it against the chosen artwork before moving to a full body or judging motion.
+
+### Earlier motion studies
+
+The nine previous 3D entries are now in [Motion studies](http://192.168.68.134:5210/companions.html?batch=Motion%20studies). Their IDs and links still work. The eight original picks retain their art, models and votes.
+
 The owner marked **Atrium, Contour and Baton** Love and **Survey, Index, Folio, Concourse and Dial** Maybe. These votes describe the illustrations at the start of the motion round. Read the live file again before planning another batch. The owner asked for bolder variations and wanted to see movement before judging the look. A vote for an illustration leaves the performance open for review.
 
 The eight picks now have articulated 3D studies. The nine variations each test one of the three Loves. Compare the moment when the Steward asks for a decision, then look away for a few seconds and come back. Can you see what needs your attention without reading a label?
@@ -54,7 +66,7 @@ Arcade and Bridge explore physical robots. The other seven variations are projec
 
 The owner preferred the faces in the eight original illustrations to the simplified mannequin heads in the first motion pass. They asked for a more creative interpretation of each head. Keep the quiet, adult profile, fine contours and characteristic hair of the earlier drawings. Use the turn toward the visitor to communicate attention. The clearest departures in the variations come from the work each character does. Parallax carries the building's sections through the crown, Murmuration sheds gold from the hair, and the robot Arcade holds a receding hall inside the head.
 
-Open [Portraits](http://192.168.68.134:5210/companions.html?portrait=1) for all 17 revised studies, or [compare the three Loves](http://192.168.68.134:5210/companions.html?portrait=1&id=survey-atrium,survey-contour,cadence-baton). **Portraits** switches the grid between head studies and the full catalogue. Inside a study, **Portrait** switches the camera between the head and the whole figure. Drag to turn it, including in comparisons. **Travel** follows the subject during a close-up. Portrait playback opens on the face. **Summon** replays arrival, and **Away** pulls back to show the empty floor ring.
+Open [Portraits](http://192.168.68.134:5210/companions.html?portrait=1) for the illustrations and all 17 articulated studies, or [compare the three Loves](http://192.168.68.134:5210/companions.html?portrait=1&id=survey-atrium,survey-contour,cadence-baton). **Portraits** switches the grid between head studies and the full catalogue. Inside a study, **Portrait** switches the camera between the head and the whole figure. Drag to turn it, including in comparisons. **Travel** follows the subject during a close-up. Portrait playback opens on the face. **Summon** replays arrival, and **Away** pulls back to show the empty floor ring.
 
 ### What the earlier rounds taught us
 
@@ -77,7 +89,7 @@ In the workshop's distance view the folded letter and single question stroke sep
 
 Open [After hours](http://192.168.68.134:5210/companions.html?batch=After%20hours), [Love + Maybe](http://192.168.68.134:5210/companions.html?verdict=shortlist) or the [new robots](http://192.168.68.134:5210/companions.html?batch=After%20hours&artStyle=Robot). Open a motion study to see arrival followed by all seven states. It returns to idle after one pass. Choose a state in the controls or click its description to interrupt. **Space** steps through poses. **Play all** restarts the sequence. Reduced motion opens on a still pose and allows deliberate state changes.
 
-On an earlier pick use **Original art** to check the source illustration and **Back to 3D** to resume. **Compare with** puts a study beside its predecessor. Select a name to return to one design. For example, [Contour and Eclipse](http://192.168.68.134:5210/companions.html?id=survey-contour,contour-eclipse) play the same states together. The remaining concept cards show a single illustration and highlight written gestures with **Space**. Only models have a hall link.
+On an earlier pick use **Original art** to check the source illustration and **View in 3D** to resume. **Compare with** puts a study beside its predecessor. Select a name to return to one design. For example, [Contour and Eclipse](http://192.168.68.134:5210/companions.html?id=survey-contour,contour-eclipse) play the same states together. The remaining concept cards show a single illustration and highlight written gestures with **Space**. Only models have a hall link.
 
 The landing grid starts with **Hide rejected** on. Clear it or open [Good company](http://192.168.68.134:5210/companions.html?batch=Good%20company) directly to inspect the previous 21. Image prompts for [At Sirium](../workshop/at-sirium-prompts.json) and [Good company](../workshop/good-company-prompts.json) are keyed by ID. Keep notes from a conversation distinct from explicit Love or Maybe votes.
 
@@ -105,7 +117,7 @@ Use a stable ID of up to 80 lowercase letters, digits or hyphens, starting with 
 }
 ```
 
-Use an SVG silhouette, PNG, JPEG or WebP. Images stay outside `public/`. Concepts can be compared, rated and annotated immediately. The 3D controls and hall link appear when a model replaces the image.
+Use an SVG silhouette, PNG, JPEG or WebP. Images stay outside `public/`. For a square illustration, add `"face": [41, 31, 1.58]` to enable portrait review. The first two numbers are the centre in percent from the left and top of the source image. The last is the zoom, greater than 1 and at most 8. Inspect the face sheet for cropped chins and allow room above the hair. Use `redo` for the ID of the earlier study. Concepts can be compared, rated and annotated immediately. The 3D controls and hall link appear when a model replaces the image.
 
 Optional `family`, `artStyle`, `movement`, `palette` and `agents` strings supply the filters. Add a `states` object with one line each for `arriving`, `idle`, `listening`, `thinking`, `speaking`, `needs-you`, `approved` and `unbound` (Away). See [Survey](../src/gl/candidates/takes/datum-survey.json) for a complete take. Keep a stable numeric `order` for matching cards to a sheet. Concept batches use up to 36 images per PNG. Interleave the families in a repeating order for one column per family.
 
@@ -159,6 +171,9 @@ node tools/contact-sheet.mjs .vite/references.png reference
 node tools/contact-sheet.mjs .vite/good-company.png "Good company"
 node tools/contact-sheet.mjs .vite/at-sirium.png "At Sirium"
 node tools/contact-sheet.mjs .vite/after-hours.png "After hours"
+node tools/contact-sheet.mjs .vite/after-hours-faces.png "After hours" --faces
+node tools/contact-sheet.mjs .vite/motion-studies.png "Motion studies"
+node tools/verify-portraits.mjs
 node tools/portrait-sheet.mjs .vite/portraits.png
 node tools/portrait-sheet.mjs .vite/portraits-night.png --front --night
 node tools/verify-motion.mjs
@@ -168,6 +183,6 @@ node tools/shoot.mjs .vite/gesture.png "sheet=fold&at=0.35"
 node tools/shoot.mjs .vite/far.png "solo=fold&mood=speaking&t=3.1&yaw=0.5&far=1" 900 900
 ```
 
-The motion check opens every completed model with an arrival description in Chromium. It checks canvas changes, gesture controls, original art where present, comparison playback and reduced motion. It leaves votes and notes untouched. Inspect the resulting images for clipping, both lights, the offered decision and the distance read.
+The portrait check opens the owner's dated link, decodes every original, checks the pinned comparison, switches to 3D and exercises mobile and three-way views. The motion check opens every completed model with an arrival description in Chromium. It checks canvas changes, gesture controls, original art where present, comparison playback and reduced motion. It leaves votes and notes untouched. Inspect the resulting images for clipping, both lights, the offered decision and the distance read.
 
 Run `npx tsc --noEmit`, `npm run build` and `npm run build:studio`. The public output in `dist/` must stay identical to v1. The studio goes to `.vite/studio/`. For release verification while 5199 is occupied, run `npx vite preview --host 127.0.0.1 --port 5211 --strictPort`, then `npm run verify:v1 -- http://127.0.0.1:5211/ --tour` in a second terminal with `CHROME_PATH` set.

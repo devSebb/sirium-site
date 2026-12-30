@@ -1,0 +1,27 @@
+{
+  "id": "hours-platform",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 15,
+  "family": "Cadence",
+  "artStyle": "Hologram",
+  "redo": "cadence-concourse",
+  "name": "Platform",
+  "idea": "He tips a brass switch to send one of five lights off the loop and down a branch line.",
+  "image": "hours-platform.png",
+  "face": [
+    54,
+    30,
+    1.63
+  ],
+  "states": {
+    "arriving": "He raises the brass loop as five lights roll in along the branch.",
+    "idle": "Five lights circle slowly under his resting fingertips.",
+    "listening": "He turns his head toward you and holds the lights at the switch.",
+    "thinking": "He rocks the lever as one light eases back and forth at the fork.",
+    "speaking": "His finger taps the lever in time with his words.",
+    "needs-you": "He holds one amber light out on the branch, clear of his shoulder.",
+    "approved": "He flips the switch and the departing light flashes mint once.",
+    "unbound": "He steps away as the last light rolls out of sight."
+  }
+}

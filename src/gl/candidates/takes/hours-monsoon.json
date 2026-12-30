@@ -1,0 +1,27 @@
+{
+  "id": "hours-monsoon",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 19,
+  "family": "Materials",
+  "artStyle": "Rain",
+  "redo": "rainkeeper",
+  "name": "Monsoon",
+  "idea": "She draws a face from falling rain and sends the spare drops curling from her hair.",
+  "image": "hours-monsoon.png",
+  "face": [
+    43,
+    36,
+    1.57
+  ],
+  "states": {
+    "arriving": "The rain parts as thousands of drops gather into her face.",
+    "idle": "Beads of water roll slowly along her collar.",
+    "listening": "She turns her head toward you as the drops beside her ear fall still.",
+    "thinking": "Her eyes follow a drop as it climbs against the rain.",
+    "speaking": "She lifts a ribbon of rain with one hand on each stressed word.",
+    "needs-you": "She holds a single amber drop in the air beyond her shoulder.",
+    "approved": "One mint ripple travels through the rain and fades.",
+    "unbound": "She slips away and the rain falls straight again."
+  }
+}

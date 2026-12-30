@@ -1,0 +1,27 @@
+{
+  "id": "hours-interval",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 3,
+  "family": "Baton",
+  "artStyle": "Robot",
+  "redo": "baton-bridge",
+  "name": "Interval",
+  "idea": "The harp set into his lapis chest picks up the rhythm of your voice.",
+  "image": "hours-interval.png",
+  "face": [
+    55,
+    30,
+    1.69
+  ],
+  "states": {
+    "arriving": "His brass neck ring turns as the strings light from longest to shortest.",
+    "idle": "The longest string trembles gently with each breath.",
+    "listening": "He turns his head toward you as the strings vibrate with your voice.",
+    "thinking": "Two tuning pins turn slowly until their strings hum in unison.",
+    "speaking": "He dips one shoulder as the strings pulse on each word he stresses.",
+    "needs-you": "A bead of amber light lifts from the harp and hovers clear of his shoulder.",
+    "approved": "He nods as a single mint ripple crosses the strings and fades.",
+    "unbound": "While he is away, the harp rests still and his projection goes dark."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "hours-lantern",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 8,
+  "family": "Contour",
+  "artStyle": "Hologram",
+  "redo": "contour-iris",
+  "name": "Lantern",
+  "idea": "She tilts a bronze fan to cast a tiny arch of sunlight on her cheek.",
+  "image": "hours-lantern.png",
+  "face": [
+    35,
+    35,
+    1.53
+  ],
+  "states": {
+    "arriving": "She steps into the sun and opens the bronze fan.",
+    "idle": "The arch on her cheek rises and falls with her breath.",
+    "listening": "She turns her head toward you and holds the fan still.",
+    "thinking": "She slides the leaves together until two windows align.",
+    "speaking": "She tips the fan in time with her voice.",
+    "needs-you": "She holds the fan out to one side with one window glowing amber.",
+    "approved": "A mint glint sweeps across the windows once and fades.",
+    "unbound": "She folds the fan and walks out of the hall."
+  }
+}

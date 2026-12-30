@@ -1,0 +1,27 @@
+{
+  "id": "hours-meridian",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 7,
+  "family": "Contour",
+  "artStyle": "Hologram",
+  "redo": "contour-armillary",
+  "name": "Meridian",
+  "idea": "He tips his shoulder and three gold planets glide along a fine orbit sewn into his shawl.",
+  "image": "hours-meridian.png",
+  "face": [
+    40,
+    37,
+    1.57
+  ],
+  "states": {
+    "arriving": "He settles his shawl and a gold orbit lifts from the weave.",
+    "idle": "The planets drift as his shawl rises and falls with each breath.",
+    "listening": "He turns his head toward you and the planets pause.",
+    "thinking": "He tilts his shoulder until the three planets line up.",
+    "speaking": "He nods on each stressed word and the orbit dips with him.",
+    "needs-you": "One planet glows amber and waits in the air clear of his shoulder.",
+    "approved": "A mint glint circles the orbit once and fades at the clasp.",
+    "unbound": "While he is away, the orbit lies dark and flat against the shawl."
+  }
+}

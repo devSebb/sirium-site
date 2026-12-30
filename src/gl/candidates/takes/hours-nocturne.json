@@ -1,0 +1,27 @@
+{
+  "id": "hours-nocturne",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 18,
+  "family": "Materials",
+  "artStyle": "Obsidian",
+  "redo": "lucius",
+  "name": "Nocturne",
+  "idea": "As he turns, a sunlit courtyard slips across his cheek in the mirror of black obsidian.",
+  "image": "hours-nocturne.png",
+  "face": [
+    48,
+    34,
+    1.41
+  ],
+  "states": {
+    "arriving": "He steps into the light and the courtyard comes into focus on his cheek.",
+    "idle": "Leaves stir in the reflection as he breathes.",
+    "listening": "He turns his head toward you and the reflected arches slide toward his ear.",
+    "thinking": "He lowers his gaze as the gold lines gather beneath his brow.",
+    "speaking": "He lifts a hand with each phrase as gold ripples along his jaw.",
+    "needs-you": "He holds a small amber reflection in the air a handspan beyond his shoulder.",
+    "approved": "He nods once as a mint glint crosses the courtyard and fades.",
+    "unbound": "He steps away and the last reflected arch slips out of view."
+  }
+}
