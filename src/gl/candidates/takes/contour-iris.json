@@ -1,0 +1,29 @@
+{
+  "name": "Iris",
+  "idea": "Seven gold-edged leaves of smoked glass unfold over her palm, each pierced by a doorway.",
+  "states": {
+    "arriving": "The leaves swing apart around a single luminous pin as she appears.",
+    "idle": "A glint travels along the crown as the fan slowly opens and closes.",
+    "listening": "She lifts the fan and spreads all seven doorways wide.",
+    "thinking": "The fan rocks from side to side, stacking the arches and spreading them again.",
+    "speaking": "The outer leaves swing wide on stressed syllables.",
+    "needs-you": "She holds the fan upright with seven amber arches and a bright amber pin.",
+    "approved": "The fan flashes open in mint once and folds into a narrow gold-edged stack.",
+    "unbound": "The leaves close together as her projection fades."
+  },
+  "id": "contour-iris",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 8,
+  "family": "Contour",
+  "redo": "survey-contour",
+  "artStyle": "Hologram",
+  "file": "motion/contour-iris",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.44,
+  "light": "#453729"
+}

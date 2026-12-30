@@ -25,7 +25,7 @@ The owner rejected **all 36** concepts in Forms of attention as creepy and unple
 
 In **Good company**, the owner liked Survey and Edition, found Edition far too animated and saw some potential in Cadence. The other 18 designs were rejected. Treat the request to move away from a Disney look as applying to the drawing as well as the acting. A still can already feel overacted through a swoop of hair, a lifted eyebrow or a theatrical lean. The owner also asked to see robots and designs specific to Sirium. Nothing has been selected for production.
 
-The following are design hypotheses for **At Sirium**. Compare each new card with the earlier concept to see what changed.
+The next round, **At Sirium**, tested four ideas.
 
 - **Survey** keeps the long diagonal coat and its thin sections of light. Test whether carrying the hall's model table makes the Steward's job clearer than holding a single ring.
 - **Edition** keeps a single handoff. Lower the elbows and give the visitor time to read. Try the arch as a cutout in the work itself. A loose corner can carry the rhythm of speech while the shoulders stay still.
@@ -33,6 +33,20 @@ The following are design hypotheses for **At Sirium**. Compare each new card wit
 - **Robots** use the same three actions. Give them weight, an obvious way to turn toward someone and a small task for their hands. The hall supplies the proportions of the arch, the flutes on a column and the joints between warm materials. An empty hoop in place of a head can read as a missing part. Avoid exaggerated boots, toy proportions, armour, dark visors with paired eyes, butler costumes and almost-real faces.
 
 The test is whether you would be glad to share the room on an ordinary morning. Let the head and shoulders turn toward the visitor, then stop. Keep champagne as the identifying light, amber for a decision and mint #7DF5C4 for approval. Check each change of state in greyscale.
+
+### After hours
+
+The owner marked **Atrium, Contour and Baton** Love and **Survey, Index, Folio, Concourse and Dial** Maybe. These votes describe the illustrations at the start of the motion round. Read the live file again before planning another batch. The owner asked for bolder variations and wanted to see movement before judging the look. A vote for an illustration leaves the performance open for review.
+
+The eight picks now have articulated 3D studies. The nine variations each test one of the three Loves. Compare the moment when the Steward asks for a decision, then look away for a few seconds and come back. Can you see what needs your attention without reading a label?
+
+| Starting point | Variations | What to watch |
+| --- | --- | --- |
+| Atrium | Parallax, Arcade, Palimpsest | Can a projecting floor or one raised arch identify a room at a glance? |
+| Contour | Eclipse, Armillary, Iris | Can two crossing discs, rotating rings or an opening fan make the pause legible? |
+| Baton | Murmuration, Bridge, Ephemeris | Can you track the agent that leaves a flock, a vibrating string or an orbit? |
+
+Arcade and Bridge explore physical robots. The other seven variations are projections. The shared body rig makes the hand gestures easy to compare but gives the figures similar posture. Judge the stance and the object separately. The early studies still need individual gait and tailoring work before a final selection.
 
 ### What the earlier rounds taught us
 
@@ -53,11 +67,13 @@ In the workshop's distance view the folded letter and single question stroke sep
 
 ## Review loop
 
-[At Sirium](http://192.168.68.134:5210/companions.html?batch=At%20Sirium) groups the new designs by Survey, Edition and Cadence. The [robot filter](http://192.168.68.134:5210/companions.html?batch=At%20Sirium&artStyle=Robot) puts the three machines together. Use **Compare with** to inspect the previous concept beside its successor. Select either name to return to a single card. **Space** highlights the next written gesture. Each illustration shows one pose in an imagined hall. Only 3D studies can be tested under the real hall lighting.
+Open [After hours](http://192.168.68.134:5210/companions.html?batch=After%20hours), [Love + Maybe](http://192.168.68.134:5210/companions.html?verdict=shortlist) or the [new robots](http://192.168.68.134:5210/companions.html?batch=After%20hours&artStyle=Robot). Open a motion study to see arrival followed by all seven states. It returns to idle after one pass. Choose a state in the controls or click its description to interrupt. **Space** steps through poses. **Play all** restarts the sequence. Reduced motion opens on a still pose and allows deliberate state changes.
+
+On an earlier pick use **Original art** to check the source illustration and **Back to 3D** to resume. **Compare with** puts a study beside its predecessor. Select a name to return to one design. For example, [Contour and Eclipse](http://192.168.68.134:5210/companions.html?id=survey-contour,contour-eclipse) play the same states together. The remaining concept cards show a single illustration and highlight written gestures with **Space**. Only models have a hall link.
 
 The landing grid starts with **Hide rejected** on. Clear it or open [Good company](http://192.168.68.134:5210/companions.html?batch=Good%20company) directly to inspect the previous 21. Image prompts for [At Sirium](../workshop/at-sirium-prompts.json) and [Good company](../workshop/good-company-prompts.json) are keyed by ID. Keep notes from a conversation distinct from explicit Love or Maybe votes.
 
-Stop after presenting concepts. Only Love and Maybe qualify for 3D studies. Check each selected study in the real hall by day and night, through travel, arrival and all seven states. Take two or three owner favourites to the final round and inspect frame sequences for every transition. Keep independent critiques separate from owner votes.
+Stop after presenting concepts. Build from Love and Maybe votes, including variations on those picks when the owner requests motion studies. Give every variation a new ID and let the owner judge it separately. Check each selected study in the real hall by day and night, through travel, arrival and all seven states. Take two or three owner favourites to the final round and inspect frame sequences for every transition. Keep independent critiques separate from owner votes.
 
 1. Read `workshop/verdicts.json` and the matched takes before planning a batch. Keep the owner's words separate from your interpretation. Record which idea each new design tests in its one-line description. Try a cheap silhouette when the premise is uncertain.
 2. Choose a batch, optionally filter to **Unreviewed**, and press **Start review**. The grid puts dated batches first, newest to oldest, followed by the references and production. Search matches names, IDs, family, tone and idea. The counter tracks progress within the selected batch and search.
@@ -87,7 +103,7 @@ Optional `family`, `artStyle`, `movement`, `palette` and `agents` strings supply
 
 ## Add a model
 
-Replace `image` with `file` and `export` in the same take to retain its feedback. For a separate variation create a fresh take and set `redo` to the original ID. No registry edit is needed.
+Move the original `image` filename to `artwork` and add `file` and `export` in the same take to retain its illustration and feedback. For a separate variation create a fresh take and set `redo` to the original ID. No registry edit is needed.
 
 ```json
 {
@@ -107,7 +123,9 @@ Replace `image` with `file` and `export` in the same take to retain its feedback
 
 Create `src/gl/candidates/Arc.ts` with a named `export function arc(): Candidate`. The factory returns a fresh Three.js `Group` as `root` and an `update(frame: Frame)` method. See [the contract](../src/gl/candidates/kit.ts) and [Fold](../src/gl/candidates/Fold.ts). The factory filename omits the extension. Optional `frame` gives portrait centre and visible height in metres, `angle` is yaw in radians and `light` tints the backdrop. Optional `copy`, `line`, `fits` and `build` describe acting, sample speech, fit and construction.
 
-Both globs live in [roster.ts](../src/gl/candidates/roster.ts). Write the JSON first to reserve a card. Set `"pending": true` while drafting. In development, missing files, invalid JSON, failed imports and throwing factories or updates show **In progress**. Refresh after fixing a failed load. Finish syntax and type fixes before building. The studio build compiles every model.
+For a variation on the shared rig, add a hyphenated file under `src/gl/candidates/motion/` and its matching take. Follow [Eclipse](../src/gl/candidates/motion/contour-eclipse.ts) and [its take](../src/gl/candidates/takes/contour-eclipse.json). Use `"file": "motion/contour-eclipse"` and `"export": "create"` with the appropriate ID. The factory passes a body profile and an [instrument](../src/gl/candidates/motion/instrument.ts) to [perform](../src/gl/candidates/motion/perform.ts). Build the object once, then set its pose and the two palm targets in the returned frame function. The rig solves the elbows after that function runs. Use the state's elapsed time for single gestures and the reduced-motion clock `g.t` for repeating actions. Include all eight descriptions to enable the guided playback and clickable rows.
+
+The discovery globs live in [roster.ts](../src/gl/candidates/roster.ts). Write the JSON first to reserve a card. Set `"pending": true` while drafting. In development, missing files, invalid JSON, failed imports and throwing factories or updates show **In progress**. Refresh after fixing a failed load. Finish syntax and type fixes before building. The studio build compiles every model.
 
 ## Contract and limits
 
@@ -128,10 +146,14 @@ node tools/shoot-hall.mjs .vite/hall.png lucius3
 node tools/contact-sheet.mjs .vite/references.png reference
 node tools/contact-sheet.mjs .vite/good-company.png "Good company"
 node tools/contact-sheet.mjs .vite/at-sirium.png "At Sirium"
+node tools/contact-sheet.mjs .vite/after-hours.png "After hours"
+node tools/verify-motion.mjs
 node tools/shoot.mjs .vite/day.png "sheet=fold"
 node tools/shoot.mjs .vite/night.png "sheet=fold&night=1"
 node tools/shoot.mjs .vite/gesture.png "sheet=fold&at=0.35"
 node tools/shoot.mjs .vite/far.png "solo=fold&mood=speaking&t=3.1&yaw=0.5&far=1" 900 900
 ```
 
-Inspect the resulting images. Check the transitions, both lights, the offered decision and the distance read. Run `npx tsc --noEmit`, `npm run build` and `npm run build:studio`. The public output in `dist/` must stay identical to v1. The studio goes to `.vite/studio/`. For release verification while 5199 is occupied, run `npx vite preview --host 127.0.0.1 --port 5211 --strictPort`, then `npm run verify:v1 -- http://127.0.0.1:5211/ --tour` in a second terminal with `CHROME_PATH` set.
+The motion check opens every completed model with an arrival description in Chromium. It checks canvas changes, gesture controls, original art where present, comparison playback and reduced motion. It leaves votes and notes untouched. Inspect the resulting images for clipping, both lights, the offered decision and the distance read.
+
+Run `npx tsc --noEmit`, `npm run build` and `npm run build:studio`. The public output in `dist/` must stay identical to v1. The studio goes to `.vite/studio/`. For release verification while 5199 is occupied, run `npx vite preview --host 127.0.0.1 --port 5211 --strictPort`, then `npm run verify:v1 -- http://127.0.0.1:5211/ --tour` in a second terminal with `CHROME_PATH` set.

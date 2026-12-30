@@ -1,0 +1,29 @@
+{
+  "name": "Armillary",
+  "idea": "He cradles a clockwork sky that folds into a single circle of gold.",
+  "states": {
+    "arriving": "Three tilted hoops appear in the space between his open palms.",
+    "idle": "Tiny stars glide along bronze meridians around a bright sun.",
+    "listening": "He lifts both hands and tips the hour marks toward you.",
+    "thinking": "The hoops rock through one another in a slow travelling wave.",
+    "speaking": "The sun swells on each accent and the inner hoops tilt apart.",
+    "needs-you": "He spreads his hands and holds three amber circles face on.",
+    "approved": "The hoops fold into one circle with a mint flash as the sun rises to its rim.",
+    "unbound": "He fades with his little sky and leaves the floor circle empty."
+  },
+  "id": "contour-armillary",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 5,
+  "family": "Contour",
+  "redo": "survey-contour",
+  "artStyle": "Hologram",
+  "file": "motion/contour-armillary",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.6,
+  "light": "#453729"
+}

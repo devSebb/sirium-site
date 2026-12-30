@@ -1,0 +1,29 @@
+{
+  "name": "Murmuration",
+  "idea": "A turn of her wrist conducts a spiral of folded gold birds around her body.",
+  "states": {
+    "arriving": "One bright bird rises over her palm and the rest unfold in its wake.",
+    "idle": "A loose spiral banks slowly from her knees to her raised hand.",
+    "listening": "The birds draw into a shallow crescent between her open hands.",
+    "thinking": "Two flights weave around each other in a climbing double helix.",
+    "speaking": "Each vocal accent lifts a ripple of wings across her chest.",
+    "needs-you": "She cups both palms under one amber bird as the flock fans out behind it.",
+    "approved": "A mint flash lifts the flock into a high wreath around her shoulders.",
+    "unbound": "The birds fold their wings and spiral down around her ankles."
+  },
+  "id": "baton-murmuration",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 3,
+  "family": "Baton",
+  "redo": "cadence-baton",
+  "artStyle": "Hologram",
+  "file": "motion/baton-murmuration",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.29,
+  "light": "#453729"
+}

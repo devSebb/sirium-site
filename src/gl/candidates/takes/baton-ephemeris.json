@@ -1,0 +1,29 @@
+{
+  "name": "Ephemeris",
+  "idea": "A cobalt conductor draws three long ellipses of gold with six small suns.",
+  "states": {
+    "arriving": "Six suns leave the baton one by one and settle onto luminous tracks.",
+    "idle": "The suns drift along three tilted ellipses from shin to shoulder.",
+    "listening": "He raises both hands and draws the paths into shallower arcs.",
+    "thinking": "A lateral stroke sends the pairs sweeping through staggered turns.",
+    "speaking": "Each stressed syllable flicks the baton and lifts the glowing suns.",
+    "needs-you": "He holds the amber tip over his open palm as all six suns pause.",
+    "approved": "One mint downbeat settles the suns into a broad gold belt.",
+    "unbound": "The wand drops and the tracks flatten around his ankles."
+  },
+  "id": "baton-ephemeris",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 9,
+  "family": "Baton",
+  "redo": "cadence-baton",
+  "artStyle": "Hologram",
+  "file": "motion/baton-ephemeris",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": -0.22,
+  "light": "#354061"
+}

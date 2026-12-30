@@ -1,0 +1,29 @@
+{
+  "name": "Palimpsest",
+  "idea": "A rotunda of bronze arches folds up from the gutter of her luminous vellum atlas.",
+  "states": {
+    "arriving": "The arcade rises on hinged piers as she brings the open atlas into view.",
+    "idle": "She cradles the atlas with its gilded dome partly open.",
+    "listening": "She lifts the book and the ribs spread into a high vault.",
+    "thinking": "The piers rock from page to page as the dome folds and opens.",
+    "speaking": "The ribs fan apart on each accent of her voice.",
+    "needs-you": "The hall leans to her offering hand and the dome tips its amber jewel toward you.",
+    "approved": "The dome flashes mint once and settles fully open on upright columns.",
+    "unbound": "The ribs fold together and the piers lay the arcade down across the vellum."
+  },
+  "id": "atrium-palimpsest",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 7,
+  "family": "Atrium",
+  "redo": "survey-atrium",
+  "artStyle": "Hologram",
+  "file": "motion/atrium-palimpsest",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.37,
+  "light": "#453729"
+}

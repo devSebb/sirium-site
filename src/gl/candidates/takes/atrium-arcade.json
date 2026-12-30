@@ -1,0 +1,29 @@
+{
+  "name": "Arcade",
+  "idea": "Arcade carries five brass portals around its waist, each lit by a single floating lamp.",
+  "states": {
+    "arriving": "Arcade brings a curved row of open vaults into the light.",
+    "idle": "Two palms cradle the level arcade as it rises and falls with each breath.",
+    "listening": "The outer gates lift and turn toward you as the lamps rise to the arch springs.",
+    "thinking": "A crest travels back and forth as each room in turn rises and advances.",
+    "speaking": "The gates step up toward the middle and lift on each syllable.",
+    "needs-you": "The right palm presents one portal with an amber lamp floating beyond its sill.",
+    "approved": "Mint flashes once along the vaults and the central gate settles above two lower tiers.",
+    "unbound": "Arcade lowers both hands and folds the arches down to their sills."
+  },
+  "id": "atrium-arcade",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 4,
+  "family": "Atrium",
+  "redo": "survey-atrium",
+  "artStyle": "Robot",
+  "file": "motion/atrium-arcade",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.22,
+  "light": "#746457"
+}

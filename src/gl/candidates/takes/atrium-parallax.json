@@ -1,0 +1,29 @@
+{
+  "name": "Parallax",
+  "idea": "Three glass floors reveal Sirium in section around a shaft of warm gold light.",
+  "states": {
+    "arriving": "He carries the little colonnade into view on both palms.",
+    "idle": "The floors hover just above their columns under a gold point of light.",
+    "listening": "He raises the hall and turns a glazed wing toward you.",
+    "thinking": "The galleries slide past each other as a light travels through the atrium.",
+    "speaking": "The illuminated floors lift and brighten with his voice.",
+    "needs-you": "He holds the middle gallery out to one side with an amber light at its arch.",
+    "approved": "The floors seat on their columns with one mint flash around the skylight.",
+    "unbound": "He carries the aligned hall away as its golden outlines fade."
+  },
+  "id": "atrium-parallax",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 1,
+  "family": "Atrium",
+  "redo": "survey-atrium",
+  "artStyle": "Hologram",
+  "file": "motion/atrium-parallax",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.3,
+  "light": "#453729"
+}

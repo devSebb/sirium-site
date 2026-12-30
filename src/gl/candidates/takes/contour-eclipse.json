@@ -1,0 +1,29 @@
+{
+  "name": "Eclipse",
+  "idea": "She guides a gold sun and a smoked glass moon around a tilted dial behind her shoulders.",
+  "states": {
+    "arriving": "A bronze hoop catches the light as her hands rise beneath its two lenses.",
+    "idle": "The sun and moon drift on opposite sides of the dial.",
+    "listening": "She lifts both hands as the moon swings closer to the rising sun.",
+    "thinking": "The moon slips between tracks and grazes the sun on each pass.",
+    "speaking": "The sun climbs and its halo widens on stressed syllables.",
+    "needs-you": "She holds an amber crescent above her open palm.",
+    "approved": "A single mint flare leaves a fine gold ring around the dark moon.",
+    "unbound": "The dial fades with her and leaves the floor circle empty."
+  },
+  "id": "contour-eclipse",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 2,
+  "family": "Contour",
+  "redo": "survey-contour",
+  "artStyle": "Hologram",
+  "file": "motion/contour-eclipse",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.12,
+  "light": "#453729"
+}

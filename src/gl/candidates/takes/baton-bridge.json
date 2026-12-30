@@ -1,0 +1,29 @@
+{
+  "name": "Bridge",
+  "idea": "Seven gold filaments carry three lights between bronze sockets on his open palms.",
+  "states": {
+    "arriving": "He draws his palms apart and lifts a wave of gold between them.",
+    "idle": "Three lights drift along a slow ripple as the outer strands twist around it.",
+    "listening": "He raises both hands and gathers the filaments into a tall, quiet arch.",
+    "thinking": "His palms seesaw as the strands wind and unwind around the travelling lights.",
+    "speaking": "Each syllable lifts the wave, fans the strings apart and draws the lights closer.",
+    "needs-you": "He offers a high amber arch with a larger light held at its crown.",
+    "approved": "A mint pulse runs through the harp as his hands draw it into a low, even span.",
+    "unbound": "The lights shrink and the wave flattens as his hands come together."
+  },
+  "id": "baton-bridge",
+  "date": "2026-12-29",
+  "batch": "After hours",
+  "order": 6,
+  "family": "Baton",
+  "redo": "cadence-baton",
+  "artStyle": "Robot",
+  "file": "motion/baton-bridge",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.1,
+  "light": "#746457"
+}
