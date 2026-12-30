@@ -1,4 +1,4 @@
-import { type BufferAttribute, DynamicDrawUsage, Group, Mesh, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { type BufferAttribute, DynamicDrawUsage, DoubleSide, Group, Mesh, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { finish, TONE } from '../kit';
 import { add, bell, cos, cut, limit, pi, piping, sin, type Section } from './form';
 import type { Finish } from './projection';
@@ -71,14 +71,18 @@ export function coat(parent: Group, style: Cut, slim: boolean, mat: Fabric) {
     for(const side of [-1,1]) trace([0,0,0,0,0,0,0,.26,.48,.57,.52,.63].map(x=>x*side).concat(0));
   }
   if(high) {
+    const lining = mat.cloth.clone();
+    lining.side = DoubleSide;
+    if ('uniforms' in lining && 'uniforms' in mat.cloth) lining.uniforms = mat.cloth.uniforms;
     add(parent,cut([[1.423,.09,.095,-.008],[1.475,.086,.087,-.018],[1.52,.095,.095,-.018],
-      [1.527,.096,.096,-.018]],(p,a)=>p.y-=.068*bell((cos(a)-1)/.24)),mat.cloth);
+      [1.527,.096,.096,-.018]],(p,a)=>p.y-=.068*bell((cos(a)-1)/.24)),lining);
     add(parent,cut([[1.523,.097,.097,-.018],[1.528,.097,.097,-.018]],
       (p,a)=>p.y-=.068*bell((cos(a)-1)/.24)),mat.hem);
   }else{
     add(parent,cut([[1.445,.081,.07,-.017],[1.478,.07,.07,-.019],[1.493,.068,.068,-.019]]),mat.dark);
   }
-  add(parent,cut([[1.426,.069,.061,-.019],[1.501,.049,.053,-.019],[1.562,.05,.056,-.012],[1.6,.046,.05,-.014]]),mat.skin);
+  add(parent,cut([[1.426,.084,.067,-.019],[1.46,.062,.06,-.022],[1.505,.047,.05,-.027],
+    [1.553,.048,.052,-.023],[1.601,.058,.065,-.023]]),mat.skin);
   return body;
 }
 

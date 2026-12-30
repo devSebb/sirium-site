@@ -3,18 +3,17 @@ import { glow, TONE, type Candidate, type Mood } from '../kit';
 import { cos, limit, sin } from './form';
 import { ring, type Gesture, type Instrument } from './instrument';
 import { nightEdge, projection, type Surface } from './projection';
-import { machine, portrait, type Hair } from './portrait';
+import { machine, portrait, type Sitter } from './portrait';
 import { arm, coat, leg, wardrobe, type Cut } from './tailor';
 
 type Anchor = 'palm' | 'rail' | 'table' | 'orbit';
 interface Design {
   cut: Cut;
-  hair: Hair;
+  sitter: Sitter;
   finish: Surface;
   anchor: Anchor;
   spacing?: number;
   slim?: boolean;
-  glasses?: boolean;
   stride?: number;
   lean?: number;
   hip?: boolean;
@@ -24,8 +23,8 @@ interface Design {
 /** Movement studies use one skeleton and lighting language, with the two palms
  * constrained by the design's independent moving assembly. */
 export function perform(design: Design, instrument: Instrument): Candidate {
-  const {hair,cut,anchor,slim=false,glasses=false,spacing=.019,lean=0,hip=false} = design;
-  const robot=machine(hair);
+  const {sitter,cut,anchor,slim=false,spacing=.019,lean=0,hip=false} = design;
+  const robot=machine(sitter);
   const root=new Group(), figure=new Group(), body=new Group(), head=new Group(), prop=new Group();
   root.add(figure);
   figure.add(body);
@@ -33,8 +32,9 @@ export function perform(design: Design, instrument: Instrument): Candidate {
   const m=projection(design.finish,spacing);
   const tailor=wardrobe(cut,robot,m);
   coat(body,cut,slim,tailor);
-  head.position.set(0,1.506,-.008);
-  const indicator=portrait(head,hair,glasses,slim,m);
+  head.position.set(0,robot ? 1.506 : 1.499,-.008);
+  if (sitter === 'arcade') head.scale.x = .92;
+  const animateHead = portrait(head, sitter, m);
   const rightArm=arm(body,1,robot,slim,tailor), leftArm=arm(body,-1,robot,slim,tailor);
   const rightLeg=leg(figure,1,slim,tailor), leftLeg=leg(figure,-1,slim,tailor);
   // The hall can attach and scale the actor after its first update. Resolve the
@@ -65,6 +65,12 @@ export function perform(design: Design, instrument: Instrument): Candidate {
   const held=anchor==='palm'||anchor==='rail';
   const stride=design.stride??.068;
   const scale=design.scale??.989;
+  // Idle eye lines from the original drawings. A turn to listen still wins.
+  const bearing: Partial<Record<Sitter, number>> = {
+    atrium: -.98, baton: .64, folio: .35, armillary: -.31, ephemeris: .79,
+    palimpsest: -.16, index: .22, parallax: -.91, murmuration: .43,
+  };
+  const restingYaw = bearing[sitter] ?? (held ? .54 : table ? -.73 : .31);
 
   return {root,update(f){
     const w=f.weight, wait=w['needs-you'], away=w.unbound;
@@ -124,8 +130,8 @@ export function perform(design: Design, instrument: Instrument): Candidate {
     pose.t=t;
     pose.phase=phase;
     pose.voice=voice;
-    pose.yaw=(held?.54:table?-.73:.31)+.062*sin(t*.71)+.13*w.thinking;
-    pose.pitch=.045+.34*w.thinking+.045*wait+.25*key*w.approved;
+    pose.yaw=restingYaw+.062*sin(t*.71)+.13*w.thinking;
+    pose.pitch=.045+(sitter==='atrium'?-.13:sitter==='folio'?-.09:0)*w.idle+.34*w.thinking+.045*wait+.25*key*w.approved;
     play(pose);
     if (table) {
       // Advance both wrists with the brief. At rest it returns close to the waist.
@@ -139,10 +145,7 @@ export function perform(design: Design, instrument: Instrument): Candidate {
     const yaw=pose.yaw*(1-.93*w.listening-.52*w.speaking-.61*w.thinking)+turn*f.look.yaw;
     head.rotation.set(pose.pitch+f.look.pitch*turn+.055*w.listening-.047*voice,
       yaw,.022*breath-.102*w.listening-.063*wait,'YXZ');
-    if(indicator){
-      indicator.scale.set(.0028,.018+.036*voice+.016*w.listening,.003);
-      indicator.position.y=.114+.041*w.listening+.01*voice;
-    }
+    animateHead?.(pose);
     prop.visible=present>.48;
     prop.scale.multiplyScalar(Math.max(.00001,MathUtils.smoothstep(present,.48,.79)));
     rightArm(right);

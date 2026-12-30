@@ -33,6 +33,6 @@ export const instrument:Instrument = root=>{
 };
 
 export const create = () => perform({
-  cut: 'mantle', hair: 'wave', finish: 'slice', anchor: 'palm',
+  cut: 'mantle', sitter: 'survey', finish: 'slice', anchor: 'palm',
   spacing: 0.026, hip: true,
 }, instrument);

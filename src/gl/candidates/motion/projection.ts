@@ -44,6 +44,7 @@ export function projection(surface: Surface, pitch: number) {
           vec3 p = positionW;
           if(p.y>top)discard;
           vec3 n=normalize(viewN), v=normalize(eye);
+          if (!gl_FrontFacing) n = -n;
           float facing=clamp(dot(n,v),0.,1.);
           float fres=pow(1.-facing,2.3);
           float soft=pow(1.-facing,.68);
@@ -67,6 +68,7 @@ export function projection(surface: Surface, pitch: number) {
           if (density==0.) c=edge*1.3;
           c+=vec3(1.,.82,.54)*exp(-abs(top-p.y)*68.)*2.;
           c+=mix(vec3(.009,.006,.008),vec3(.009,.013,.052),deep);
+          if (!gl_FrontFacing) c *= .57;
           gl_FragColor=vec4(c*(1.-.15*dusk),1.);
           #include <colorspace_fragment>
         }`,

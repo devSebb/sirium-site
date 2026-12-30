@@ -92,6 +92,6 @@ export const instrument: Instrument = root => {
 };
 
 export const create = () => perform({
-  cut: 'split', hair: 'lens', finish: 'slice', anchor: 'table',
+  cut: 'split', sitter: 'bridge', finish: 'slice', anchor: 'table',
   spacing: 0.022, stride: 0.09,
 }, instrument);
