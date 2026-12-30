@@ -18,7 +18,8 @@ export function portrait(head: Group, id: Sitter, m: Finish): ((g: Gesture) => v
   const pen = new Engraving();
   const bust = sculpt(id,pen);
   coiffure(id,bust,pen);
-  const mode = id === 'baton' || id === 'iris' ? 1 : id === 'folio' || id === 'palimpsest' ? 2 :
+  // 0 section, 1 fluting, 2 stipple, 3 glass, 4 continuous contours, 5 close crop.
+  const mode = id === 'contour' ? 4 : id === 'atrium' ? 5 : id === 'baton' || id === 'iris' ? 1 : id === 'folio' || id === 'palimpsest' ? 2 :
     id === 'index' || id === 'murmuration' ? 3 : 0;
   const action = pen.mount(head, m, mode, id === 'eclipse');
   return g => {

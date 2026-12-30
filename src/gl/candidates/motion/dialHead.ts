@@ -131,13 +131,13 @@ export function dialHead(head: Group, m: Finish): (g: Gesture) => void {
 
   function tune(listening: number, thinking: number, drift: number, voice: number) {
     grille.morphTargetInfluences![0] = .88*listening + (.28 + .16*drift)*thinking + .65*voice;
-    const focus = .125 - .065*listening + (.32*drift - .19)*thinking;
-    const width = .079 + .021*listening + .049*voice;
+    const focus = .088 - .065*listening + (.32*drift - .19)*thinking;
+    const width = .056 + .021*listening + .049*voice;
     map.repeat.set(.1/width, .5);
     map.offset.set(.5 - focus*map.repeat.x, .5);
     const power = 1 + .22*listening + .13*thinking + .86*voice;
     lamp.emissiveIntensity = 4.5*power;
-    gold.emissiveIntensity = (1.47 - .44*m.shared.dusk.value)*power;
+    gold.emissiveIntensity = (2.62 - .84*m.shared.dusk.value)*power;
   }
   tune(0,0,0,0);
   return g => {

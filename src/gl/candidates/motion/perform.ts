@@ -29,10 +29,12 @@ export function perform(design: Design, instrument: Instrument): Candidate {
   root.add(figure);
   figure.add(body);
   body.add(head,prop);
-  const m=projection(design.finish,spacing);
+  const m=projection(design.finish,spacing,sitter==='contour'?.39:sitter==='folio'?.54:sitter==='concourse'?.57:1);
   const tailor=wardrobe(cut,robot,m);
   coat(body,cut,slim,tailor);
-  head.position.set(0,robot ? 1.506 : 1.499,-.008);
+  head.position.set(0,robot ? 1.506 : 1.499,robot ? -.008 : .003);
+  if (sitter === 'dial') head.scale.set(1.05,.913,1.035);
+  if (!robot) head.scale.set(.987,.97,.982);
   if (sitter === 'arcade') head.scale.x = .92;
   const animateHead = portrait(head, sitter, m);
   const rightArm=arm(body,1,robot,slim,tailor), leftArm=arm(body,-1,robot,slim,tailor);
@@ -67,7 +69,7 @@ export function perform(design: Design, instrument: Instrument): Candidate {
   const scale=design.scale??.989;
   // Idle eye lines from the original drawings. A turn to listen still wins.
   const bearing: Partial<Record<Sitter, number>> = {
-    atrium: -.98, baton: .64, folio: .35, armillary: -.31, ephemeris: .79,
+    atrium: -1.19, baton: .73, folio: .57, contour: .89, dial: .32, survey: .91, concourse: .51, armillary: -.31, ephemeris: .79,
     palimpsest: -.16, index: .22, parallax: -.91, murmuration: .43,
   };
   const restingYaw = bearing[sitter] ?? (held ? .54 : table ? -.73 : .31);
@@ -131,7 +133,8 @@ export function perform(design: Design, instrument: Instrument): Candidate {
     pose.phase=phase;
     pose.voice=voice;
     pose.yaw=restingYaw+.062*sin(t*.71)+.13*w.thinking;
-    pose.pitch=.045+(sitter==='atrium'?-.13:sitter==='folio'?-.09:0)*w.idle+.34*w.thinking+.045*wait+.25*key*w.approved;
+    const tilt = sitter==='atrium'?-.18:sitter==='folio'?-.11:sitter==='baton'?.14:sitter==='survey'?-.145:sitter==='contour'?-.065:0;
+    pose.pitch=.045+tilt*w.idle+.34*w.thinking+.045*wait+.25*key*w.approved;
     play(pose);
     if (table) {
       // Advance both wrists with the brief. At rest it returns close to the waist.

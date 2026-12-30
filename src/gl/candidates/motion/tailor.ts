@@ -1,13 +1,15 @@
-import { type BufferAttribute, DynamicDrawUsage, DoubleSide, Group, Mesh, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { BufferGeometry, Float32BufferAttribute, type BufferAttribute, DynamicDrawUsage, DoubleSide, Group, Mesh, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { finish, TONE } from '../kit';
 import { add, bell, cos, cut, limit, pi, piping, sin, type Section } from './form';
 import type { Finish } from './projection';
 
 export type Cut = 'mantle' | 'coat' | 'tunic' | 'blazer' | 'shirt' | 'split' | 'cape' | 'pleat';
 export function wardrobe(style:Cut, robot:boolean, m:Finish) {
-  const fabric = style==='tunic'?0x543627:style==='blazer'?0xb5895a:0x212f42;
+  const fabric = style==='tunic'?0x391f18:style==='blazer'?0xb5895a:0x212f42;
+  const cloth=robot?finish(fabric,.8,.06,fabric,.18):m.cloth;
+  if (style==='tunic') cloth.userData.knit=true;
   return {
-    cloth:robot?finish(fabric,.8,.06,fabric,.18):m.cloth,
+    cloth,
     dark:robot?finish(0x44362f,.76,.06,0x59443c,.28):m.hair,
     hem:robot?finish(TONE.brass,.25,.64,0xffbc6b,.25):m.hem,
     skin:robot?finish(0xc0b299,.32,.74,TONE.brass,.18):m.face,
@@ -16,10 +18,57 @@ export function wardrobe(style:Cut, robot:boolean, m:Finish) {
 }
 type Fabric=ReturnType<typeof wardrobe>;
 
+/** A folded front panel follows the cut of the chest at its outside edge.
+ * The inside edge lifts away, with a narrow turned return at the crease. */
+function lapel(parent:Group, side:number, coat:BufferGeometry, mat:Fabric, slim:boolean, shirt:boolean) {
+  const rows=shirt?9:30, cols=12;
+  const positions:number[]=[], index:number[]=[], selvedge:number[][]=[];
+  const surface=coat.getAttribute('position');
+  const p=new Vector3(), other=new Vector3();
+  for(let j=0;j<=rows;j++){
+    const t=j/rows;
+    const row=shirt?35+j:14+j;
+    const bend=limit((row-27)/17);
+    const seam = shirt ? .035 + .46*bend : .095 + .47*t*t;
+    const breadth = (shirt?.34:.41) * (.025+.975*sin(pi*t)**.61);
+    for(let i=0;i<=cols;i++){
+      const u=i/cols, a=side*(seam+u*breadth);
+      const k=(1+a/(2*pi))*80, s=Math.floor(k);
+      p.fromBufferAttribute(surface,row*80+s%80);
+      other.fromBufferAttribute(surface,row*80+(s+1)%80);
+      p.lerp(other,k-s);
+      const roll = .5+.5*cos(u*pi);
+      const height = (.004+.013*sin(pi*u)+.009*roll)*sin(pi*t)**.52;
+      p.z+=height*cos(a)+.001;
+      p.x+=height*sin(a);
+      p.y+=height*bend;
+      if (shirt) {
+        p.x+=side*.009*u*sin(pi*t);
+        p.y-=.018*u*sin(pi*t);
+      }
+      if (i===0 || (shirt && i===cols)) {
+        if (i===0) selvedge.push(p.toArray());
+        else selvedge.unshift(p.toArray());
+      }
+      positions.push(p.x,p.y,p.z);
+      if (i===cols || j===rows) continue;
+      const v=j*(cols+1)+i;
+      const [left,right]=side>0?[v,v+1]:[v+1,v];
+      index.push(left,right,right+cols+1,left,right+cols+1,left+cols+1);
+    }
+  }
+  const flap=new BufferGeometry();
+  flap.setAttribute('position',new Float32BufferAttribute(positions,3));
+  flap.setIndex(index);
+  flap.computeVertexNormals();
+  add(parent,flap,mat.cloth);
+  piping(parent,mat.hem,slim?.0012:.0015,...selvedge);
+}
+
 export function coat(parent: Group, style: Cut, slim: boolean, mat: Fabric) {
   const long=['coat','mantle','pleat','cape','split'].includes(style);
   const wrap=style==='mantle'||style==='coat';
-  const high=wrap||style==='tunic'||style==='cape';
+  const high=style==='cape';
   const hem = !long ? (style==='tunic'?.825:.853) : style==='split'?.51:style==='cape'?.205:.32;
   const width = !long ? (style==='tunic'?.171:.184) : style==='mantle'?.282:style==='cape'?.316:.248;
   const back = style==='mantle'?.105:style==='cape'?.15:long?.05:0;
@@ -30,8 +79,8 @@ export function coat(parent: Group, style: Cut, slim: boolean, mat: Fabric) {
     [hem+(.931-hem)*.48,(width+.191)/2,.142+back*.31,-back*.43],
     [.927,.185,.145,-.007],[1.027,.153,.112,-.009],[1.092,waist,.101,-.009],
     [1.176,waist+.009,.111,-.002],[1.29,shoulder*.87,.128,.006],
-    [1.383,shoulder,.111,0],[1.43,shoulder-.007,.087,-.014],
-    [1.453,.148,.08,-.019],[1.487,.067,.063,-.021],[1.49,.012,.012,-.017],
+    [1.383,shoulder+.016,.111,0],[1.42,shoulder+.006,.092,-.01],
+    [1.446,shoulder-.026,.081,-.013],[1.481,.067,.061,-.015],[1.486,.012,.012,-.017],
   ];
   const pleats=style==='pleat'?22:style==='cape'?11:7;
   const geometry=cut(rows,(p,a)=>{
@@ -53,7 +102,7 @@ export function coat(parent: Group, style: Cut, slim: boolean, mat: Fabric) {
   function trace(angles: number[]) {
     const pts:number[][]=[];
     const point=new Vector3();
-    for(let row=angles.length===12?0:24;row<=44;row++) {
+    for(let row=angles.length===12||wrap?0:24;row<=(wrap?32:44);row++) {
       const k=row/4, i=Math.floor(k);
       const a=angles[i]+((angles[i+1]??angles[i])-angles[i])*(k-i);
       const index=(a/(2*pi)+2)*80;
@@ -63,14 +112,65 @@ export function coat(parent: Group, style: Cut, slim: boolean, mat: Fabric) {
       point.lerp(new Vector3().fromBufferAttribute(pos,row*80+(start+1)%80),index-start);
       pts.push([point.x,point.y,point.z+.002]);
     }
-    piping(parent,mat.hem,.0022,...pts);
+    piping(parent,mat.hem,.00142,...pts);
   }
-  if (wrap) trace([-.79,-.79,-.65,-.48,-.42,-.35,-.19,.18,.45,.57,.63,.65]);
-  else if (style!=='shirt') trace(new Array(12).fill(style==='tunic'?-.17:0));
-  if (style==='blazer'||style==='split'||style==='pleat'){
-    for(const side of [-1,1]) trace([0,0,0,0,0,0,0,.26,.48,.57,.52,.63].map(x=>x*side).concat(0));
+  if (wrap) trace([-.79,-.79,-.65,-.48,-.42,-.35,-.25,-.172,.015]);
+  if (style==='split'||style==='blazer'||style==='pleat'||style==='shirt') {
+    for (const side of [-1,1]) lapel(parent,side,geometry,mat,slim,style==='shirt');
   }
-  if(high) {
+  if (style==='shirt') {
+    trace(new Array(12).fill(0));
+    piping(parent,mat.hem,.001,[.056,1.325,.123],[.1,1.319,.099],[.142,1.314,.078]);
+    for (const y of [1.172,1.252,1.33]) {
+      const button=add(parent,new SphereGeometry(.0058,12,8),mat.hem,0,y,y>1.2?.133:.118);
+      button.scale.z=.48;
+    }
+  }
+  if (wrap || style==='shirt') {
+    // An open, bias-cut stand. The two ends fold forward at the throat and
+    // separate below the ear. No ring passes in front of the neck.
+    const stand = style==='mantle', shirt = style==='shirt';
+    const lining = mat.cloth.clone();
+    lining.side = DoubleSide;
+    if ('uniforms' in lining && 'uniforms' in mat.cloth) lining.uniforms = mat.cloth.uniforms;
+    const field: number[] = [], indices: number[] = [], top: number[][] = [];
+    const cols = 72, rows = 15;
+    for(let j=0; j<=rows; j++) {
+      const v=j/rows;
+      const gap=(shirt?.09:.12)+v*(stand?.63:.55);
+      for(let i=0;i<=cols;i++) {
+        const a=gap+(2*pi-2*gap)*i/cols;
+        const chest=Math.max(0,cos(a))**3;
+        const radius=(shirt?.077:.085)+(stand?.023:.012)*v*v;
+        const x=sin(a)*radius-(shirt?0:.009)*chest*(1-v);
+        const z=-.018+cos(a)*(radius+.007) + chest*.056*(1-v)**2;
+        const y=1.452 + (stand?.088:shirt?.041:.054)*v - chest*(1-v)*.056 - .015*cos(a);
+        field.push(x,y,z);
+        if (j===rows) top.push([x,y,z]);
+        if (i===cols || j===rows) continue;
+        const k=j*(cols+1)+i;
+        indices.push(k,k+1,k+cols+2, k,k+cols+2,k+cols+1);
+      }
+    }
+    const band = new BufferGeometry();
+    band.setAttribute('position',new Float32BufferAttribute(field,3));
+    band.setIndex(indices);
+    band.computeVertexNormals();
+    add(parent,band,lining);
+    piping(parent,mat.hem,.00138,...top);
+    for (const i of [0,cols]) {
+      const edge:number[][]=[];
+      for(let j=0;j<=rows;j++){
+        const k=(j*(cols+1)+i)*3;
+        edge.push(field.slice(k,k+3));
+      }
+      if (!shirt && i===0) edge[0]=[.003,1.383,.113];
+      piping(parent,mat.hem,i===0?.00185:.001,...edge);
+    }
+  } else if (style==='tunic') {
+    add(parent,cut([[1.412,.14,.088,-.015],[1.466,.081,.068,-.019],[1.5,.064,.063,-.018],
+      [1.528,.059,.061,-.017]],(p,a)=>{p.x*=1+.012*cos(64*a);p.z*=1+.012*cos(64*a);},160,4),mat.cloth);
+  } else if(high) {
     const lining = mat.cloth.clone();
     lining.side = DoubleSide;
     if ('uniforms' in lining && 'uniforms' in mat.cloth) lining.uniforms = mat.cloth.uniforms;
@@ -79,10 +179,18 @@ export function coat(parent: Group, style: Cut, slim: boolean, mat: Fabric) {
     add(parent,cut([[1.523,.097,.097,-.018],[1.528,.097,.097,-.018]],
       (p,a)=>p.y-=.068*bell((cos(a)-1)/.24)),mat.hem);
   }else{
-    add(parent,cut([[1.445,.081,.07,-.017],[1.478,.07,.07,-.019],[1.493,.068,.068,-.019]]),mat.dark);
+    add(parent,cut([[1.433,.082,.078,-.015],[1.463,.075,.073,-.014],[1.478,.063,.062,-.012]],
+      (p,a)=>p.y-=.014*Math.max(0,cos(a))**2),mat.cloth);
   }
-  add(parent,cut([[1.426,.084,.067,-.019],[1.46,.062,.06,-.022],[1.505,.047,.05,-.027],
-    [1.553,.048,.052,-.023],[1.601,.058,.065,-.023]]),mat.skin);
+  const widthFactor=slim?.87:style==='mantle'?1.08:.98;
+  add(parent,cut([[1.417,.13,.076,-.016],[1.453,.092,.065,-.023],[1.488,.062,.058,-.022],
+    [1.519,.053,.055,-.014],[1.558,.051,.049,-.008],[1.58,.049,.046,-.003],
+    [1.601,.034,.031,.003]],(p,a,v)=>{
+    // The two sternomastoid ridges angle back from the clavicles.
+    const muscle=bell((Math.abs(Math.atan2(sin(a),cos(a)))-.3-1.5*v)/.27);
+    p.x*=widthFactor*(1+.068*muscle);
+    p.z+=.004*muscle;
+  },56,5),style==='tunic'?mat.cloth:mat.skin);
   return body;
 }
 
@@ -100,7 +208,7 @@ function link(mesh:Mesh, start:Vector3, end:Vector3) {
 /** Palm centre is pinned to a moving task, so a book stays on both hands while the
  * shoulders breathe. Use a two-bone solve with a down-and-out elbow pole. */
 export function arm(parent:Group,side:number,robot:boolean,slim:boolean,mat:Fabric) {
-  const shoulder=new Vector3(side*(slim?.153:.173),1.39,-.012);
+  const shoulder=new Vector3(side*(slim?.151:.171),1.39,-.012);
   const sleeve=add(parent,cut([[-.155,0,0],[-.091,.042,.047],[0,.06,.066],[.24,.064,.065],
     [.57,.055,.057],[.84,.051,.052],[.97,.048,.053],[1.07,.039,.042],[1.1,0,0]],
     (p,a)=>p.x*=1+.03*bell((p.y-.9)/.18)*cos(60*p.y+a*2),24),mat.cloth);

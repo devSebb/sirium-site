@@ -1,11 +1,12 @@
 import { BufferGeometry, CatmullRomCurve3, DoubleSide, Float32BufferAttribute, Mesh,
   ShaderMaterial, Vector3, type Group } from 'three';
+import { exposure, radiance } from './radiance';
 import type { Finish } from './projection';
 import { pi, sin, cos } from './form';
 
 export type Point = [number, number, number];
 type Sheet = (u: number, v: number) => Point;
-export const Skin = 0, Hair = 1, Ink = 2, Gold = 3, Shade = 4, Enamel = 5, Light = 6, Bronze = 7;
+export const Skin = 0, Hair = 1, Gold = 2, Shade = 3, Enamel = 4, Light = 5, Inlay = 6;
 
 /** A portrait is a single etched surface, including all of its fine strokes.
  * The sculptor's coordinates are millimetres relative to the neck pivot. */
@@ -27,7 +28,7 @@ export class Engraving {
       for (let i = 0; i < count; i++) {
         const u = i / cols;
         const [x, y, z] = draw(u, v);
-        this.positions.push(x * .001, (y - (this.stretch-1)*Math.max(0,138-y)) * .001, z * .001);
+        this.positions.push(x * .001, (y - (this.stretch-1)*Math.max(0,138-y)) * .001, (z < 0 ? z*.806 : z) * .001);
         this.uv.push(u, v);
         this.pattern.push(kind, grooves, this.motion);
         if (j === rows || i === cols) continue;
@@ -73,6 +74,7 @@ export class Engraving {
     geo.setAttribute('pattern', new Float32BufferAttribute(this.pattern, 3));
     geo.setIndex(this.index);
     geo.computeVertexNormals();
+    exposure(geo);
     const action = { value: 0 };
     const mat = new ShaderMaterial({
       side: DoubleSide,
@@ -81,9 +83,10 @@ export class Engraving {
         uniform mat4 toRig;
         uniform float clock, action, voice;
         attribute vec3 pattern;
+        attribute float exposure;
         varying vec2 grainUV, code;
         varying vec3 local, normalV, eye;
-        varying float level;
+        varying float level, sky;
         void main() {
           vec3 q = position;
           float layer = pattern.z;
@@ -100,6 +103,7 @@ export class Engraving {
           level = (toRig * modelMatrix * vec4(q, 1.)).y;
           grainUV = uv;
           code = pattern.xy;
+          sky = exposure;
           normalV = normalMatrix * normal;
           eye = -p.xyz;
           gl_Position = projectionMatrix * p;
@@ -107,14 +111,15 @@ export class Engraving {
       fragmentShader: `
         varying vec2 grainUV, code;
         varying vec3 local, normalV, eye;
-        varying float level;
+        varying float level, sky;
         uniform float top, clock, dusk, voice, mode, deep, lunar;
         uniform vec3 gold, body;
         float engraving(float s) {
           float fw = max(.001, fwidth(s));
           float t = abs(fract(s + .5) - .5);
-          float stroke = 1. - smoothstep(.015, .095 + fw*.46, t);
-          return mix(stroke, .09, smoothstep(.24,.82,fw));
+          float spread = sqrt(.0042 + .21*fw*fw);
+          float core = .065/spread * exp(-t*t/(spread*spread));
+          return mix(core + .19*exp(-t*t*23.), .18, smoothstep(.22,.74,fw));
         }
         float dust(vec2 cell) {
           vec3 q = fract(vec3(cell.xyx) * vec3(.1031,.1030,.0973));
@@ -127,46 +132,83 @@ export class Engraving {
           if (dot(n,view) < 0.) n = -n;
           float kind = code.x;
           float facing = clamp(dot(n, view), 0., 1.);
-          float rim = pow(1.-facing, 2.4);
-          float grazing = pow(1.-facing, .71);
-          float sun = max(0., dot(n, normalize(vec3(-.62,.74,.37))));
-          float bounce = max(0., dot(n, normalize(vec3(.72,.2,.16))));
-          float satin = pow(max(0.,dot(n, normalize(vec3(-.48,.58,.65)))), 15.);
-          vec3 straw = mix(gold, vec3(1.,.84,.51), .46);
-          vec3 pearl = vec3(1.,.89,.65);
-          vec3 tint = mix(mix(gold, vec3(1.,.37,.085), .44), mix(body, vec3(.49,.52,1.),.44), deep);
-          vec3 glint = mix(straw, vec3(.68,.79,1.), deep*.67);
-          vec3 dark = mix(vec3(.028,.009,.003), vec3(.009,.015,.056), deep);
-          // A section follows cheek and brow relief and turns with the sitter.
-          float line = engraving((p.y + .105*p.z + .016*p.x + .7*sin(p.z*.09)) / 5.4);
-          float pin = 0.;
-          if (mode == 1.) line = engraving((p.x + .145*p.z + 2.6*sin(.041*p.y+.012*p.x))/4.);
+          float rim = pow(1.-facing, 3.6);
+          float grazing = pow(1.-facing, .81);
+          float sun = max(0.,dot(n,normalize(vec3(-.74,.68,.08))));
+          float bounce = max(0.,dot(n,normalize(vec3(.89,.22,-.19))));
+          float satin = pow(max(0.,dot(n,normalize(vec3(-.57,.68,.49)))),14.);
+          vec3 straw = vec3(1.,.61,.205);
+          vec3 pearl = vec3(1.,.87,.56);
+          vec3 tint = mix(mix(gold,vec3(1.,.29,.042),.76),mix(body,vec3(.38,.42,1.),.47),deep);
+          vec3 glint = mix(straw, vec3(.69,.8,1.),deep*.78);
+          vec3 dark = mix(vec3(.025,.006,.001), vec3(.009,.015,.056),deep);
+          float access = smoothstep(.21,1.,sky);
+          float occlusion = .61+.39*access;
+          // Shape the thin section through the actual relief of the face.
+          float line = engraving((p.y + .113*p.z + .022*p.x + .77*sin(p.z*.078)) / 6.8);
+          if (mode == 1.) line = engraving((p.x + .31*p.z + 3.1*sin(.037*p.y+.016*p.x))/4.85);
           if (mode == 2.) {
-            vec2 cell = grainUV * vec2(145.,69.);
+            vec2 cell = grainUV * vec2(93.,48.);
             float r = dust(floor(cell));
-            float dist = length(fract(cell) - .28 - .43*vec2(r, fract(31.*r)));
-            pin = (1.-smoothstep(.045,.18,dist)) * (.25 + 1.55*r);
-            line = .17*line + mix(pin,.06,smoothstep(.3,.82,fwidth(cell.y)));
+            float dist = length(fract(cell) - .26 - .49*vec2(r, fract(31.*r)));
+            float pin = (1.-smoothstep(.032,.19,dist))*(.36+4.4*r*r);
+            line = .028*line + mix(pin,.065,smoothstep(.23,.83,fwidth(cell.y)));
           }
-          if (mode == 3.) line *= .065;
-          float mouth = exp(-pow(abs(p.y-66.)/30.,2.)-pow(abs(p.x)/42.,2.));
-          line *= (1.-.79*mouth);
-          float edge = (.27*grazing + .96*rim);
+          if (mode == 3.) line = 0.;
+          vec2 socket = vec2(abs(p.x)-32.,p.y-133.)/vec2(20.,9.);
+          vec2 lips = vec2(p.x,p.y-70.)/vec2(24.,12.);
+          float features = max(exp(-dot(socket,socket)),exp(-dot(lips,lips)))*smoothstep(37.,68.,p.z);
           float halo = .32 + .14*sin(.63*clock + .021*p.x + .033*p.y);
-          vec3 c = dark + tint*(.029+.335*sun+.074*bounce);
-          c += glint*(.093*satin + .059*bounce + .81*line*(.34+.59*sun) + .82*edge);
+          float edge = .175*grazing + 1.73*rim;
+          float tissue = .079 + .27*sun*sun + .15*bounce + .056*satin;
+          vec3 c = dark + tint*tissue;
+          c += glint*(.05*satin + .12*sun*sun*sun + .04*bounce + edge);
+          c += glint*line*(.16+.21*sun+.15*bounce+.27*grazing)*(1.-.56*features);
+          c *= occlusion * (1.-.17*features);
+          c += pearl*(.4+.6*access)*pow(1.-facing,12.);
+          if (mode==4.) c *= .53;
+          if (mode==5.) c *= vec3(1.46,1.16,.78);
+          if (mode==2.) c = c*.57 + glint*line*.32;
           if(kind > .5 && kind < 1.5) {
-            float grain = engraving(grainUV.x*code.y + .25*sin(grainUV.y*9. + grainUV.x*5.));
-            c = dark*.62 + tint*(.039+.18*sun+.07*bounce);
-            c += glint*(.15*satin + .04*bounce + .51*edge + grain*(.13+.37*sun+.29*grazing));
-            c += straw*.09*pow(1.-abs(2.*grainUV.y-1.),2.);
+            // Follow the sweep of the lock. Keep the broad silk reflection
+            // separate from the fine, irregular fibres within it.
+            float u = grainUV.x*code.y, v = grainUV.y;
+            float path = u + .16*sin(6.*v+1.4*u) + .08*sin(v*11.-u*2.4);
+            float fibres = engraving(1.62*path) + .39*engraving(3.5*path+.26*sin(u*4.));
+            float strand = .66+.34*sin(4.31*u+v*1.8);
+            float gloss = pow(max(0.,dot(n,normalize(vec3(-.56,.82,.19)))),7.);
+            float tip = 1.-smoothstep(.6,1.,abs(2.*v-1.));
+            float lift = smoothstep(96.,260.,p.y);
+            float sweep = .22+.78*pow(.5+.5*sin(.089*p.y+.023*p.x+.032*p.z),2.);
+            float fire = .32*gloss + .41*rim + .14*sun*sun + .045*bounce;
+            vec3 hair = dark + tint*(.057+.19*lift+.17*sun+.10*bounce);
+            hair += glint*(fire + fibres*strand*(.12+.32*sun+.16*grazing+.27*gloss)*(.41+.59*tip));
+            hair *= (.14+.86*occlusion)*(.53+.47*lift);
+            hair += glint*sweep*pow(lift,3.)*(.14+.34*fibres);
+            if(mode==3.) hair = mix(c*.77,hair*.62,.39)+glint*.11*gloss;
+            if(mode==1.) {
+              float crest = smoothstep(130.,260.,p.y);
+              hair+=glint*(.21+.71*fibres)*crest*crest;
+            }
+            if(mode==4.) hair = mix(c, hair*.56, .1+.54*smoothstep(150.,230.,p.y));
+            if(mode==5.) {
+              float crop = smoothstep(130.,223.,p.y+11.*sin(.062*p.x));
+              hair = mix(c, hair*vec3(1.17,.99,.72),.15+.77*crop);
+            }
+            if(mode==2.) hair = c*.79 + glint*line*.23;
+            if(mode==1. || mode==0.) hair += glint*(.12*lift + .19*fibres)*lift;
+            c = hair;
           }
-          if(kind > 1.5 && kind < 2.5) c = dark*.62 + tint*(.009+.02*sun+.071*rim);
-          if(kind > 2.5 && kind < 3.5) c = straw*(.52+.63*sun+.7*rim+.33*satin);
-          if(kind > 3.5 && kind < 4.5) c = dark + tint*(.02+.062*sun+.061*rim+.019*bounce);
-          if(kind > 4.5 && kind < 5.5) c = dark*.62 + glint*(.018+.042*sun+.13*satin+.4*edge);
-          if(kind > 5.5) c = pearl*(.98 + halo + .75*voice);
-          if(kind > 6.5) c = dark + tint*(.16+.13*sun) + glint*.055;
+          if(kind > 1.5 && kind < 2.5) c = straw*(.59+.67*sun+.93*rim+.41*satin);
+          if(kind > 2.5 && kind < 3.5) c = dark + tint*(.025+.083*sun+.039*rim+.042*bounce);
+          if(kind > 3.5 && kind < 4.5) c = dark*.62 + glint*(.018+.042*sun+.13*satin+.4*edge);
+          if(kind > 4.5) c = pearl*(.98 + halo + .75*voice);
+          if(kind > 5.5) {
+            vec2 uv = grainUV - vec2(.5,.51);
+            float pupil = 1.-smoothstep(.08,.16, length(uv*vec2(1.,.19)));
+            float fleck = exp(-dot(uv-vec2(-.061,.13),uv-vec2(-.061,.13))*430.);
+            c = dark+tint*(.11+.09*sun)*(1.-.86*pupil)+glint*(.39*fleck+.041*rim);
+          }
           if (lunar > .5 && kind < .5) {
             float shadow = smoothstep(-25.,27.,p.x + .37*(p.y-120.) - 14.*sin(clock*.45));
             c *= mix(vec3(1.), vec3(.19,.23,.38), shadow);
@@ -177,7 +219,7 @@ export class Engraving {
           #include <colorspace_fragment>
         }`,
     });
-    head.add(new Mesh(geo, mat));
+    head.add(new Mesh(geo, mat), radiance(geo, finish));
     return action;
   }
 }
