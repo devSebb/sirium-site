@@ -1,0 +1,26 @@
+{
+  "id": "shift-bowline",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 13,
+  "family": "Androids",
+  "name": "Bowline",
+  "idea": "Bowline feeds a glowing line from his chest reel into the floor socket and gently takes up the slack.",
+  "image": "shift-bowline.webp",
+  "tall": true,
+  "face": [
+    50,
+    23,
+    1.5
+  ],
+  "states": {
+    "arriving": "Bowline steps over the sill and swings his brass reflector open.",
+    "idle": "His legs settle one tick lower as the reel takes up the slack.",
+    "listening": "He turns his lantern toward you and holds the reel still.",
+    "thinking": "He rolls the drum back and forth, feeling the line between two fingertips.",
+    "speaking": "His reflector opens and closes with the rhythm of his words.",
+    "needs-you": "He holds the amber plug out at arm’s length and waits.",
+    "approved": "He seats the plug with a quarter turn as one mint pulse runs down the line.",
+    "unbound": "He reels in the line, folds the reflector shut and walks away."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "shift-pendulum",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 17,
+  "family": "Robots",
+  "name": "Pendulum",
+  "idea": "Pendulum rolls up beside an open book and leans in to light the page.",
+  "image": "shift-pendulum.webp",
+  "tall": true,
+  "face": [
+    52,
+    27,
+    1.4
+  ],
+  "states": {
+    "arriving": "Pendulum glides up on alternating rollers and dips its lamp in greeting.",
+    "idle": "The brass crescent rocks gently as the lamp rests at the top of the hoop.",
+    "listening": "The rollers turn the hoop toward you and the lamp leans close.",
+    "thinking": "The lamp traces the upper arc while the counterweight slides the other way.",
+    "speaking": "The lamp nods in time with each phrase and lifts between thoughts.",
+    "needs-you": "The swivel reaches beyond the rim and holds an amber spot still for your decision.",
+    "approved": "The lamp dips once to place a single mint circle on the page.",
+    "unbound": "Pendulum folds its lamp inside the hoop and rolls away."
+  }
+}

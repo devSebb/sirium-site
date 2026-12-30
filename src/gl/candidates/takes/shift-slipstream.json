@@ -1,0 +1,26 @@
+{
+  "id": "shift-slipstream",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 6,
+  "family": "Humanoids",
+  "name": "Slipstream",
+  "idea": "Slipstream runs across the courtyard, guiding a gust of agent lights to the door on trailing ribbons.",
+  "image": "shift-slipstream.webp",
+  "tall": true,
+  "face": [
+    62,
+    27,
+    1.73
+  ],
+  "states": {
+    "arriving": "Loose ribbons sweep in low and pull taut as the first foot lands.",
+    "idle": "The ribbons around the ribs slowly widen and draw together.",
+    "listening": "Slipstream turns toward you and cups the ribbons beside the cheek.",
+    "thinking": "Two ribbons pass the lights back and forth in a figure eight between the hands.",
+    "speaking": "A ripple travels from the throat to the fingertips with each phrase.",
+    "needs-you": "Slipstream holds one amber light still in a loop at arm’s length.",
+    "approved": "A flick of the wrist sends one mint light down the ribbons to the door.",
+    "unbound": "Slipstream slips through the doorway, drawing the last ribbon out of sight."
+  }
+}

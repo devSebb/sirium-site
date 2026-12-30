@@ -1,0 +1,26 @@
+{
+  "id": "shift-turndown",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 21,
+  "family": "Butlers",
+  "name": "Turndown",
+  "idea": "He parts his star-lined coat around the desk and lets the office slip into night.",
+  "image": "shift-turndown.webp",
+  "tall": true,
+  "face": [
+    51,
+    18,
+    1.81
+  ],
+  "states": {
+    "arriving": "He steps forward and sweeps the starry lining around the corner of the desk.",
+    "idle": "He rests a thumb in each fold as the heavy hem settles.",
+    "listening": "He turns toward you, tips his head and lets one fold fall still.",
+    "thinking": "He slowly traces a path between the stars with one fingertip.",
+    "speaking": "He lifts the edge of his coat a little with each phrase.",
+    "needs-you": "He plucks an amber star from the lining and holds it out on his open palm.",
+    "approved": "He nods and tucks a single mint star into his breast pocket.",
+    "unbound": "He folds the night sky away, turns his back and walks out."
+  }
+}

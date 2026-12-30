@@ -1,0 +1,26 @@
+{
+  "id": "shift-lift",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 9,
+  "family": "Butlers",
+  "name": "Lift",
+  "idea": "Lift glides ahead with your room, espresso and scarf in tow, glancing back to usher you in.",
+  "image": "shift-lift.webp",
+  "tall": true,
+  "face": [
+    53,
+    20,
+    1.63
+  ],
+  "states": {
+    "arriving": "She glides in as three brass trays rise into line behind her.",
+    "idle": "She clasps her hands behind her back as the trays bob gently in unison.",
+    "listening": "She turns toward you and tips her head as the trays fall still.",
+    "thinking": "She drums two fingers against her cuff as the trays fan out in a shallow arc.",
+    "speaking": "She sweeps one palm toward the elevator as the room model pivots to face you.",
+    "needs-you": "She holds a tray with an amber room key at arm’s length and raises one brow.",
+    "approved": "She nods once as the tray slides back into place with a single mint flash.",
+    "unbound": "She glides away through the elevator doors with the trays following in single file."
+  }
+}

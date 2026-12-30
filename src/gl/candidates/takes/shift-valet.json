@@ -1,0 +1,26 @@
+{
+  "id": "shift-valet",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 3,
+  "family": "Butlers",
+  "name": "Valet",
+  "idea": "Valet holds the lift at dusk and offers a glimpse of morning in the mirror.",
+  "image": "shift-valet.webp",
+  "tall": true,
+  "face": [
+    52,
+    24,
+    1.96
+  ],
+  "states": {
+    "arriving": "Valet slides the lift doors apart and steps forward into a small bow.",
+    "idle": "Valet straightens the linen by a millimetre with two graphite fingertips.",
+    "listening": "Valet turns the mirror towards you and inclines it slightly.",
+    "thinking": "Valet slowly tilts the mirror until the sunlit arches line up with the lift doors.",
+    "speaking": "Valet marks each phrase with a small turn of the open palm.",
+    "needs-you": "Valet extends one arm to the side and holds an amber light on a raised fingertip.",
+    "approved": "Valet closes a hand around a single mint light and gives one crisp nod.",
+    "unbound": "Valet turns away and retreats into the lift as the doors slide shut."
+  }
+}

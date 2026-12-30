@@ -1,0 +1,26 @@
+{
+  "id": "shift-vellum",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 30,
+  "family": "Humanoids",
+  "name": "Vellum",
+  "idea": "She lifts one urgent page from the folios of her coat and offers it to you.",
+  "image": "shift-vellum.webp",
+  "tall": true,
+  "face": [
+    50,
+    19,
+    1.68
+  ],
+  "states": {
+    "arriving": "She steps forward as the folios swing open in a shallow fan.",
+    "idle": "She rests her hands at her waist as the last leaf settles.",
+    "listening": "She turns toward you and tucks a folded lock behind her ear.",
+    "thinking": "She runs a thumb along the bindings, opening each folio in turn.",
+    "speaking": "She lifts an open folio and traces a line across the page as she speaks.",
+    "needs-you": "She holds one amber-tabbed page out at arm’s length and waits.",
+    "approved": "She nods and slips the page back into place with one mint tab showing.",
+    "unbound": "She closes the folios against her coat and walks away."
+  }
+}

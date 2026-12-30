@@ -1,0 +1,26 @@
+{
+  "id": "shift-compositor",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 20,
+  "family": "Cyborgs",
+  "name": "Compositor",
+  "idea": "He steadies three tiny office towers while two ceramic arms fit the final roof.",
+  "image": "shift-compositor.webp",
+  "tall": true,
+  "face": [
+    50,
+    19,
+    1.52
+  ],
+  "states": {
+    "arriving": "He steps forward and unfolds both ceramic arms over the model.",
+    "idle": "He rocks gently on his heels with the pincers tucked beside the board.",
+    "listening": "He turns toward you and stills both tips above the rooftops.",
+    "thinking": "He squints as the tips measure the gap between two towers.",
+    "speaking": "He nods as one tip traces a route through the plaza.",
+    "needs-you": "One arm holds an amber roof tile out to his side as he raises an eyebrow.",
+    "approved": "Both tips press the roof flush and release it with one mint flash.",
+    "unbound": "He folds the ceramic arms against his sides and carries the model away."
+  }
+}

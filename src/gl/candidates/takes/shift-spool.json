@@ -1,0 +1,26 @@
+{
+  "id": "shift-spool",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 26,
+  "family": "Cyborgs",
+  "name": "Spool",
+  "idea": "Spool catches the meeting on a ribbon of tape and winds it onto a little reel you can take home.",
+  "image": "shift-spool.webp",
+  "tall": true,
+  "face": [
+    48,
+    20,
+    1.65
+  ],
+  "states": {
+    "arriving": "She steps in and slips the tape over her shoulder guide.",
+    "idle": "She cups the little spool at her waist as the reels rest.",
+    "listening": "She turns her brass ear toward the speaker and the tape starts to run.",
+    "thinking": "She tips her head and winds a few words back onto the upper reel.",
+    "speaking": "She lifts the spool to her lips and lets the words play back.",
+    "needs-you": "She stops the tape and holds the amber spool out at arm’s length.",
+    "approved": "She snaps the tape free and offers the finished mint spool on her open palm.",
+    "unbound": "She reels in the loose tape, turns away and walks out."
+  }
+}

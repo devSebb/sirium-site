@@ -1,0 +1,26 @@
+{
+  "id": "shift-understairs",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 5,
+  "family": "Robots",
+  "name": "Understairs",
+  "idea": "Understairs kneels into three wooden steps and lowers a red book into reach.",
+  "image": "shift-understairs.webp",
+  "tall": true,
+  "face": [
+    45,
+    28,
+    1.24
+  ],
+  "states": {
+    "arriving": "Understairs plants one foot ahead and swings the brass rail into place.",
+    "idle": "The gripper rests on the top tread as the neck settles into a gentle curve.",
+    "listening": "The periscope turns toward you and dips closer.",
+    "thinking": "The lens traces a path up the three steps, pausing at each hinge.",
+    "speaking": "The gripper opens and closes in time with each phrase.",
+    "needs-you": "The neck extends sideways and holds the amber dial out for you to turn.",
+    "approved": "The dial flashes mint once as the head gives a deep nod.",
+    "unbound": "The treads fold together and the periscope retracts as Understairs walks away."
+  }
+}

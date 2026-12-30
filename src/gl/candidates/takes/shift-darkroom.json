@@ -1,0 +1,26 @@
+{
+  "id": "shift-darkroom",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 10,
+  "family": "Avatars",
+  "name": "Darkroom",
+  "idea": "Darkroom steps out of a stone mural and pulls a walnut chair from its blueprint for you.",
+  "image": "shift-darkroom.webp",
+  "tall": true,
+  "face": [
+    43,
+    23,
+    1.8
+  ],
+  "states": {
+    "arriving": "He steps out of the print, planting one polished loafer on the floor.",
+    "idle": "He rests his inked hand on the chair as its back settles into walnut.",
+    "listening": "He turns his inked face toward you and tips up his brim with two fingers.",
+    "thinking": "He traces the chair’s curve in midair as the wood recedes into lines.",
+    "speaking": "He sweeps his open hand toward the seat as the sketched cushion fills out.",
+    "needs-you": "He lifts an amber swatch from the drawing and holds it out at arm’s length.",
+    "approved": "He presses one mint dot into the join and the last sketched leg turns solid.",
+    "unbound": "He steps back into the stone and fades away, leaving only the chair’s outline."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "shift-loom",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 14,
+  "family": "Cyborgs",
+  "name": "Loom",
+  "idea": "Loom draws five gold threads from her jacket and weaves them into a glowing cord between her hands.",
+  "image": "shift-loom.webp",
+  "tall": true,
+  "face": [
+    52,
+    21,
+    1.53
+  ],
+  "states": {
+    "arriving": "She steps forward and fans five threads across her open copper fingers.",
+    "idle": "She rests her wrist at her hip and lets the cord hang loose.",
+    "listening": "She turns toward you and holds the shuttle still halfway across the threads.",
+    "thinking": "She tilts her forearm up and watches the shuttle dart back and forth.",
+    "speaking": "She draws out a length of braid with each phrase.",
+    "needs-you": "She holds two amber loops out to one side for you to choose between.",
+    "approved": "She draws the loops into one mint knot and lifts it on her copper palm.",
+    "unbound": "She reels in the cord, tucks her loom against her side and walks away."
+  }
+}

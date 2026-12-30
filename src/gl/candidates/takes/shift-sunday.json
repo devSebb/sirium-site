@@ -1,0 +1,26 @@
+{
+  "id": "shift-sunday",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 15,
+  "family": "Butlers",
+  "name": "Sunday",
+  "idea": "Sunday turns on the ramp and opens his peach fan to offer a guest a quiet place.",
+  "image": "shift-sunday.webp",
+  "tall": true,
+  "face": [
+    48,
+    27,
+    1.78
+  ],
+  "states": {
+    "arriving": "He rolls into view as the peach vanes sweep open behind his elbow.",
+    "idle": "He rests his hands on the rims as the fan settles half open.",
+    "listening": "He turns his chair toward you and tilts the fan toward his ear.",
+    "thinking": "He lowers his eyes as the vanes fold in one by one.",
+    "speaking": "He opens one palm and the vanes spread in time with his words.",
+    "needs-you": "He extends a single vane clear of his side and holds its amber tip still.",
+    "approved": "He nods as the vanes close around one mint light at the hinge.",
+    "unbound": "He folds the fan flat against the backrest and wheels away."
+  }
+}

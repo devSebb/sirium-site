@@ -1,0 +1,26 @@
+{
+  "id": "shift-bellwether",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 29,
+  "family": "Robots",
+  "name": "Bellwether",
+  "idea": "Bellwether tips its tuning fork and unfolds a tray of tea with one decision hovering beside the cup.",
+  "image": "shift-bellwether.webp",
+  "tall": true,
+  "face": [
+    54,
+    31,
+    1.12
+  ],
+  "states": {
+    "arriving": "Bellwether glides up in a shallow arc and swings the tea tray into reach.",
+    "idle": "The brass arms rest against the walnut slats with the fork upright.",
+    "listening": "Bellwether turns toward you and tilts its tuning fork to catch your voice.",
+    "thinking": "The fork sweeps slowly from side to side as tiny lights chase along the rim.",
+    "speaking": "The porcelain pivot nods with each phrase while the tray stays level.",
+    "needs-you": "The arms reach forward and hold one amber diamond aloft beyond the bell.",
+    "approved": "The fork bows once as a single mint diamond settles flat on the tray.",
+    "unbound": "Bellwether folds the tray away, turns its back and wheels into the distance."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "shift-breakwater",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 16,
+  "family": "Avatars",
+  "name": "Breakwater",
+  "idea": "Breakwater gathers a torrent of choices into one ivory envelope and offers it on her palm.",
+  "image": "shift-breakwater.webp",
+  "tall": true,
+  "face": [
+    50,
+    28,
+    1.55
+  ],
+  "states": {
+    "arriving": "She spins into view as a folded wave unfurls from her ankle.",
+    "idle": "She rocks on her heels as the crest rises and falls with her breath.",
+    "listening": "She turns toward you and cups a fold behind her ear.",
+    "thinking": "She draws loose slips through the pleats one by one.",
+    "speaking": "She opens a fold with each phrase and traces its edge with a fingertip.",
+    "needs-you": "She holds the envelope out at arm’s length with its amber seal facing you.",
+    "approved": "She presses a single mint seal onto the flap and sends the envelope gliding forward.",
+    "unbound": "She turns away and walks off as the wave folds flat against her back."
+  }
+}

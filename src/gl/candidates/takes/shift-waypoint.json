@@ -1,0 +1,26 @@
+{
+  "id": "shift-waypoint",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 4,
+  "family": "Avatars",
+  "name": "Waypoint",
+  "idea": "Waypoint unfurls a hillside city from his cape and offers you the steps to a glowing door.",
+  "image": "shift-waypoint.webp",
+  "tall": true,
+  "face": [
+    50,
+    21,
+    1.6
+  ],
+  "states": {
+    "arriving": "He strides in as the first terraces lift from his cape.",
+    "idle": "He settles on one foot as a tiny tram rounds the hillside.",
+    "listening": "He turns toward you and folds the nearest terraces down to listen.",
+    "thinking": "He tilts his head and slides two bridges past each other to test a route.",
+    "speaking": "He traces the road with one finger as each garden rises in turn.",
+    "needs-you": "He holds an amber fork in the road out on his palm and waits.",
+    "approved": "He nods as a single mint bridge locks into place and the door swings open.",
+    "unbound": "He folds the city back into his cape and walks away."
+  }
+}

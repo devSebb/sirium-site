@@ -1,0 +1,26 @@
+{
+  "id": "shift-porcelain",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 7,
+  "family": "Androids",
+  "name": "Porcelain",
+  "idea": "Porcelain bows and offers a cup where the blue river winding down one sleeve comes to rest.",
+  "image": "shift-porcelain.webp",
+  "tall": true,
+  "face": [
+    39,
+    21,
+    1.78
+  ],
+  "states": {
+    "arriving": "Porcelain steps forward as the flared hem lifts over the leading knee.",
+    "idle": "Both hands cradle the cup just below the last brass button.",
+    "listening": "The vessel turns toward you on its brass pivot and tilts to one side.",
+    "thinking": "Two fingers slowly turn the cup until the painted river lines up with the palm.",
+    "speaking": "The free hand opens in time with each small nod of the lid.",
+    "needs-you": "Porcelain holds the amber-lit cup at arm’s length and waits with the other palm open.",
+    "approved": "A single mint glint crosses the rim as Porcelain draws the cup close and bows.",
+    "unbound": "Porcelain turns away, tucks the cup into a sleeve and walks through the arch."
+  }
+}

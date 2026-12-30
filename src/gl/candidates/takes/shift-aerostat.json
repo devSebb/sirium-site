@@ -1,0 +1,26 @@
+{
+  "id": "shift-aerostat",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 23,
+  "family": "Robots",
+  "name": "Aerostat",
+  "idea": "Aerostat banks over the pool and marks your next stepping stone with a thread of gold.",
+  "image": "shift-aerostat.webp",
+  "tall": true,
+  "face": [
+    51,
+    48,
+    1.44
+  ],
+  "states": {
+    "arriving": "Aerostat glides in on one low wingtip and levels off beside you.",
+    "idle": "A slow ripple travels from the brass rings to the silk tips.",
+    "listening": "Aerostat turns toward you and cups both fins forward.",
+    "thinking": "The counterweight swings in narrowing arcs as the needle tests each bearing.",
+    "speaking": "The compass dips with each phrase and the beam traces a short arc on the water.",
+    "needs-you": "Aerostat banks aside and holds an amber spot on the stone at your feet.",
+    "approved": "The needle clicks into place and a single mint ring spreads across the chosen stone.",
+    "unbound": "Aerostat draws in its fins, extinguishes the beam and glides away."
+  }
+}

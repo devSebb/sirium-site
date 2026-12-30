@@ -1,0 +1,26 @@
+{
+  "id": "shift-aperture",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 1,
+  "family": "Androids",
+  "name": "Aperture",
+  "idea": "Aperture kneels and opens a hand to send one working star out from the cloud inside the rings.",
+  "image": "shift-aperture.webp",
+  "tall": true,
+  "face": [
+    51,
+    25,
+    1.58
+  ],
+  "states": {
+    "arriving": "Aperture settles onto one knee as the nested rings swing open.",
+    "idle": "The inner ring rocks gently while the stars drift inside it.",
+    "listening": "Aperture turns toward the speaker and tips the outer ring forward.",
+    "thinking": "The inner rings spin in opposite directions as the stars trace two crossing paths.",
+    "speaking": "Aperture opens one finger at a time as the smallest ring beats out the rhythm of each phrase.",
+    "needs-you": "Aperture extends a palm well clear of the body and holds an amber star still above it.",
+    "approved": "Aperture nods the rings once and opens a hand to release a single mint star.",
+    "unbound": "Aperture turns away, folds the rings flat and walks out of view."
+  }
+}

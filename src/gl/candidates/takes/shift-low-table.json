@@ -1,0 +1,26 @@
+{
+  "id": "shift-low-table",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 11,
+  "family": "Robots",
+  "name": "Low Table",
+  "idea": "Low Table steps up to your chair and tilts its walnut head toward you without stirring the espresso.",
+  "image": "shift-low-table.webp",
+  "tall": true,
+  "face": [
+    58,
+    31,
+    1.27
+  ],
+  "states": {
+    "arriving": "It takes two long, quiet steps and sets the cup within reach.",
+    "idle": "All four knees bend together until the tabletop rests at armrest height.",
+    "listening": "The walnut head turns toward your voice and tips up slightly.",
+    "thinking": "The head traces a slow arc over the brass disc.",
+    "speaking": "The head dips in small beats with each phrase.",
+    "needs-you": "It swings the amber disc out past the leather edge and holds it there.",
+    "approved": "The disc flashes mint once and swings back flat against the stone.",
+    "unbound": "It folds its head low and walks away from the chair."
+  }
+}

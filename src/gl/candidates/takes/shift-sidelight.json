@@ -1,0 +1,26 @@
+{
+  "id": "shift-sidelight",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 12,
+  "family": "Humanoids",
+  "name": "Sidelight",
+  "idea": "Sidelight carries morning from room to room, floating a lamp ahead to show the way.",
+  "image": "shift-sidelight.webp",
+  "tall": true,
+  "face": [
+    53,
+    18,
+    1.85
+  ],
+  "states": {
+    "arriving": "Sidelight steps through the doorway as the leading lamp sweeps light across the floor.",
+    "idle": "Both lamps hover at hip height while clouds drift slowly through Sidelight’s arms.",
+    "listening": "Sidelight turns toward you and tips one ear closer as both lamps settle behind their back.",
+    "thinking": "Sidelight watches the lamps trade places in slow circles above one palm.",
+    "speaking": "Sidelight traces a path in the air with one hand and the nearer lamp follows each phrase.",
+    "needs-you": "Sidelight holds one amber lamp at arm’s length on an open palm and waits.",
+    "approved": "Sidelight nods as the lamps meet above their palm in a single mint flash.",
+    "unbound": "Sidelight walks out of sight and the last lamp slips through the doorway."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "shift-silica",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 19,
+  "family": "Androids",
+  "name": "Silica",
+  "idea": "Silica tilts the glass dome and offers five more minutes in a palmful of sand.",
+  "image": "shift-silica.webp",
+  "tall": true,
+  "face": [
+    47,
+    17,
+    2.04
+  ],
+  "states": {
+    "arriving": "Silica steps forward as the hourglass flips upright inside the dome.",
+    "idle": "Silica clasps both hands behind the back while the sand runs down.",
+    "listening": "Silica turns toward the speaker and tips the dome to one side.",
+    "thinking": "Silica rocks the hourglass on its pivots and taps thumb to fingertip.",
+    "speaking": "Silica opens one finger with each point, letting a few grains fall.",
+    "needs-you": "Silica holds a single amber grain at arm’s length between thumb and forefinger.",
+    "approved": "Silica nods once and closes a fist around a mint spark.",
+    "unbound": "Silica turns away and walks off with the hourglass locked sideways."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "shift-parasol",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 8,
+  "family": "Cyborgs",
+  "name": "Parasol",
+  "idea": "Parasol tilts her woven canopy to shade a seat and invites you over with an open palm.",
+  "image": "shift-parasol.webp",
+  "tall": true,
+  "face": [
+    42,
+    25,
+    1.57
+  ],
+  "states": {
+    "arriving": "She steps in on her bronze leg as the canopy fans open overhead.",
+    "idle": "She makes tiny adjustments to keep the shade on the cushion.",
+    "listening": "She turns toward you and tips the near edge up to hear you better.",
+    "thinking": "She watches the ribs fold together in pairs, then spread again.",
+    "speaking": "She dips the canopy tip in time with her words.",
+    "needs-you": "She extends the support and holds an amber light at the far tip above her open palm.",
+    "approved": "She nods as the ribs close around a single mint light at the hub.",
+    "unbound": "She folds the canopy flat along her back and walks away."
+  }
+}

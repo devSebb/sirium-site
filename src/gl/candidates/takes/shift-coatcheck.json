@@ -1,0 +1,26 @@
+{
+  "id": "shift-coatcheck",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 27,
+  "family": "Butlers",
+  "name": "Coatcheck",
+  "idea": "Coatcheck catches a wet trench coat by the collar and draws it into the warm cedar hollow to dry.",
+  "image": "shift-coatcheck.webp",
+  "tall": true,
+  "face": [
+    51,
+    32,
+    1.45
+  ],
+  "states": {
+    "arriving": "The gold disk dips in greeting as the ivory arm swings out.",
+    "idle": "The crescent rocks gently beneath the level disk.",
+    "listening": "The base turns toward you and the disk tilts to catch your voice.",
+    "thinking": "The disk traces a slow circle above the still crescent.",
+    "speaking": "The disk tips up and down in time with each phrase.",
+    "needs-you": "The arm reaches clear of the cedar and holds one amber light at its upturned tip.",
+    "approved": "The crescent lifts once as a single mint light travels back to the hinge.",
+    "unbound": "Coatcheck turns away and folds the crescent into the cedar hollow."
+  }
+}

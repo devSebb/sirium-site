@@ -1,0 +1,26 @@
+{
+  "id": "shift-rookery",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 24,
+  "family": "Humanoids",
+  "name": "Rookery",
+  "idea": "With a flick of her wrist, Rookery sends brass swallows aloft from the weave of her shoulder.",
+  "image": "shift-rookery.webp",
+  "tall": true,
+  "face": [
+    46,
+    23,
+    1.71
+  ],
+  "states": {
+    "arriving": "She steps into view as the flock lands in rows across her shoulders.",
+    "idle": "A swallow at her collar stretches one wing and tucks it back in.",
+    "listening": "She turns toward you and the birds along her collar lift their heads.",
+    "thinking": "She traces a slow circle with one finger as two swallows orbit each other.",
+    "speaking": "She opens her hand and the birds fan their wings in time with her words.",
+    "needs-you": "She holds one amber swallow out at arm’s length and waits for your choice.",
+    "approved": "She nods as a single mint swallow folds its wings into the gap on her shoulder.",
+    "unbound": "She turns away and walks out of sight with the flock trailing behind her."
+  }
+}

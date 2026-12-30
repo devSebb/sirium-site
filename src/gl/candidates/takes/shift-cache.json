@@ -1,0 +1,26 @@
+{
+  "id": "shift-cache",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 18,
+  "family": "Humanoids",
+  "name": "Cache",
+  "idea": "Cache bows and slides open a maple drawer to show you the room as he remembers it.",
+  "image": "shift-cache.webp",
+  "tall": true,
+  "face": [
+    50,
+    18,
+    1.73
+  ],
+  "states": {
+    "arriving": "He steps forward and fans open the top row of drawers in greeting.",
+    "idle": "He rests a thumb on a brass pull and rocks gently on his ankle joints.",
+    "listening": "He turns toward you and tips his head as the drawers ease shut.",
+    "thinking": "His fingers follow a ripple of drawers opening and closing down his waistcoat.",
+    "speaking": "He cradles the open drawer and points out a detail in the tiny room.",
+    "needs-you": "He lifts an amber card from the drawer and holds it at arm’s length for your decision.",
+    "approved": "He slips a single mint card into its slot and taps the drawer shut.",
+    "unbound": "He slides the last drawer flush, turns away and walks through the arch."
+  }
+}

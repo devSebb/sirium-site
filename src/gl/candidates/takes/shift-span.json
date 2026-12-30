@@ -1,0 +1,26 @@
+{
+  "id": "shift-span",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 2,
+  "family": "Cyborgs",
+  "name": "Span",
+  "idea": "Span lowers his brass forearm bridge to his right palm so two agents of light can cross together.",
+  "image": "shift-span.webp",
+  "tall": true,
+  "face": [
+    48,
+    24,
+    1.45
+  ],
+  "states": {
+    "arriving": "He steps forward as the brass trusses unfold from his left elbow.",
+    "idle": "He cradles the folded bridge in the crook of his right arm.",
+    "listening": "He turns toward you and holds the bridge still at half lift.",
+    "thinking": "He tips the deck back and forth, watching where the two lights meet.",
+    "speaking": "He taps the bridge slats with a fingertip in time with his words.",
+    "needs-you": "He extends the bridge clear of his body and holds one amber light at its raised tip.",
+    "approved": "He settles the deck onto his palm and nods as the two lights merge into one mint light.",
+    "unbound": "He folds the bridge against his side and walks away up the stairs."
+  }
+}

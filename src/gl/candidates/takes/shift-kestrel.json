@@ -1,0 +1,26 @@
+{
+  "id": "shift-kestrel",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 22,
+  "family": "Avatars",
+  "name": "Kestrel",
+  "idea": "Kestrel banks on twin ring skates and offers you a glowing relay baton on an open palm.",
+  "image": "shift-kestrel.webp",
+  "tall": true,
+  "face": [
+    48,
+    21,
+    1.55
+  ],
+  "states": {
+    "arriving": "Kestrel carves a tight arc and draws the trailing ring alongside the lead one.",
+    "idle": "They rock gently on both rings with the baton tucked into a thigh pocket.",
+    "listening": "They pivot on one ring and turn their head to bring an ear closer.",
+    "thinking": "They roll the baton between their palms as its three lights chase each other.",
+    "speaking": "They trace small beats in the air with the tip of the baton.",
+    "needs-you": "They brake and hold the amber baton out at arm’s length for your decision.",
+    "approved": "They tap the baton into its pocket as the three lights merge into one mint point.",
+    "unbound": "They turn away and skate down the gallery until the last curl of light fades."
+  }
+}

@@ -34,15 +34,33 @@ The next round, **At Sirium**, tested four ideas.
 
 The test is whether you would be glad to share the room on an ordinary morning. Let the head and shoulders turn toward the visitor, then stop. Keep champagne as the identifying light, amber for a decision and mint #7DF5C4 for approval. Check each change of state in greyscale.
 
+### Day shift
+
+[Open Day shift](http://localhost:5210/companions.html?batch=Day+shift) to judge 30 new helpers. At desktop width each column follows one family. On a phone use the family filter. Read the action before the name. What has the Steward noticed, and what are they offering to do for you? Would that gesture still feel welcome on the hundredth morning?
+
+- **Androids and robots** separate two ways to make a machine attentive. Aperture dispatches agents with a hand. Understairs offers its whole body as a set of steps. Compare both against Low Table, which can do most of its work from beside your chair.
+- **Cyborgs and humanoids** put a skill into the body. Span bridges a gap for two agents with his forearm. Rookery sends the birds in her coat to work. Check that a person with a clear intention comes through before you inspect the mechanism.
+- **Butlers and avatars** test how far service can bend the room. Valet offers a view through a closed lift. Waypoint carries a walkable city. Darkroom pulls a real chair out of a drawing. Keep the invitation legible when the spectacle stops.
+
+Three research questions shaped the acting notes.
+
+1. Does the gesture survive without effects? Spielberg used conventional video of actors alongside capture footage to choose performances for [Ready Player One](https://www.fxguide.com/fxfeatured/ready-player-one-inside-the-oasis/). Try Waypoint's turn and outstretched hand with the city hidden. The invitation should already read.
+2. Can a rigid head listen? The animators interviewed by [Sight and Sound](https://www.bfi.org.uk/sight-and-sound/interviews/wild-robot-dreamworks-animation-chris-sanders) studied silent comedy for whole-body expression. Test Bowline by freezing the head and shifting weight over the working foot. Give Understairs a pause after it kneels so the visitor has time to step up.
+3. Where does useful motion become a social cue? [Apple's ELEGNT study](https://machinelearning.apple.com/research/elegnt-expressive-functional-movement) explored both in a lamp-like robot. Test Pendulum turning toward the reader before aiming the light at the book, then remove the first turn. Keep it only if the reader can tell who the lamp is attending to.
+
+Each Day shift illustration has a full figure, a detail crop and eight written gestures. The [illustration prompts](../workshop/day-shift-prompts.json) are keyed by ID. **Space** steps through those descriptions. Reserve animation and hall tests for the ideas the owner marks Love or Maybe. For the next pass, check whether Cache's cabinet joints can relax in a seated pose and whether Kestrel feels too young for a daily guide. Treat those concerns as studio feedback, separate from votes.
+
 ### After hours
 
-The [new illustrated batch](http://192.168.68.134:5210/companions.html?batch=2026-12-29+%C2%B7+After+hours) replaces the nine 3D cards at the owner's bookmark. The owner preferred the likeness and detail of the original Atrium illustration even after we revised the 3D heads. All 24 new illustrations use Atrium as their visual reference. Each has an independent vote, a full 1254 × 1254 PNG, a face crop and eight written gestures. Keep the [original prompts](../workshop/after-hours-prompts.json) keyed by the new IDs.
+In [Full figures](http://localhost:5210/companions.html?batch=After+hours&bodies=1), each of the 24 original portraits has a new head-to-toe interpretation. Use **Original portraits** on the grid to return to the previous view. In detail, switch between the two illustrations without leaving the card. Arrow keys keep the framing while browsing. The two images share one ID, note and verdict. Compare face, clothing and stance before assuming the new drawing matches the original. See the [full figure prompts](../workshop/after-hours-bodies-prompts.json).
+
+The [original illustrated batch](http://192.168.68.134:5210/companions.html?batch=2026-12-29+%C2%B7+After+hours) replaces the nine 3D cards at the owner's bookmark. The owner preferred the likeness and detail of the original Atrium illustration even after we revised the 3D heads. All 24 original portraits use Atrium as their visual reference. Each has an independent vote, a full 1254 × 1254 PNG, a face crop and eight written gestures. Keep the [original prompts](../workshop/after-hours-prompts.json) keyed by the new IDs.
 
 - **01–09** revisit Parallax, Eclipse, Bridge, Palimpsest, Arcade, Murmuration, Armillary, Iris and Ephemeris, in that order. Look at the eyes and the set of the shoulders before reading the concept. Can you tell who is listening?
 - **10–17** explore the eight earlier picks. Compare Keystone against Atrium for likeness, Reed against Dial for a mechanical head, and Typesetter against Folio for age and character.
 - **18–24** explore [different materials](http://192.168.68.134:5210/companions.html?batch=After%20hours&family=Materials). The rain, reflections, light and walnut can change the face itself. The more disruptive cuts and moving parts work better in the collar, the coat or the architecture. Check that they leave the gaze readable.
 
-Use **Portraits** to compare faces across the grid. Open a picture and choose **Compare with Atrium** to pin the original on the left. [Start with Cross Section](http://192.168.68.134:5210/companions.html?batch=After%20hours&id=hours-cross-section&view=atrium). The arrows change the new picture on the right. Only that picture gets a vote. **Full portrait** restores the complete composition and **Full size** opens the source PNG. The gestures describe planned motion. An explicit link to the earlier 3D study lets you see the starting point. Build a new performance only for a Love or Maybe. Compare it against the chosen artwork before moving to a full body or judging motion.
+Use **Portraits** to compare faces across the grid. Open a picture and choose **Compare with Atrium** to pin the original on the left. [Start with Cross Section](http://192.168.68.134:5210/companions.html?batch=After%20hours&id=hours-cross-section&view=atrium). The arrows change the new picture on the right. Only that picture gets a vote. **Full portrait** restores the complete composition and **Full size** opens the source PNG. The gestures describe planned motion. An explicit link to the earlier 3D study lets you see the starting point. Build a new performance only for a Love or Maybe. Compare it against the chosen artwork before judging motion.
 
 ### Earlier motion studies
 
@@ -87,7 +105,7 @@ In the workshop's distance view the folded letter and single question stroke sep
 
 ## Review loop
 
-Open [After hours](http://192.168.68.134:5210/companions.html?batch=After%20hours), [Love + Maybe](http://192.168.68.134:5210/companions.html?verdict=shortlist) or the [new robots](http://192.168.68.134:5210/companions.html?batch=After%20hours&artStyle=Robot). Open a motion study to see arrival followed by all seven states. It returns to idle after one pass. Choose a state in the controls or click its description to interrupt. **Space** steps through poses. **Play all** restarts the sequence. Reduced motion opens on a still pose and allows deliberate state changes.
+Open [Day shift](http://localhost:5210/companions.html?batch=Day+shift), [After hours](http://192.168.68.134:5210/companions.html?batch=After%20hours), [Love + Maybe](http://192.168.68.134:5210/companions.html?verdict=shortlist) or the [new robots](http://localhost:5210/companions.html?batch=Day+shift&family=Robots). Open a motion study to see arrival followed by all seven states. It returns to idle after one pass. Choose a state in the controls or click its description to interrupt. **Space** steps through poses. **Play all** restarts the sequence. Reduced motion opens on a still pose and allows deliberate state changes.
 
 On an earlier pick use **Original art** to check the source illustration and **View in 3D** to resume. **Compare with** puts a study beside its predecessor. Select a name to return to one design. For example, [Contour and Eclipse](http://192.168.68.134:5210/companions.html?id=survey-contour,contour-eclipse) play the same states together. The remaining concept cards show a single illustration and highlight written gestures with **Space**. Only models have a hall link.
 
@@ -117,7 +135,7 @@ Use a stable ID of up to 80 lowercase letters, digits or hyphens, starting with 
 }
 ```
 
-Use an SVG silhouette, PNG, JPEG or WebP. Images stay outside `public/`. For a square illustration, add `"face": [41, 31, 1.58]` to enable portrait review. The first two numbers are the centre in percent from the left and top of the source image. The last is the zoom, greater than 1 and at most 8. Inspect the face sheet for cropped chins and allow room above the hair. Use `redo` for the ID of the earlier study. Concepts can be compared, rated and annotated immediately. The 3D controls and hall link appear when a model replaces the image.
+Use an SVG silhouette, PNG, JPEG or WebP. Images stay outside `public/`. For a square or vertical illustration, add `"face": [41, 31, 1.58]` to enable portrait review. The first two numbers are the centre in percent from the left and top of the source image. The last is the zoom, greater than 1 and at most 8. For 2∶3 full figures set `"tall": true`. The crop is square and zoom is relative to source width. To pair an existing square illustration with a second 2∶3 full figure, leave `image` and `face` intact and add `"body": "arc-body.webp"`. Inspect the face sheet for cropped chins and allow room above the hair. Use `redo` for the ID of the earlier study. Concepts can be compared, rated and annotated immediately. The 3D controls and hall link appear when a model replaces the image.
 
 Optional `family`, `artStyle`, `movement`, `palette` and `agents` strings supply the filters. Add a `states` object with one line each for `arriving`, `idle`, `listening`, `thinking`, `speaking`, `needs-you`, `approved` and `unbound` (Away). See [Survey](../src/gl/candidates/takes/datum-survey.json) for a complete take. Keep a stable numeric `order` for matching cards to a sheet. Concept batches use up to 36 images per PNG. Interleave the families in a repeating order for one column per family.
 
@@ -172,6 +190,10 @@ node tools/contact-sheet.mjs .vite/good-company.png "Good company"
 node tools/contact-sheet.mjs .vite/at-sirium.png "At Sirium"
 node tools/contact-sheet.mjs .vite/after-hours.png "After hours"
 node tools/contact-sheet.mjs .vite/after-hours-faces.png "After hours" --faces
+node tools/contact-sheet.mjs .vite/after-hours-bodies.png "After hours" --bodies
+node tools/contact-sheet.mjs .vite/day-shift.png "Day shift"
+node tools/contact-sheet.mjs .vite/day-shift-details.png "Day shift" --faces
+node tools/verify-figures.mjs
 node tools/contact-sheet.mjs .vite/motion-studies.png "Motion studies"
 node tools/verify-portraits.mjs
 node tools/portrait-sheet.mjs .vite/portraits.png
@@ -183,6 +205,6 @@ node tools/shoot.mjs .vite/gesture.png "sheet=fold&at=0.35"
 node tools/shoot.mjs .vite/far.png "solo=fold&mood=speaking&t=3.1&yaw=0.5&far=1" 900 900
 ```
 
-The portrait check opens the owner's dated link, decodes every original, checks the pinned comparison, switches to 3D and exercises mobile and three-way views. The motion check opens every completed model with an arrival description in Chromium. It checks canvas changes, gesture controls, original art where present, comparison playback and reduced motion. It leaves votes and notes untouched. Inspect the resulting images for clipping, both lights, the offered decision and the distance read.
+The figure check opens all 54 full-length illustrations and checks their framing, navigation and comparison controls. Set `PROOF_DIR=.vite/ensemble` to save desktop and phone screenshots. The portrait check opens the owner's dated link, decodes every original, checks the pinned comparison, switches to 3D and exercises mobile and three-way views. The motion check opens every completed model with an arrival description in Chromium. It checks canvas changes, gesture controls, original art where present, comparison playback and reduced motion. It leaves votes and notes untouched. Inspect the resulting images for clipping, both lights, the offered decision and the distance read.
 
 Run `npx tsc --noEmit`, `npm run build` and `npm run build:studio`. The public output in `dist/` must stay identical to v1. The studio goes to `.vite/studio/`. For release verification while 5199 is occupied, run `npx vite preview --host 127.0.0.1 --port 5211 --strictPort`, then `npm run verify:v1 -- http://127.0.0.1:5211/ --tour` in a second terminal with `CHROME_PATH` set.

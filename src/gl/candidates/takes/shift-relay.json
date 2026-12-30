@@ -1,0 +1,26 @@
+{
+  "id": "shift-relay",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 25,
+  "family": "Androids",
+  "name": "Relay",
+  "idea": "Relay glides beneath the catwalk, tucks the folio close and catches a gold task capsule.",
+  "image": "shift-relay.webp",
+  "tall": true,
+  "face": [
+    59,
+    22,
+    1.58
+  ],
+  "states": {
+    "arriving": "Relay coasts into a shallow turn and draws the trailing skate alongside the other.",
+    "idle": "Relay rocks gently on the wheels with the folio tucked under one arm.",
+    "listening": "Relay turns the rudder toward you and leans in on bent knees.",
+    "thinking": "Relay rolls the capsule between thumb and forefinger as the rudder tips to one side.",
+    "speaking": "Relay traces a small arc with an open hand and nods at the end of each phrase.",
+    "needs-you": "Relay brakes and holds the amber capsule out at arm’s length for your decision.",
+    "approved": "Relay slips one mint capsule into the folio and presses the flap shut.",
+    "unbound": "Relay turns away and pushes off around the curve of the atrium."
+  }
+}

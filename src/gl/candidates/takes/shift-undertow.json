@@ -1,0 +1,26 @@
+{
+  "id": "shift-undertow",
+  "date": "2026-12-30",
+  "batch": "Day shift",
+  "order": 28,
+  "family": "Avatars",
+  "name": "Undertow",
+  "idea": "She sweeps lost things over her shoulder in a curl of liquid pearl and catches them in her palm.",
+  "image": "shift-undertow.webp",
+  "tall": true,
+  "face": [
+    50,
+    27,
+    1.65
+  ],
+  "states": {
+    "arriving": "She steps forward as the cloak rises from her hip and crests over one shoulder.",
+    "idle": "She rests a hand on her hip while a small ripple travels along the hem.",
+    "listening": "She turns toward you and cups the curl behind her ear.",
+    "thinking": "She traces a circle with one finger as the three objects trade places in the wave.",
+    "speaking": "She tips her chin up and sends a ripple down the curl with each phrase.",
+    "needs-you": "She holds the keys out at arm’s length in a still amber bead and waits.",
+    "approved": "She nods as a single mint droplet releases the keys into her palm.",
+    "unbound": "She turns away and walks off as the wave settles flat against her back."
+  }
+}
