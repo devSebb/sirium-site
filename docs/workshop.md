@@ -17,7 +17,30 @@ Use this server on a trusted network. Anyone who can open it can review designs 
 
 The owner reviewed all 49 earlier studies and disliked most. Only Fold (`fold`), Datum (`lucius3`), Lucius (`lucius`), Visage (`visage`) and Rainkeeper (`rainkeeper`) were “not fully disliked”. None won. They start without ratings. The archive is available at [d7aa4ef](https://github.com/devSebb/sirium-site/tree/d7aa4ef/src/gl/candidates).
 
-Treat the local brief and research as earlier background. Their push toward friendly cartoon characters predates this verdict. The five references suggest questions for the next batch. Can one change of silhouette explain a state as clearly as Fold? Can layers of light, a mask or negative space suggest a person at a distance? These are hypotheses to test. The owner has not endorsed a particular style.
+Treat the local brief and research as earlier background. Their push toward friendly cartoon characters predates this verdict. The five references suggest questions for the next batch. Can one change of silhouette explain a state as clearly as Fold? Can layers of light, a mask or negative space suggest a person at a distance? These are hypotheses to test. Treat these as questions about the earlier round.
+
+## Direction after the owner's interview
+
+The first read across the hall should be an **adult, human-scale silhouette**. Attention comes from a head or body turning without facial features. Avoid toy proportions, cartoon gloves, visor eyes, realistic faces and period service costumes. A cut of light can carry the weight of a shoulder. A broad body tapering to one long support can imply a standing adult in an otherwise nonhuman design.
+
+The owner wants the full range of motion, colour and agent relationships explored. Cross four kinds of movement (deliberate host, impossible physics, precise mechanism, organic flow) with three palettes (restrained gold, cool counterlight, bold colour) and three relationships (separate, conducted, assembled). Give each of the 36 combinations its own premise. Keep champagne as the identifying light, amber for a decision and mint #7DF5C4 for approval. These are questions for a first pass. A vote for a design alone cannot tell us which of its three variables earned the vote.
+
+### What the earlier rounds taught us
+
+The same face, proportions and materials kept returning under different names. A builder could make that language more intricate without testing whether anyone wanted it. The owner had to judge dozens of finished pieces to reject a premise. Ask for a verdict on the silhouette and one action first. Inspect a different artist's work at thumbnail size before reading the explanation.
+
+In the workshop's distance view the folded letter and single question stroke separated clearly from the floor. One projected figure held a request over its torso, where it merged into the costume. Another let the request clear the elbow against open space. Preserve that gap. The useful part of a uniformed host is the timing of an offer. Leave the uniform behind.
+
+### Research translated into acting tests
+
+- **Keep weight when the substance changes.** [Universal Everything's motion studies](https://www.universaleverything.com/art/presence) start from recorded dancers, and [its material transformations](https://www.universaleverything.com/art/transfiguration-2024) keep a steady stride. Block the load-bearing side, the free shoulder and a pause before a turn. A cloud should still have a stance when its particles stop.
+- **Project a performance.** [Fuel's film breakdown](https://www.fxguide.com/fxfeatured/prometheus-rebuilding-hallowed-vfx-space/) relates point-cloud playback to captured human motion. Concentrate samples at the pivot, supporting edge and handoff. Let the quieter planes dissolve. Check that a side view still has a front and a back.
+- **Give the light thickness.** [Anthony McCall's projected light](https://shop.tate.org.uk/face-to-face-2024-anthony-mccall-limited-edition-54-/53024.html) becomes a surface through haze. [Orange's anime material studies](https://cgworld.jp/feature/201710-cgw231T2-houseki04-2.html) place reflective fibres inside a second layer. Try one bright contour with an interior at a visibly different depth. Rotate it against sunlit stone and check the far edge stays subordinate.
+- **Make attention cost a movement.** [Apple's expressive robotics study](https://machinelearning.apple.com/research/elegnt-expressive-functional-movement) separates functional goals from expressive choices. Interrupt the idle activity, rotate the upper mass first, catch up with the base and hold. Send a speaking pulse through a different part so the turn toward the owner lasts through the sentence.
+- **Let the room describe the visitor.** [Random International's rain installation](https://www.random-international.com/rain-room/) makes an interruption reveal presence. [Sucker Punch's game effects](https://blog.playstation.com/?p=345372) carry wind across many materials. Test a single cause shared by an outline, a cast pool and a wake. A missing part of the field must move with its owner.
+- **Change the rules at dusk.** In [a director's account of a forest spirit](https://www.nausicaa.net/miyazaki/interviews/m_on_mh.html), its different forms follow what it does at night. Try a daylight body that intercepts light and a night body that sends it out through the same edges. Preserve silhouette and attention through the change.
+- **Restrict the vocabulary.** [A game designer's account of nonverbal cooperation](https://gamecenter.nyu.edu/game-designers-in-detail-chris-bell/) and [Territory's hologram motion tests](https://territorystudio.com/project/ghost-in-the-shell/) suggest testing what a gesture lets a viewer do. Keep thinking inside the silhouette. For a request, isolate one thing outside it and wait. For approval change the gap or release the load once. Shuffle greyscale stills and ask who moves next.
+- **Let each light retain a history.** [Rafael Lozano-Hemmer's pulse installation](https://www.lozano-hemmer.com/pulse_room.php) advances a recorded rhythm through a grid. When a light joins a figure or receives an instruction, let the eye follow that same light back out. Check the remaining figure when the last agent leaves.
 
 ## Review loop
 
@@ -74,7 +97,7 @@ Both globs live in [roster.ts](../src/gl/candidates/roster.ts). Write the JSON f
 - Use Three.js 0.188 and strict TypeScript. Keep the model procedural and self-contained. Reuse the kit palette, finishes, glow, rim light and motion helpers. Allow canvas textures and shaders. Avoid new dependencies or postprocessing.
 - Work in metres with the floor at the origin, +Y up and +Z forward. Fit a 0.6 m radius by 1.85 m high cylinder throughout gestures. Centre a hovering figure near y = 1.25 m, where agents orbit. Check the silhouette at about 40 pixels tall and above the model table.
 - Make idle, listening, thinking, speaking, needs-you, approved and unbound distinct in shape and motion. Use the eased `weight` values for transitions, `beat` for a one-shot gesture and `voice` for speech. Respect `look` (positive yaw toward +X, positive pitch down), local velocity `travel`, `presence` from zero to one, `night` from day to night and a still pose for `reduced`. Reserve mint for confirmation. Check contrast against pale stone.
-- Aim for about 60 draws and 150,000 triangles per model. Merge static geometry by material. Allocate outside the frame loop, seed any randomness, and use only `time` and `dt` as clocks. Handle zero delta. Avoid browser DOM dependencies in worker-rendered models. The workshop shares one WebGL renderer and caches visible portraits.
+- Keep a model under about 90 draws and 150,000 triangles. Time construction separately and keep it under 150 ms. Merge static geometry by material. Allocate outside the frame loop, seed any randomness, and use only `time` and `dt` as clocks. Handle zero delta. Avoid browser DOM dependencies in worker-rendered models. The workshop shares one WebGL renderer and caches visible portraits.
 
 ## Capture and check
 
