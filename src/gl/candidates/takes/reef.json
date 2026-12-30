@@ -1,0 +1,23 @@
+{
+  "id": "reef",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 35,
+  "family": "Creature",
+  "movement": "Organic",
+  "palette": "Bold",
+  "agents": "Conduct",
+  "image": "reef.svg",
+  "name": "Leeward",
+  "idea": "A crimson sea fan grows from one shoulder and bends its coral arm into shelter for five small lights.",
+  "states": {
+    "idle": "The fan sways slowly from the near shoulder while five lights drift beneath the arm.",
+    "listening": "The blank head lifts and turns toward you as every blue lobe leans the same way.",
+    "thinking": "The arm curls to the chest and the fan closes inward around the gathered lights.",
+    "speaking": "Bright pulses climb the ribs with each word and spread through the crimson lace.",
+    "needs-you": "The arm extends one amber light far from the torso and holds completely still.",
+    "approved": "The coral arm opens wide once and a mint wave runs out to every lobe tip.",
+    "unbound": "The figure is away, leaving a faint branching shadow across the empty floor.",
+    "arriving": "Roots rise from the floor, twist into a standing body and unfurl the great fan."
+  }
+}

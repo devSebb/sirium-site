@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="640" viewBox="0 0 800 640" role="img" aria-label="Five floating travertine arch stones form an adult figure bracing one shoulder">
+<defs>
+<radialGradient id="air" cx="475" cy="270" r="430" gradientUnits="userSpaceOnUse"><stop stop-color="#3a2d22"/><stop offset=".42" stop-color="#231c18"/><stop offset="1" stop-color="#141313"/></radialGradient>
+<radialGradient id="glow"><stop stop-color="#fff6dc"/><stop offset=".1" stop-color="#ffe3a8" stop-opacity=".85"/><stop offset=".34" stop-color="#e9b76c" stop-opacity=".3"/><stop offset="1" stop-color="#c88b45" stop-opacity="0"/></radialGradient>
+<radialGradient id="pool"><stop stop-color="#e2b87c" stop-opacity=".62"/><stop offset=".45" stop-color="#9a7147" stop-opacity=".25"/><stop offset="1" stop-color="#5b412b" stop-opacity="0"/></radialGradient>
+<radialGradient id="dark"><stop stop-color="#050404" stop-opacity=".95"/><stop offset=".5" stop-color="#080605" stop-opacity=".6"/><stop offset="1" stop-color="#0b0908" stop-opacity="0"/></radialGradient>
+<linearGradient id="face" x1="560" y1="70" x2="290" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0d2"/><stop offset=".35" stop-color="#e2c9a2"/><stop offset=".72" stop-color="#b8976f"/><stop offset="1" stop-color="#80634a"/></linearGradient>
+<linearGradient id="legs" x1="460" y1="350" x2="330" y2="610" gradientUnits="userSpaceOnUse"><stop stop-color="#ecd5ae"/><stop offset=".5" stop-color="#b8966d"/><stop offset="1" stop-color="#6c523c"/></linearGradient>
+<linearGradient id="arm" x1="655" y1="210" x2="595" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#ffefd0"/><stop offset=".55" stop-color="#d3b58a"/><stop offset="1" stop-color="#9b7b58"/></linearGradient>
+<linearGradient id="deep" x1="0" y1="60" x2="0" y2="600" gradientUnits="userSpaceOnUse"><stop stop-color="#4a3627"/><stop offset=".4" stop-color="#3c2b20"/><stop offset="1" stop-color="#33251b"/></linearGradient>
+<!-- bedding, chisel relief and worn arrises -->
+<filter id="cut" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="8" result="chip"/>
+<feDisplacementMap in="SourceGraphic" in2="chip" scale="6" xChannelSelector="R" yChannelSelector="G" result="worn"/>
+<feTurbulence type="fractalNoise" baseFrequency=".014 .12" numOctaves="4" seed="21" result="bed"/>
+<feDiffuseLighting in="bed" surfaceScale="4.2" diffuseConstant="1.18" lighting-color="#fff" result="relief"><feDistantLight azimuth="-52" elevation="56"/></feDiffuseLighting>
+<feBlend in="relief" in2="worn" mode="multiply" result="lit"/>
+<feColorMatrix in="bed" values="0 0 0 0 .13  0 0 0 0 .085  0 0 0 0 .055  0 0 13 0 -8.1" result="pits"/>
+<feMerge result="all"><feMergeNode in="lit"/><feMergeNode in="pits"/></feMerge>
+<feComposite in="all" in2="worn" operator="in"/>
+</filter>
+<filter id="s3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="s9" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+<path id="a" d="M391 55L428 43C447 47 459 63 458 84C457 99 447 114 435 124L421 122L417 134L385 131C388 116 379 104 377 88C376 73 381 62 391 55Z"/>
+<path id="b" d="M318 160C338 147 361 147 383 144L421 147C438 130 456 117 482 115C534 118 585 149 607 190L561 234C552 217 540 204 520 197C489 186 460 196 441 228L411 223C412 205 394 189 371 188C349 188 334 199 331 216L304 212C302 189 305 170 318 160Z"/>
+<path id="c" d="M619 203C643 243 654 296 647 346L658 383L641 438L618 401L617 350C617 309 602 271 575 246Z"/>
+<path id="d" d="M304 227L331 231C334 264 348 287 369 289C390 288 405 266 410 238L439 243C421 269 399 301 414 333C377 354 328 355 285 338C284 307 300 270 304 227Z"/>
+<path id="e" d="M286 354C329 371 378 370 417 349C434 397 445 437 447 476C451 516 464 552 482 583L484 592L446 594C440 560 426 520 412 486C402 455 388 430 370 410C366 440 368 470 373 500C378 535 386 566 397 588L346 592C350 560 337 520 321 480C299 440 283 400 286 354Z"/>
+<clipPath id="ca"><use xlink:href="#a"/></clipPath><clipPath id="cb"><use xlink:href="#b"/></clipPath><clipPath id="cc"><use xlink:href="#c"/></clipPath><clipPath id="cd"><use xlink:href="#d"/></clipPath><clipPath id="ce"><use xlink:href="#e"/></clipPath>
+</defs>
+<rect width="800" height="640" fill="#141313"/><rect width="800" height="640" fill="url(#air)" opacity=".8"/>
+<!-- floor, with the clearing held open beneath the arm -->
+<ellipse cx="455" cy="602" rx="345" ry="36" fill="url(#pool)" opacity=".62"/>
+<ellipse cx="555" cy="602" rx="125" ry="19" fill="url(#pool)"/>
+<path d="M352 602L474 602C400 610 300 612 214 603C248 598 300 597 352 602Z" fill="#080605" opacity=".7" filter="url(#s3)"/>
+<ellipse cx="370" cy="602" rx="62" ry="8" fill="url(#dark)"/><ellipse cx="466" cy="602" rx="46" ry="7" fill="url(#dark)"/>
+<!-- 5: the long support -->
+<g filter="url(#cut)">
+<g fill="url(#deep)"><use xlink:href="#e" x="-18" y="-5"/><use xlink:href="#e" x="-15" y="-4"/><use xlink:href="#e" x="-12" y="-3"/><use xlink:href="#e" x="-9" y="-2"/><use xlink:href="#e" x="-6" y="-1"/><use xlink:href="#e" x="-3"/></g>
+<use xlink:href="#e" fill="url(#legs)"/>
+<g clip-path="url(#ce)">
+<path d="M280 345L324 362C319 401 330 431 343 470C358 514 369 557 367 600L340 600Z" fill="#241913" opacity=".72"/>
+<path d="M324 362L352 366C347 405 356 436 363 474C370 518 378 558 385 598L367 600C369 557 358 514 343 470C330 431 319 401 324 362Z" fill="#5a4230" opacity=".48"/>
+<path d="M386 363L420 346L450 476L419 463C409 431 395 398 386 363Z" fill="#fff0d0" opacity=".62"/>
+<path d="M370 410L352 366L386 363C395 398 409 431 419 463L412 490Z" fill="#6c4f38" opacity=".55"/>
+<path d="M419 463L450 476L486 590L466 594C455 552 434 512 419 463Z" fill="#ffe9c0" opacity=".55"/>
+<path d="M412 486L419 463C434 512 455 552 466 596L444 598Z" fill="#241913" opacity=".74"/>
+<path d="M286 354C329 371 378 370 417 349L421 372C377 392 327 390 285 376Z" fill="#ffdc9c" opacity=".38"/>
+</g></g>
+<!-- 4: the pierced waist -->
+<g filter="url(#cut)">
+<g fill="url(#deep)"><use xlink:href="#d" x="-18" y="-1"/><use xlink:href="#d" x="-15"/><use xlink:href="#d" x="-12"/><use xlink:href="#d" x="-9"/><use xlink:href="#d" x="-6"/><use xlink:href="#d" x="-3"/></g>
+<use xlink:href="#d" fill="url(#face)"/>
+<g clip-path="url(#cd)">
+<path d="M300 222L321 226C325 266 310 308 319 356L280 342Z" fill="#241913" opacity=".7"/>
+<path d="M321 226L333 232C336 264 350 288 369 289C354 306 350 328 354 356L319 356C310 308 325 266 321 226Z" fill="#5a4230" opacity=".4"/>
+<path d="M369 289C390 288 405 266 410 238L421 240C410 278 381 306 388 350L354 356C350 328 354 306 369 289Z" fill="#6c4f38" opacity=".5"/>
+<path d="M421 240L442 242C421 269 399 301 416 334L388 350C381 306 410 278 421 240Z" fill="#fff2d6" opacity=".72"/>
+</g></g>
+<!-- 3: the arm that opens the passage -->
+<g filter="url(#cut)">
+<g fill="url(#deep)"><use xlink:href="#c" x="-20" y="2"/><use xlink:href="#c" x="-16" y="2"/><use xlink:href="#c" x="-12" y="1"/><use xlink:href="#c" x="-8" y="1"/><use xlink:href="#c" x="-4"/></g>
+<use xlink:href="#c" fill="url(#arm)"/>
+<g clip-path="url(#cc)">
+<path d="M570 246L592 230C620 263 634 306 631 350L634 392L641 440L612 404L617 350C617 309 602 271 570 246Z" fill="#33231a" opacity=".64"/>
+<path d="M604 219L622 200C645 243 656 296 647 346L637 349C638 301 626 255 604 219Z" fill="#fff7e2" opacity=".72"/>
+<path d="M631 350L647 346L660 383L641 440L634 392Z" fill="#fff0d0" opacity=".56"/>
+<path d="M617 350L631 350L634 392L618 401Z" fill="#7d5d42" opacity=".6"/>
+</g></g>
+<!-- 2: the shoulder under load -->
+<g filter="url(#cut)">
+<g fill="url(#deep)"><use xlink:href="#b" x="-18" y="6"/><use xlink:href="#b" x="-15" y="5"/><use xlink:href="#b" x="-12" y="4"/><use xlink:href="#b" x="-9" y="3"/><use xlink:href="#b" x="-6" y="2"/><use xlink:href="#b" x="-3" y="1"/></g>
+<use xlink:href="#b" fill="url(#face)"/>
+<g clip-path="url(#cb)">
+<path d="M298 220L300 165L337 151C326 169 321 192 324 218Z" fill="#241913" opacity=".66"/>
+<path d="M337 151L388 143L371 188C349 188 334 199 331 218L324 218C321 192 326 169 337 151Z" fill="#6c4f38" opacity=".46"/>
+<path d="M388 143L421 147L436 164C419 178 414 199 424 228L408 224C412 205 394 189 371 188Z" fill="#8c6b4b" opacity=".34"/>
+<path d="M421 147C438 130 456 112 482 113C534 116 588 149 610 190L590 208C568 171 528 146 487 143C464 142 449 151 436 164Z" fill="#fff8e6" opacity=".82"/>
+<path d="M424 228C427 194 455 170 492 170C530 173 558 193 574 222L561 238C552 217 540 204 520 197C489 186 460 196 441 232Z" fill="#2b1d15" opacity=".74"/>
+<path d="M487 143L512 148L516 174L492 170C474 170 459 175 447 184L436 164C449 151 464 142 487 143Z" fill="#d9bb8e" opacity=".5"/>
+</g></g>
+<!-- 1: the turned crown -->
+<g filter="url(#cut)">
+<g fill="url(#deep)"><use xlink:href="#a" x="-15" y="5"/><use xlink:href="#a" x="-12" y="4"/><use xlink:href="#a" x="-9" y="3"/><use xlink:href="#a" x="-6" y="2"/><use xlink:href="#a" x="-3" y="1"/></g>
+<use xlink:href="#a" fill="url(#face)"/>
+<g clip-path="url(#ca)">
+<path d="M370 60L398 66C394 86 402 104 407 136L380 136Z" fill="#241913" opacity=".7"/>
+<path d="M398 66L428 58C421 79 423 103 435 126L407 136C402 104 394 86 398 66Z" fill="#79583d" opacity=".6"/>
+<path d="M385 58L428 40L443 52L428 58L398 66Z" fill="#fff8e6" opacity=".85"/>
+<path d="M428 58L443 52C458 63 462 84 456 97L435 126C423 103 421 79 428 58Z" fill="#fff0d0" opacity=".66"/>
+</g></g>
+<!-- broken arrises catching the light -->
+<g fill="none" stroke-linecap="round" stroke="#fff5da">
+<path d="M422 146C439 129 456 117 482 115C534 118 584 149 606 189M620 205C643 244 653 296 646 345L657 382M430 44C447 48 458 63 457 84" stroke-width="2" opacity=".9"/>
+<path d="M437 244C421 269 399 301 413 332M418 351C434 398 445 437 447 476C451 516 464 552 481 582" stroke-width="1.5" opacity=".75"/>
+<path d="M428 59C421 79 423 103 434 123M590 208C568 171 528 146 487 143M604 219C626 255 638 301 637 348M386 364C395 398 409 431 419 463C434 512 455 552 465 590" stroke-width="1" opacity=".55"/>
+<path d="M362 89C364 104 371 114 371 131M301 167C286 180 284 198 286 216M286 229C281 270 266 307 267 335M268 350C265 398 281 437 303 476C319 516 331 553 328 584" stroke="#c99a62" stroke-width="1.4" opacity=".7"/>
+</g>
+<!-- broken bed faces lit from below -->
+<g fill="none" stroke="#ffd894" stroke-linecap="round">
+<g filter="url(#s3)" stroke-width="7" opacity=".7"><path d="M378 138L418 140M306 219L330 223M412 230L440 235M568 240L613 197M288 346C330 362 377 361 415 341M356 598L394 596M450 599L482 597"/></g>
+<path d="M381 137L417 139M306 219L329 223M413 230L439 235M569 240L612 198M290 346C330 361 377 360 414 341" stroke="#fff0c8" stroke-width="1.6" opacity=".9"/>
+</g>
+<!-- five bearers -->
+<g style="mix-blend-mode:screen">
+<circle cx="400" cy="139" r="46" fill="url(#glow)"/><circle cx="426" cy="233" r="62" fill="url(#glow)"/><circle cx="590" cy="219" r="66" fill="url(#glow)"/><circle cx="354" cy="359" r="72" fill="url(#glow)"/><ellipse cx="416" cy="598" rx="86" ry="38" fill="url(#glow)"/>
+</g>
+<g fill="#fffbed"><circle cx="400" cy="139" r="3.6"/><circle cx="426" cy="233" r="4.2"/><circle cx="590" cy="219" r="4.6"/><circle cx="354" cy="359" r="4.6"/><ellipse cx="416" cy="598" rx="5" ry="3.8"/></g>
+</svg>

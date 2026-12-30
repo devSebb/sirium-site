@@ -1,0 +1,23 @@
+{
+  "id": "cutwater",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 1,
+  "family": "Particles & fluid",
+  "movement": "Host",
+  "palette": "Gold",
+  "agents": "Separate",
+  "image": "cutwater.svg",
+  "name": "Cutwater",
+  "idea": "Two walls of liquid gold part around a host made of dry air, whose raised arm keeps the tide back for you.",
+  "states": {
+    "idle": "The host rests on one leg while gold climbs slowly around the empty body.",
+    "listening": "The hollow head turns toward you and the nearest wall leans in behind it.",
+    "thinking": "Both walls fold inward until the host narrows to a single dark seam.",
+    "speaking": "Each word sends a ripple from the hollow throat out through both walls.",
+    "needs-you": "The low hand reaches clear of the walls, holds out one amber drop and waits.",
+    "approved": "The raised arm drops, one mint ripple crosses the gold and both walls settle.",
+    "unbound": "The walls slump into a flat, still pool and the host is away.",
+    "arriving": "A flat pool splits along one line and rises on both sides of a walking body."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "crossing",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 12,
+  "family": "Hologram",
+  "movement": "Impossible",
+  "palette": "Gold",
+  "agents": "Assemble",
+  "image": "crossing.svg",
+  "name": "Crossing",
+  "idea": "Five lamps cast cones through haze, and an adult figure takes shape where the cones cross.",
+  "states": {
+    "idle": "Five lamps hold a narrow standing figure above a pool of light.",
+    "listening": "The highest crossing swings sideways and turns the crown toward the voice.",
+    "thinking": "The cones steepen and stack the ribs into a tight fold beneath the crown.",
+    "speaking": "The ribs widen in quick waves that follow the rise and fall of the voice.",
+    "needs-you": "The arm extends a single amber crossing into open air and holds it there.",
+    "approved": "The shoulder drops and a mint seam runs down the arm once as it opens.",
+    "unbound": "The lamps drift past one another and leave the floor dark.",
+    "arriving": "Two cones strike the floor and three more cross above them to lift a crown."
+  }
+}

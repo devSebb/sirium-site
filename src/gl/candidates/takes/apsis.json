@@ -1,0 +1,23 @@
+{
+  "id": "apsis",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 17,
+  "family": "Light",
+  "movement": "Impossible",
+  "palette": "Bold",
+  "agents": "Conduct",
+  "image": "apsis.svg",
+  "name": "Apsis",
+  "idea": "A gold pearl bends light into shoulders and a train while five agents slingshot around one hip.",
+  "states": {
+    "idle": "The pearl hovers in its lens while light pours slowly from shoulder to train.",
+    "listening": "The pearl leans toward the speaker and drags the near shoulder of light around with it.",
+    "thinking": "The shoulders fold down into a narrow dark column and the agents tighten their orbits.",
+    "speaking": "Each syllable sends a bright ripple from the neck to the tips of the shoulders.",
+    "needs-you": "One shoulder stretches into a long arm of light and holds an amber bead out, waiting.",
+    "approved": "The bead swings once around the hip, turns mint and flies free as the shoulders open.",
+    "unbound": "The lens closes to a thin upright line and the pearl is away with its agents.",
+    "arriving": "A point of gold drops in, dents the floor and pulls passing light into a standing body."
+  }
+}

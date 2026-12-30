@@ -1,0 +1,23 @@
+{
+  "id": "stillwater",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 14,
+  "family": "Particles & fluid",
+  "movement": "Impossible",
+  "palette": "Cool",
+  "agents": "Conduct",
+  "image": "stillwater.svg",
+  "name": "Stillwater",
+  "idea": "A reflection reaches through suspended water to conduct the lights with an arm its owner lacks.",
+  "states": {
+    "idle": "The inverted hand trails beneath the silver surface, drawing one slow ripple.",
+    "listening": "The head turns toward you and its reflection catches up a beat later.",
+    "thinking": "The reflection folds its arm around its bowed head and draws the lights inside.",
+    "speaking": "The fingertips break the surface in time with the voice, lifting a light on each accent.",
+    "needs-you": "The arm rises far to one side and holds an amber light still above the water.",
+    "approved": "The fingers open once and a mint wave carries the light to the rim.",
+    "unbound": "Both heads recede into the water and leave a thin silver line.",
+    "arriving": "A drop spreads into a mirror and the two crowns push apart from its centre."
+  }
+}

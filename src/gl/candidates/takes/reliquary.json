@@ -1,0 +1,23 @@
+{
+  "id": "reliquary",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 6,
+  "family": "Instrument",
+  "movement": "Host",
+  "palette": "Cool",
+  "agents": "Assemble",
+  "image": "reliquary.svg",
+  "name": "Reliquary",
+  "idea": "Five smoked titanium instruments dock upright to cradle a bowl of luminous air.",
+  "states": {
+    "idle": "The host balances the pale bowl at its chest above one long taper.",
+    "listening": "The head inclines toward the visitor before the shoulder follows.",
+    "thinking": "The carriers fold inward over the bowl until its blue light narrows to a seam.",
+    "speaking": "The bowl opens forward and sends ripples of blue air across its rim with each phrase.",
+    "needs-you": "The front carrier extends an amber bowl past the shoulder and holds it in open air.",
+    "approved": "The carrier tips the bowl and releases one mint ribbon before returning upright.",
+    "unbound": "The five instruments peel away in a low procession and leave the floor empty.",
+    "arriving": "Five instruments dock from the floor up as the last one inclines above the bowl."
+  }
+}

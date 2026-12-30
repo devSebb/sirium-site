@@ -1,0 +1,23 @@
+{
+  "id": "plumb",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 20,
+  "family": "Instrument",
+  "movement": "Precision",
+  "palette": "Gold",
+  "agents": "Conduct",
+  "image": "plumb.svg",
+  "name": "Plumb",
+  "idea": "A bronze yoke hangs a needle of gold from one shoulder and lifts five lights in measured steps.",
+  "states": {
+    "idle": "The point steadies just above the floor as the lights settle into a low row.",
+    "listening": "The yoke turns its open side toward you and locks while the weight swings into line.",
+    "thinking": "The yoke draws its tips inward and reels the point up into the hollow.",
+    "speaking": "Each stressed syllable lifts a step of light along the raised arm.",
+    "needs-you": "The outer rail extends an amber light well beyond the shoulder and holds it there.",
+    "approved": "The rails snap level and release a single mint ripple through all five lights.",
+    "unbound": "The yoke turns edgewise and glides away with the point tucked under its far tip.",
+    "arriving": "The yoke brakes overhead and drops the point on a bright thread to set its height."
+  }
+}

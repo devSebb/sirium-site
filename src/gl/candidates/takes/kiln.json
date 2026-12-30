@@ -1,0 +1,23 @@
+{
+  "id": "kiln",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 18,
+  "family": "Hologram",
+  "movement": "Impossible",
+  "palette": "Bold",
+  "agents": "Assemble",
+  "image": "kiln.svg",
+  "name": "Kiln",
+  "idea": "Five lights hold halved shells of blazing Venetian glass around an adult who is only an outline of air.",
+  "states": {
+    "idle": "The outer shells drift a finger's width apart and ease back around the still outline.",
+    "listening": "The hollow head turns to the caller and each shell swings round behind it in sequence.",
+    "thinking": "The glass halves slide inward and nest until one narrow gold seam remains.",
+    "speaking": "The shells spread from the chest with each stressed word and settle in the pauses.",
+    "needs-you": "One right-hand shell floats clear of the body, cradles an amber light and waits.",
+    "approved": "The offered shell turns mint once, glides home and closes the shoulder with a soft ring.",
+    "unbound": "Five lights carry the shells away edge-on and the empty outline goes dark.",
+    "arriving": "Five lights each bring a pair of shells, and the space between them becomes a person."
+  }
+}

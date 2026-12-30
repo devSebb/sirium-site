@@ -1,0 +1,23 @@
+{
+  "id": "fermata",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 2,
+  "family": "Light",
+  "movement": "Host",
+  "palette": "Gold",
+  "agents": "Conduct",
+  "image": "fermata.svg",
+  "name": "Fermata",
+  "idea": "One unbroken stroke of light bows, sweeps an arm open and holds five notes above its hand.",
+  "states": {
+    "idle": "Fermata stands tall in one slow line while a bright bead drifts from crown to floor.",
+    "listening": "The loop of the head turns toward you and the long back leans in after it.",
+    "thinking": "The arm winds inward to the chest and the whole line coils close around its own glow.",
+    "speaking": "The stroke swells and thins with each word while the open hand marks the phrase.",
+    "needs-you": "The arm reaches far from the body, balances one amber note at its tip and waits.",
+    "approved": "The hand lifts once and a single mint pulse runs the full line into the floor.",
+    "unbound": "The line pulls free of the floor and leaves as one thin streak, its pool still warm.",
+    "arriving": "A spark touches the floor, draws the body upward and bows as five notes settle overhead."
+  }
+}

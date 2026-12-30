@@ -1,0 +1,23 @@
+{
+  "id": "penumbra",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 10,
+  "family": "Light",
+  "movement": "Impossible",
+  "palette": "Gold",
+  "agents": "Separate",
+  "image": "penumbra.svg",
+  "name": "Penumbra",
+  "idea": "An eclipsed sun casts a gold shadow that peels off the floor and turns to listen.",
+  "states": {
+    "idle": "The standing shadow rocks on a slow curl of gold at its base.",
+    "listening": "The head turns first and the shoulder peels round to follow it.",
+    "thinking": "The figure folds inward until its brow meets its reflection on the rising sheet.",
+    "speaking": "Each phrase lifts a crest along the shadow’s edge in time with the voice.",
+    "needs-you": "An open palm holds an amber sliver well clear of the body and waits.",
+    "approved": "A single mint ripple slips from the palm and flattens the last crease on the floor.",
+    "unbound": "The figure lies flat and slides out of the light, leaving the eclipse alone.",
+    "arriving": "A long gold shadow rolls up from the floor and turns its dark side toward the room."
+  }
+}

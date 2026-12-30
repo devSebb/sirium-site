@@ -1,0 +1,23 @@
+{
+  "id": "tuning",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 22,
+  "family": "Light",
+  "movement": "Precision",
+  "palette": "Cool",
+  "agents": "Separate",
+  "image": "tuning.svg",
+  "name": "Overtone",
+  "idea": "Two unequal blades lean together as a standing wave of blue threads bows its head.",
+  "states": {
+    "idle": "The long blade carries the weight as a low wave rocks between the tips.",
+    "listening": "The crown turns toward the sound and locks into a deeper nod at the gold point.",
+    "thinking": "Both blades turn edgewise and the threads fold into a narrow pleat down the middle.",
+    "speaking": "Each syllable sends a widening fan of light from the throat across the shorter blade.",
+    "needs-you": "The short blade swings wide and holds an amber loop clear of the body while it waits.",
+    "approved": "The loop snaps shut and a single mint wave runs down both edges to the floor.",
+    "unbound": "The figure withdraws, leaving two dim, parallel cuts of light on the floor.",
+    "arriving": "The blades rise to different heights and pull a bowed head out of a single taut thread."
+  }
+}

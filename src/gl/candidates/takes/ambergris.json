@@ -1,0 +1,23 @@
+{
+  "id": "ambergris",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 28,
+  "family": "Particles & fluid",
+  "movement": "Organic",
+  "palette": "Gold",
+  "agents": "Separate",
+  "image": "ambergris.svg",
+  "name": "Ambergris",
+  "idea": "A single drop of gold rises to full height and pours a bead of itself into its waiting palm.",
+  "states": {
+    "idle": "A bead falls from one hand into the other and slips back up the arm.",
+    "listening": "The head turns toward you and the pouring hand draws its bead back in.",
+    "thinking": "Both arms fold inward until the palms meet in a deep hollow below the chin.",
+    "speaking": "Each syllable swells a ridge of gold that rolls from shoulder to fingertips.",
+    "needs-you": "One arm stretches clear of the body and holds an amber drop on its palm while it waits.",
+    "approved": "The palm tips once and a single mint ripple spreads across the pool.",
+    "unbound": "The figure sinks away and leaves a thin crescent of oil on the floor.",
+    "arriving": "The pool draws up into a slender column that bows and divides into two arms."
+  }
+}

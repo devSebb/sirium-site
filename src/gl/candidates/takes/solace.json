@@ -1,0 +1,23 @@
+{
+  "id": "solace",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 4,
+  "family": "Creature",
+  "movement": "Host",
+  "palette": "Cool",
+  "agents": "Separate",
+  "image": "solace.svg",
+  "name": "Solace",
+  "idea": "A heron of folded ice light bows its long neck to hear a whisper.",
+  "states": {
+    "idle": "Solace stands tall with one fin trailing below the other.",
+    "listening": "Solace turns its crown toward you and dips the long blade of its neck.",
+    "thinking": "Solace coils its neck inward and closes both fins over the hollow.",
+    "speaking": "The near fin fans open and its pleats ripple with each syllable.",
+    "needs-you": "Solace extends one fin clear of its breast and holds an amber fold there for you.",
+    "approved": "Solace sweeps the fin down once and releases a mint wave from its tip.",
+    "unbound": "Solace turns away and glides into the distance until its edge disappears.",
+    "arriving": "A blade of light rises from the floor and unfurls into a neck and two swept fins."
+  }
+}

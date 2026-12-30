@@ -1,0 +1,23 @@
+{
+  "id": "selvedge",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 9,
+  "family": "Human form",
+  "movement": "Host",
+  "palette": "Bold",
+  "agents": "Assemble",
+  "image": "selvedge.svg",
+  "name": "Selvedge",
+  "idea": "Five lights pull silk into a hollow figure that turns one broad shoulder and dips its head.",
+  "states": {
+    "idle": "The weave hangs in a loose spiral with one shoulder high.",
+    "listening": "The high shoulder turns toward you and the crown dips into a nod.",
+    "thinking": "The outer threads fold inward until the hollow narrows to a slit.",
+    "speaking": "Each syllable spreads the front threads into a fan that closes between phrases.",
+    "needs-you": "One shuttle draws an amber loop well clear of the body and holds it there.",
+    "approved": "The shuttle releases the loop and a single mint ripple runs down the weave.",
+    "unbound": "The five lights draw the silk away, leaving the floor bare.",
+    "arriving": "Five shuttles draw the crown, both shoulders, the twist and the hem together."
+  }
+}

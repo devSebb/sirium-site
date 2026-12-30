@@ -1,0 +1,23 @@
+{
+  "id": "palimpsest",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 27,
+  "family": "Human form",
+  "movement": "Precision",
+  "palette": "Bold",
+  "agents": "Assemble",
+  "image": "palimpsest.svg",
+  "name": "Palimpsest",
+  "idea": "Five lights slide blue and persimmon film into place to print a figure turning toward you.",
+  "states": {
+    "idle": "The figure rests on one leg as the last strip of light settles at the heel.",
+    "listening": "The top sheet pivots the head toward you and the high shoulder clicks into line.",
+    "thinking": "The sheets fold inward until the bowed head meets its reflection at the chest.",
+    "speaking": "Each syllable slides a bright wedge of film from the shoulder down the open arm.",
+    "needs-you": "The arm extends a square of amber film well clear of the body and waits.",
+    "approved": "The five edges snap flush and release one mint ripple from crown to foot.",
+    "unbound": "The sheets slip apart and turn edge-on, leaving five fine lines where the figure stood.",
+    "arriving": "Five lights pull the film into place from the planted foot up to the turning head."
+  }
+}

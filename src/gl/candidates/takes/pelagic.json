@@ -1,0 +1,23 @@
+{
+  "id": "pelagic",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 31,
+  "family": "Creature",
+  "movement": "Organic",
+  "palette": "Cool",
+  "agents": "Separate",
+  "image": "pelagic.svg",
+  "name": "Pelagic",
+  "idea": "A moon-blue manta wing unfurls from one shoulder as a slender figure turns on a dark keel.",
+  "states": {
+    "idle": "The wing rises in a slow swell and the long fins follow a beat later.",
+    "listening": "The head turns toward you while the near fin spreads low and holds still.",
+    "thinking": "The wing folds around the keel and its luminous ribs draw together.",
+    "speaking": "Each phrase sends a ripple from the throat to the far tip of the wing.",
+    "needs-you": "The near fin cups an amber light well clear of the body and waits.",
+    "approved": "The fin opens and releases a single mint wave across the wing.",
+    "unbound": "The figure turns away and glides into the distance, fins trailing behind.",
+    "arriving": "A blue edge sweeps in sideways and opens into a wing as the keel drops into place."
+  }
+}

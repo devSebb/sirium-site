@@ -1,0 +1,23 @@
+{
+  "id": "spandrel",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 3,
+  "family": "Architecture",
+  "movement": "Host",
+  "palette": "Gold",
+  "agents": "Assemble",
+  "image": "spandrel.svg",
+  "name": "Spandrel",
+  "idea": "Five floating arch stones brace into a standing figure and shift aside to make room for you.",
+  "states": {
+    "idle": "Five stones hover in a leaning stance while their lights take turns bearing the load.",
+    "listening": "The crown stone turns toward you and the braced shoulder lowers to follow.",
+    "thinking": "The arm stone folds across the hollow chest and every joint draws tight.",
+    "speaking": "The joints widen and close with each phrase as light climbs from floor to crown.",
+    "needs-you": "The arm stone extends an amber light into the open passage and holds still.",
+    "approved": "Mint runs once through the joints and the lifted shoulder settles into place.",
+    "unbound": "The stones drift apart and five lights carry them away along separate arcs.",
+    "arriving": "Five lights raise stones from the floor, support first and crown last."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "capital",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 21,
+  "family": "Architecture",
+  "movement": "Precision",
+  "palette": "Gold",
+  "agents": "Assemble",
+  "image": "capital.svg",
+  "name": "Capital",
+  "idea": "Five walnut flutes peel from one column into a tall host who swings a long leaf open for you.",
+  "states": {
+    "idle": "Five flutes stand nested while one light at a time slides a notch and locks.",
+    "listening": "The brow leaf turns toward you on its pivot and the near shoulder follows one notch.",
+    "thinking": "Both long arms fold flat into the column and the lit reveals narrow to hairlines.",
+    "speaking": "The chest flutes part and close with each phrase as light climbs the reveals.",
+    "needs-you": "The long leaf swings clear of the torso, holds an amber light at its tip and waits.",
+    "approved": "Mint runs once along the leaf and all five pivots lock home in sequence.",
+    "unbound": "The flutes close into a plain dark column as five lights slide out and leave.",
+    "arriving": "Five lights climb a bare column and each one peels its flute into place."
+  }
+}

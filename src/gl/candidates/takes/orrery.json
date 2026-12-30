@@ -1,0 +1,23 @@
+{
+  "id": "orrery",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 23,
+  "family": "Instrument",
+  "movement": "Precision",
+  "palette": "Cool",
+  "agents": "Conduct",
+  "image": "orrery.svg",
+  "name": "Orrery",
+  "idea": "A tall steel navigator swings its orbital shoulders and head as one to sight a course for five lights.",
+  "states": {
+    "idle": "The arcs drift one notch at a time around a steady upright spine.",
+    "listening": "Shoulder and head arcs swing together toward you and lock on your bearing.",
+    "thinking": "Every arc folds edge-on to the spine until the figure is a single bright needle.",
+    "speaking": "The head arcs fan open and close with each word as gold light climbs the axis.",
+    "needs-you": "The longest arc extends an amber light far from the torso and holds still.",
+    "approved": "Mint runs once around the long arc and every ring clicks level.",
+    "unbound": "The arcs slip off the spine and follow five lights out along their courses.",
+    "arriving": "The spine descends point first and the arcs swing out from shoulder to crown."
+  }
+}

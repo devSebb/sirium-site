@@ -1,0 +1,23 @@
+{
+  "id": "murmur",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 30,
+  "family": "Creature",
+  "movement": "Organic",
+  "palette": "Gold",
+  "agents": "Assemble",
+  "image": "murmur.svg",
+  "name": "Murmur",
+  "idea": "Five lights gather gold leaf starlings into a figure that looks back as birds lift from one arm.",
+  "states": {
+    "idle": "A slow ripple of wings travels from the planted heel to the loose shoulder.",
+    "listening": "The head turns over one shoulder as the outer birds hang in the air.",
+    "thinking": "Five streams fold inward and circle a hollow between the shoulder blades.",
+    "speaking": "Each phrase fans the flock down one arm and each pause draws it back.",
+    "needs-you": "A few birds carry an amber offer beyond the bent elbow and hold it there.",
+    "approved": "The birds lift off the arm together in one mint flash.",
+    "unbound": "The last birds leave the floor and follow the five lights out of sight.",
+    "arriving": "Five lights draw separate flocks into a spine, then the shoulders turn into place."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "atrium",
+  "date": "2026-12-29",
+  "batch": "Forms of attention",
+  "order": 16,
+  "family": "Architecture",
+  "movement": "Impossible",
+  "palette": "Bold",
+  "agents": "Separate",
+  "image": "atrium.svg",
+  "name": "Atrium",
+  "idea": "A hall of ruby arches runs so deep inside the turned chest that its last door hangs in the distance.",
+  "states": {
+    "idle": "The far door drifts deeper while the near arch rests on one long pier.",
+    "listening": "The head turns first and the whole hall swings round to face you.",
+    "thinking": "The arches fold inward in pairs until the hall closes around a slit of light.",
+    "speaking": "Each phrase sends a crest of light from the far door up and over the nearest arch.",
+    "needs-you": "The outer arch lifts an amber threshold clear of the body and holds it there.",
+    "approved": "One mint wave sweeps the arches open and leaves the passage clear.",
+    "unbound": "The figure walks into its own hall and the last door shuts behind it.",
+    "arriving": "A distant doorway draws closer with each step until its pillars become shoulders."
+  }
+}
