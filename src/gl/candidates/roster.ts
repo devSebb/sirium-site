@@ -4,7 +4,7 @@ import { picker } from '../auditions/review';
 import { MOODS, Moods, TONE, finish, type Candidate, type Frame, type Mood } from './kit';
 
 // Each design loads on its own, so one file that is mid-edit cannot take the studio down.
-const files = import.meta.glob<Record<string, () => Candidate>>(['./*.ts', '!./kit.ts', '!./roster.ts']);
+const files = import.meta.glob<Record<string, () => Candidate>>(['./*.ts', './motion/*-*.ts', '!./kit.ts', '!./roster.ts']);
 // Read text first. A half-written JSON document must only affect its own card.
 const takes = import.meta.glob<string>('./takes/*.json', { query: '?raw', eager: true, import: 'default' });
 const images = import.meta.glob<string>('./takes/*.{svg,png,jpg,jpeg,webp}', { query: '?url', eager: true, import: 'default' });
@@ -32,6 +32,7 @@ export interface Entry {
   angle: number;
   redo: string;
   image?: string;
+  artwork?: string;
   pending: boolean;
   create: () => Promise<Candidate>;
 }
@@ -64,7 +65,7 @@ function readEntry([path, source]: [string, string]): Entry {
     && text('name') && text('idea') && text('idea') !== 'In progress.' && date && batch
     && !data.pending && (text('image') ? image : typeof file === 'function' && text('export'));
   return {
-    id, date, batch: batch || 'In progress', pending: !ready, image,
+    id, date, batch: batch || 'In progress', pending: !ready, image, artwork: images['./takes/' + text('artwork')],
     name: text('name') || id, idea: text('idea'), family: text('family'), tone: text('tone'),
     artStyle: text('artStyle'), movement: text('movement'), palette: text('palette'), agents: text('agents'), states,
     copy: text('copy'), line: text('line'), fits: text('fits'), build: text('build'), redo: text('redo'),

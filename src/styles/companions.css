@@ -119,10 +119,10 @@ h3 small, h3 time { font: 14px Tech, monospace; color: var(--gold); letter-spaci
 h3 time { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 0; }
 .grid { gap: clamp(10px, 1.1vw, 20px); grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (min-width: 761px) {
-  .grid:has(.picture img) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid:has(.picture[data-number]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 1520px) {
-  .grid:has(.picture img) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .grid:has(.picture[data-number]) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 .card { display: flex; flex-direction: column; background: var(--panel); min-width: 0; border-radius: 6px; }
 .card:focus-within { border-color: var(--gold); }
@@ -249,6 +249,11 @@ kbd { font: 13px Tech, monospace; padding: 2px 5px; border: 1px solid var(--rule
 #poses { margin-top: 0; }
 #poses > div { display: grid; grid-template-columns: 84px 1fr; gap: 8px; border-bottom: 1px solid var(--rule); padding: 9px 0; }
 #poses dt { margin: 0; font: 14px/1.5 Tech, monospace; color: var(--gold); }
+#poses dt button { padding: 0; color: inherit; font: inherit; background: none; border: 0; }
+#poses dt button:hover, #poses dt button:focus-visible { text-decoration: underline; }
+#poses [data-state] { position: relative; }
+#poses dt button::after { content: ''; position: absolute; inset: 0; }
+#poses [data-state]:hover { background: #eac68b0a; }
 #poses dd { margin: 0; line-height: 1.45; }
 #poses [aria-current] { background: #eac68b14; }
 #poses [aria-current] dd { color: var(--cream); }

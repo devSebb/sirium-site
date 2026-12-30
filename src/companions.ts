@@ -226,7 +226,10 @@ function studio(canvas?: OffscreenCanvas) {
     scene.background = backdrop(strip ? '#6f5a44' : actor.entry.light, shot.night, strip);
     const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : actor.entry.frame;
     camera.fov = strip ? 7 : 17;
-    const span = Math.max(height + Math.max(0, shot.pitch - 0.16) * 0.9, (shot.far ? 2 : 1.25) / camera.aspect);
+    // Reserve the whole travel path on narrow screens, even at a turning point.
+    const travelling = actor.frame.travel.x !== 0 || actor.model.root.position.x !== 0;
+    const width = travelling ? 2.1 : shot.far ? 2 : 1.25;
+    const span = Math.max(height + Math.max(0, shot.pitch - 0.16) * 0.9, width / camera.aspect);
     const d = span / (2 * Math.tan((camera.fov * Math.PI) / 360));
     camera.position.set(0, centre + Math.sin(shot.pitch) * d, Math.cos(shot.pitch) * d);
     camera.lookAt(0, centre, 0);
@@ -590,11 +593,12 @@ export function boot(makeWorker: () => Worker) {
     const pic = node.querySelector<HTMLElement>('.picture')!;
     still(pic, entry);
     node.querySelector('.name')!.textContent = entry.name;
-    if (entry.image && entry.order) pic.dataset.number = String(entry.order).padStart(2, '0');
+    const study = !!entry.states.arriving && !entry.image;
+    if ((entry.image || study) && entry.order) pic.dataset.number = String(entry.order).padStart(2, '0');
     const attributes = [entry.family, entry.artStyle, entry.movement, entry.palette, entry.agents].filter(Boolean).join(' · ');
-    node.querySelector('.meta')!.textContent = entry.image ? attributes || 'Concept' : entry.id === 'aureole'
+    node.querySelector('.meta')!.textContent = study ? '3D · ' + attributes : entry.image ? attributes || 'Concept' : entry.id === 'aureole'
       ? 'Current Steward' : entry.tone || entry.family || '3D study';
-    if (entry.image || entry.id === 'aureole') node.querySelector('.summary')!.textContent = entry.idea;
+    if (entry.image || study || entry.id === 'aureole') node.querySelector('.summary')!.textContent = entry.idea;
     const add = node.querySelector<HTMLButtonElement>('.add')!;
     add.setAttribute('aria-label', 'Compare ' + entry.name);
     add.onclick = () => toggleCompare(entry);
@@ -664,6 +668,7 @@ export function boot(makeWorker: () => Worker) {
     get('#guide').textContent = count + ' / ' + ready.length + ' reviewed';
     matches = scope.filter((e) => {
       const value = feedback.get(e.id).verdict ?? 'unrated';
+      if (status.value === 'shortlist') return value === 'love' || value === 'maybe';
       return (!hide.checked || value !== 'no') && (!status.value || status.value === value);
     });
     get('#results').hidden = !(term || group.value || status.value || hide.checked || directions.some(({ menu }) => menu.value));
@@ -687,6 +692,8 @@ export function boot(makeWorker: () => Worker) {
     buildGroups();
     // Keep earlier rejections off the landing grid. Explicit batch links show the complete round.
     hide.checked = !query.size;
+    const verdict = query.get('verdict');
+    if (verdict) status.value = verdict;
     const requested = roster.find((e) => e.batch === query.get('batch') || batchKey(e) === query.get('batch'));
     if (requested) group.value = batchKey(requested);
     function buildMenus() {
@@ -708,7 +715,7 @@ export function boot(makeWorker: () => Worker) {
     }
     const applyFilters = () => {
       const url = new URL(location.href);
-      for (const { key, menu } of [{ key: 'batch', menu: group }, ...directions]) {
+      for (const { key, menu } of [{ key: 'batch', menu: group }, { key: 'verdict', menu: status }, ...directions]) {
         if (menu.value) url.searchParams.set(key, menu.value);
         else url.searchParams.delete(key);
       }
@@ -766,7 +773,15 @@ export function boot(makeWorker: () => Worker) {
     restore();
     new ResizeObserver(drawSoon).observe(viewer);
     void feedback.load();
-    motion.onchange = () => { stopPreview(); drawSoon(); };
+    motion.onchange = () => {
+      stopPreview();
+      if (motion.matches && dialog.open) {
+        moving = false;
+        pressed(get('#move'), false);
+        setMood(mood);
+      }
+      drawSoon();
+    };
   }
 
   // Portraits and line-up tiles have fixed aspect ratios. Neither closing a dialog nor resizing
@@ -822,15 +837,21 @@ export function boot(makeWorker: () => Worker) {
     scheduleTile();
   }, { rootMargin: '150px' });
 
-  function concept(pic: HTMLElement, entry: Entry) {
+  function concept(pic: HTMLElement, entry: Entry, src = entry.image!) {
     const image = new Image();
     image.loading = 'lazy';
     image.alt = entry.idea;
     image.onerror = () => {
+      if (src !== entry.image) {
+        image.remove();
+        notice('Original art unavailable.');
+        if (showingArt && current[0] === entry) toggleArt();
+        return;
+      }
       pending(pic);
       failed(entry);
     };
-    image.src = entry.image!;
+    image.src = src;
     pic.append(image);
   }
   function still(pic: HTMLElement, entry: Entry, stripNight?: number) {
@@ -903,6 +924,23 @@ export function boot(makeWorker: () => Worker) {
   let moving = false;
   let presence = 1;
   let touring = -1;
+  let showingArt = false;
+  const art = get<HTMLButtonElement>('#artwork');
+  function toggleArt() {
+    const entry = current[0];
+    if (!entry?.artwork || current.length > 1) return;
+    showingArt = !showingArt;
+    art.textContent = showingArt ? 'Back to 3D' : 'Original art';
+    pressed(art, showingArt);
+    const pic = get('#viewer .model');
+    if (showingArt) concept(pic, entry, entry.artwork);
+    else pic.querySelector('img')?.remove();
+    views[0].canvas.hidden = showingArt;
+    get('#controls').hidden = showingArt;
+    viewer.tabIndex = showingArt ? -1 : 0;
+    viewer.setAttribute('aria-label', showingArt ? 'Original art' : 'Drag or use Shift and an arrow key to turn. Home resets the view.');
+    if (!showingArt) drawSoon();
+  }
   let frame = 0;
   let last = 0;
   const pointer = { x: 0, y: 0 };
@@ -943,8 +981,15 @@ export function boot(makeWorker: () => Worker) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     const detail = dialog.open;
+    if (detail && showingArt) {
+      drawing = false;
+      last = 0;
+      return;
+    }
     if (detail) {
-      presence = motion.matches ? 1 : Math.min(1, presence + dt / 1.3);
+      const arriving = presence < 1;
+      presence = motion.matches ? 1 : Math.min(1, presence + dt / 1.1);
+      if (arriving && presence === 1) highlight(mood);
       if (touring >= 0) {
         touring += dt;
         const next = MOODS[Math.floor(touring / 2.8)];
@@ -981,13 +1026,33 @@ export function boot(makeWorker: () => Worker) {
   }
 
   let markMood: (mood: Mood) => void;
+  function highlight(state: Mood | 'arriving') {
+    for (const row of document.querySelectorAll<HTMLElement>('#poses [data-state]')) {
+      if (row.dataset.state === state) row.setAttribute('aria-current', 'step');
+      else row.removeAttribute('aria-current');
+    }
+  }
   function setMood(value: Mood, play = false) {
     if (!play) touring = -1;
+    if (!play) presence = 1;
     mood = value;
     markMood(mood);
+    highlight(presence < 1 ? 'arriving' : mood);
     pressed(get('#tour'), play);
     get('#tour').textContent = play ? 'Stop' : 'Play all';
     drawSoon();
+  }
+  function summon() {
+    setMood('idle');
+    if (!motion.matches) {
+      presence = 0;
+      highlight('arriving');
+    }
+  }
+  function playAll() {
+    touring = 0;
+    presence = motion.matches ? 1 : 0;
+    setMood('idle', true);
   }
   function resetView() {
     pointer.x = pointer.y = yaw = 0;
@@ -1025,7 +1090,16 @@ export function boot(makeWorker: () => Worker) {
       const pair = document.createElement('div');
       const label = document.createElement('dt');
       const description = document.createElement('dd');
-      label.textContent = names[i];
+      if (entry.image) label.textContent = names[i];
+      else {
+        pair.dataset.state = key;
+        const action = button(names[i], () => {
+          if (showingArt) toggleArt();
+          if (key === 'arriving') summon();
+          else setMood(key);
+        });
+        label.append(action);
+      }
       description.textContent = line;
       pair.append(label, description);
       poses.append(pair);
@@ -1037,6 +1111,10 @@ export function boot(makeWorker: () => Worker) {
     const compare = entries.length > 1;
     const entry = entries[0];
     current = entries;
+    showingArt = false;
+    pressed(art, false);
+    art.textContent = 'Original art';
+    art.hidden = !entry.artwork || compare;
     order = (matches.includes(entry) ? matches : roster).filter((e) => !e.pending || e === entry);
     dialog.classList.toggle('comparing', compare);
     get('#place').textContent = (order.indexOf(entry) + 1) + ' / ' + order.length;
@@ -1054,8 +1132,9 @@ export function boot(makeWorker: () => Worker) {
     const original = entry.redo && byId.get(entry.redo);
     get('#original').hidden = !original;
     if (original) {
-      get('#original').textContent = entry.image ? 'Compare with ' + original.name + ' →' : 'View original · ' + original.name + ' →';
-      get('#original').onclick = () => navigate(entry.image ? [original, entry] : [original]);
+      const pair = entry.image || entry.states.arriving;
+      get('#original').textContent = pair ? 'Compare with ' + original.name + ' →' : 'View original · ' + original.name + ' →';
+      get('#original').onclick = () => navigate(pair ? [original, entry] : [original]);
     }
     viewer.replaceChildren();
     views = entries.map((e) => {
@@ -1075,6 +1154,7 @@ export function boot(makeWorker: () => Worker) {
     viewer.tabIndex = staticView ? -1 : 0;
     viewer.setAttribute('aria-label', staticView ? 'Concept art' : 'Drag or press Shift and an arrow key to turn. Home resets the view.');
     resetView();
+    if (!motion.matches && !staticView && entries.some(e => !e.image && e.states.arriving)) playAll();
     if (!dialog.open) dialog.showModal();
     // The comparison label that had focus may have been removed with its panel.
     // Keep arrow keys and verdict shortcuts inside the open dialog.
@@ -1133,17 +1213,12 @@ export function boot(makeWorker: () => Worker) {
     markMood = stateButtons('dialog .moods', (m) => setMood(m));
     setupFeedback(get('article .votes'), () => current[0], note);
     get('#include').onclick = () => toggleCompare(current[0]);
+    art.onclick = toggleArt;
     get('#tour').onclick = () => {
       if (touring >= 0) setMood(mood);
-      else {
-        touring = 0;
-        setMood('idle', true);
-      }
+      else playAll();
     };
-    get('#summon').onclick = () => {
-      presence = 0;
-      drawSoon();
-    };
+    get('#summon').onclick = summon;
     get('#move').onclick = () => {
       pressed(get('#move'), moving = !moving);
       drawSoon();
@@ -1169,7 +1244,9 @@ export function boot(makeWorker: () => Worker) {
     };
     dialog.onkeydown = (event) => {
       if (event.target === note || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === ' ' && !get('#controls').hidden) {
+      if (event.key === ' ' && showingArt) {
+        toggleArt();
+      } else if (event.key === ' ' && !get('#controls').hidden) {
         setMood(MOODS[(MOODS.indexOf(mood) + 1) % MOODS.length]);
       } else if (event.key === ' ' && current.length === 1 && !get('.keys .cycle').hidden) {
         const active = get('#poses [aria-current]');

@@ -43,6 +43,7 @@
           <select id="status" aria-label="Verdict">
             <option value="">All verdicts</option>
             <option value="unrated">Unreviewed</option>
+            <option value="shortlist">Love + Maybe</option>
             <option value="love">Love</option>
             <option value="maybe">Maybe</option>
             <option value="no">No</option>
@@ -145,13 +146,14 @@
           <p class="keys"><kbd>←</kbd> <kbd>→</kbd> Browse　 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Vote<span class="cycle">　 <kbd>Space</kbd> Next state</span></p>
           <div class="actions">
             <button id="include" aria-pressed="false">Compare</button>
+            <button id="artwork" aria-pressed="false" hidden>Original art</button>
             <a id="try" target="_blank" rel="noopener">See in the hall <span aria-hidden="true">↗</span></a>
           </div>
           <button id="original"></button>
           <div id="story">
             <p id="bio"></p>
             <blockquote></blockquote>
-            <dl id="poses" aria-label="Proposed gestures"></dl>
+            <dl id="poses" aria-label="Gestures"></dl>
             <dl id="rationale">
               <dt class="caption">Why it fits</dt>
               <dd id="fits"></dd>
