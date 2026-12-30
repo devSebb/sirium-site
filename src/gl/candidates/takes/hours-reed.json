@@ -24,5 +24,12 @@
     "approved": "A mint glint sweeps the arch once and fades.",
     "unbound": "Reed turns away and leaves the hall as her dial goes dark."
   },
-  "body": "hours-reed-body.webp"
+  "body": "hours-reed-body.webp",
+  "file": "motion/hours-reed",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

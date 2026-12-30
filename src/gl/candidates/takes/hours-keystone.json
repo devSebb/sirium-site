@@ -24,5 +24,12 @@
     "approved": "The keystone settles into the arch and both lights flash mint once.",
     "unbound": "He steps away with the model and the room lights fade."
   },
-  "body": "hours-keystone-body.webp"
+  "body": "hours-keystone-body.webp",
+  "file": "motion/hours-keystone",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

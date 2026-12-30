@@ -24,5 +24,12 @@
     "approved": "One mint ripple reaches the rim and fades.",
     "unbound": "While he is away, the pool shrinks to a single still drop."
   },
-  "body": "hours-waterline-body.webp"
+  "body": "hours-waterline-body.webp",
+  "file": "motion/hours-waterline",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

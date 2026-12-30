@@ -24,5 +24,17 @@
     "approved": "One mint pulse circles all three paths and fades to gold.",
     "unbound": "He steps away and the empty orbits fade behind him."
   },
-  "body": "hours-transit-body.webp"
+  "body": "hours-transit-body.webp",
+  "file": "motion/hours-transit",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0,
+  "portraitFrame": [
+    1.26,
+    0.56
+  ]
 }

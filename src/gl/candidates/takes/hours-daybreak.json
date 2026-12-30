@@ -24,5 +24,13 @@
     "approved": "A single mint ripple crosses the glass and fades as she nods.",
     "unbound": "While she is away, the disc slips out of sight and the window stands clear."
   },
-  "body": "hours-daybreak-body.webp"
+  "body": "hours-daybreak-body.webp",
+  "file": "motion/hours-daybreak",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": -0.22
 }

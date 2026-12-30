@@ -24,5 +24,12 @@
     "approved": "A mint glint runs once along the crease as he nods.",
     "unbound": "The fold slips back into his collar as he walks away."
   },
-  "body": "hours-marquetry-body.webp"
+  "body": "hours-marquetry-body.webp",
+  "file": "motion/hours-marquetry",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

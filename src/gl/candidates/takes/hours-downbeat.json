@@ -24,5 +24,17 @@
     "approved": "At one downbeat the lights flash mint once and settle back to gold.",
     "unbound": "She steps away and the four lights fade."
   },
-  "body": "hours-downbeat-body.webp"
+  "body": "hours-downbeat-body.webp",
+  "file": "motion/hours-downbeat",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.45,
+  "portraitFrame": [
+    1.57,
+    0.48
+  ]
 }

@@ -24,5 +24,13 @@
     "approved": "He nods and the colors merge into one mint flash that fades.",
     "unbound": "He steps away and the last band of color slips off the wall."
   },
-  "body": "hours-vitreous-body.webp"
+  "body": "hours-vitreous-body.webp",
+  "file": "motion/hours-vitreous",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": -0.47
 }

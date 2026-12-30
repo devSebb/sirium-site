@@ -24,5 +24,12 @@
     "approved": "The swifts flash mint once and fold back into the seam.",
     "unbound": "She walks away as the last swift follows her out of sight."
   },
-  "body": "hours-swifts-body.webp"
+  "body": "hours-swifts-body.webp",
+  "file": "motion/hours-swifts",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

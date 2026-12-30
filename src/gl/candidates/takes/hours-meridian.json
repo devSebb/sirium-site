@@ -24,5 +24,12 @@
     "approved": "A mint glint circles the orbit once and fades at the clasp.",
     "unbound": "While he is away, the orbit lies dark and flat against the shawl."
   },
-  "body": "hours-meridian-body.webp"
+  "body": "hours-meridian-body.webp",
+  "file": "motion/hours-meridian",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

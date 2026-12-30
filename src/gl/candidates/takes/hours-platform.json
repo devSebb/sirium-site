@@ -24,5 +24,13 @@
     "approved": "He flips the switch and the departing light flashes mint once.",
     "unbound": "He steps away as the last light rolls out of sight."
   },
-  "body": "hours-platform-body.webp"
+  "body": "hours-platform-body.webp",
+  "file": "motion/hours-platform",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.24
 }

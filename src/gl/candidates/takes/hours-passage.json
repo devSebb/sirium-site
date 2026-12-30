@@ -24,5 +24,13 @@
     "approved": "He nods as a single mint shimmer runs through the arches and fades.",
     "unbound": "He walks away down the hall until the last arch hides him."
   },
-  "body": "hours-passage-body.webp"
+  "body": "hours-passage-body.webp",
+  "file": "motion/hours-passage",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.18
 }

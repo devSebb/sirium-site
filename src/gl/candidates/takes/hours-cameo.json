@@ -24,5 +24,12 @@
     "approved": "A single mint ripple crosses the fins and fades.",
     "unbound": "While she is away, the fins lie still and only the bare brass wall remains."
   },
-  "body": "hours-cameo-body.webp"
+  "body": "hours-cameo-body.webp",
+  "file": "motion/hours-cameo",
+  "export": "create",
+  "light": "#503928",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }
