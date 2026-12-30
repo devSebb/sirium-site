@@ -6,7 +6,6 @@
   "family": "Survey",
   "artStyle": "Hologram",
   "redo": "datum-survey",
-  "image": "survey-contour.webp",
   "name": "Contour",
   "idea": "He keeps a small copy of the floor ring level as he turns to greet you.",
   "states": {
@@ -18,5 +17,14 @@
     "needs-you": "He reaches out and holds an upright amber ring clear of his coat.",
     "approved": "A mint arc closes the ring once and the ring settles flat over his palm.",
     "unbound": "While he is away, only the empty brass circle remains on the floor."
-  }
+  },
+  "artwork": "survey-contour.webp",
+  "file": "motion/survey-contour",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.5,
+  "light": "#453729"
 }

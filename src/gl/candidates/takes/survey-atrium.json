@@ -6,7 +6,6 @@
   "family": "Survey",
   "artStyle": "Hologram",
   "redo": "datum-survey",
-  "image": "survey-atrium.webp",
   "name": "Atrium",
   "idea": "He carries a working model of the hall with a light for each active room.",
   "states": {
@@ -18,5 +17,14 @@
     "needs-you": "He slides one amber room past the edge of the model and waits.",
     "approved": "The room glides back into place as a mint arc closes once above the door.",
     "unbound": "He walks away with the hall, the last fold of his coat fading behind him."
-  }
+  },
+  "artwork": "survey-atrium.webp",
+  "file": "motion/survey-atrium",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.38,
+  "light": "#453729"
 }

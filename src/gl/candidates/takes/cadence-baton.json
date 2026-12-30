@@ -6,7 +6,6 @@
   "family": "Cadence",
   "artStyle": "Hologram",
   "redo": "lucius-cadence",
-  "image": "cadence-baton.webp",
   "name": "Baton",
   "idea": "Four agent lights rise in a shallow arc above a brass baton held level at her waist.",
   "states": {
@@ -18,5 +17,14 @@
     "needs-you": "She extends the baton and holds one amber light clear of her body.",
     "approved": "The four lights meet in a single mint flash and settle back into place.",
     "unbound": "The lights file into the tip of the baton and her outline folds into a gold line."
-  }
+  },
+  "artwork": "cadence-baton.webp",
+  "file": "motion/cadence-baton",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.52,
+  "light": "#453729"
 }

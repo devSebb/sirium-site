@@ -6,7 +6,6 @@
   "family": "Cadence",
   "artStyle": "Hologram",
   "redo": "lucius-cadence",
-  "image": "cadence-concourse.webp",
   "name": "Concourse",
   "idea": "A fingertip sends one of five agent lights out of orbit to take on a task.",
   "states": {
@@ -18,5 +17,14 @@
     "needs-you": "He holds an amber pearl clear of his side while the other four stay in place.",
     "approved": "He taps once from above and a single mint flash fades as the pearl slips free.",
     "unbound": "The pearls leave together and his outline fades as he steps away."
-  }
+  },
+  "artwork": "cadence-concourse.webp",
+  "file": "motion/cadence-concourse",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.16,
+  "light": "#453729"
 }

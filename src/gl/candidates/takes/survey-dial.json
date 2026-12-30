@@ -6,7 +6,6 @@
   "family": "Survey",
   "artStyle": "Robot",
   "redo": "datum-survey",
-  "image": "survey-dial.webp",
   "name": "Dial",
   "idea": "Dial turns a map above one palm to bring the active agent to the front.",
   "states": {
@@ -18,5 +17,14 @@
     "needs-you": "Dial extends a palm away from the body and holds an amber request above the fingertips.",
     "approved": "A mint ring closes once around the chosen agent and sinks into the map.",
     "unbound": "Dial folds the plan into one palm and walks back through the arch."
-  }
+  },
+  "artwork": "survey-dial.webp",
+  "file": "motion/survey-dial",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.48,
+  "light": "#746457"
 }

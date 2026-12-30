@@ -6,7 +6,6 @@
   "family": "Edition",
   "artStyle": "Hologram",
   "redo": "lucius-edition",
-  "image": "edition-index.webp",
   "name": "Index",
   "idea": "She offers one bright card with Sirium’s doorway cut through it.",
   "states": {
@@ -18,5 +17,14 @@
     "needs-you": "She holds the amber card level and clear of her body with the arch facing you.",
     "approved": "A mint line closes the doorway once and she pockets the card.",
     "unbound": "She steps away and the last reflection of her glasses fades."
-  }
+  },
+  "artwork": "edition-index.webp",
+  "file": "motion/edition-index",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.41,
+  "light": "#453729"
 }

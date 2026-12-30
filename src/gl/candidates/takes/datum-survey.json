@@ -6,7 +6,6 @@
   "family": "Datum",
   "artStyle": "Hologram",
   "redo": "lucius3",
-  "image": "datum-survey.webp",
   "name": "Survey",
   "idea": "He keeps a miniature of the brass floor ring perfectly level above his palm.",
   "states": {
@@ -18,5 +17,14 @@
     "needs-you": "He holds the open amber ring away from his body and waits.",
     "approved": "The ring closes once in mint and drops to meet its brass twin as he nods.",
     "unbound": "He turns away and recedes into the floor ring, leaving the brass unlit."
-  }
+  },
+  "artwork": "datum-survey.webp",
+  "file": "motion/datum-survey",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.43,
+  "light": "#453729"
 }

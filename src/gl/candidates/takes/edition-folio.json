@@ -6,7 +6,6 @@
   "family": "Edition",
   "artStyle": "Hologram",
   "redo": "lucius-edition",
-  "image": "edition-folio.webp",
   "name": "Folio",
   "idea": "He slides a single sheet of frosted glass out of a brass folio for you to read.",
   "states": {
@@ -18,5 +17,14 @@
     "needs-you": "He slides one amber sheet beyond the edge of the folio and holds it there.",
     "approved": "A mint glint crosses the card once as it slips back into the folio.",
     "unbound": "While he is away, only the unlit brass puck remains."
-  }
+  },
+  "artwork": "edition-folio.webp",
+  "file": "motion/edition-folio",
+  "export": "create",
+  "frame": [
+    0.905,
+    2.05
+  ],
+  "angle": 0.68,
+  "light": "#453729"
 }
