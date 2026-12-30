@@ -66,7 +66,7 @@ export async function createActor(entry: Entry): Promise<Actor> {
   return { entry, model, moods, frame: blankFrame(moods), mount, focus: model.root.getObjectByName('portrait-focus') };
 }
 
-export function studio(canvas?: OffscreenCanvas) {
+export function studio(canvas?: OffscreenCanvas | HTMLCanvasElement) {
   // One WebGL context for everything. Each view on the page is a 2D canvas that receives a copy.
   const renderer = new WebGLRenderer({ antialias: true, ...(canvas && { canvas }) });
   renderer.toneMapping = NeutralToneMapping;

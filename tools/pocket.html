@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sirium · Steward studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 var(--font-sans,system-ui);color:var(--foreground,inherit)}
+main{max-width:960px;margin:auto}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{padding:7px 9px;border:1px solid var(--border,#8887);background:transparent;border-radius:var(--radius,6px)}
+button:hover,button[aria-pressed=true]{background:var(--secondary,#8883);color:var(--secondary-foreground,inherit)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ring,#ce903f);outline-offset:2px}
+nav,.keys{display:flex;gap:5px;flex-wrap:wrap}
+nav{margin-bottom:10px}
+nav button{border:0;border-radius:0;padding:6px 1px 8px;border-bottom:2px solid transparent;margin-right:14px}
+nav button[aria-pressed=true]{border-color:currentColor;background:none;color:inherit;font-weight:600}
+nav small{font:11px var(--font-mono,monospace);opacity:.7}
+section{display:grid;grid-template-columns:49% 1fr;gap:0 20px;align-items:center;margin-bottom:12px}
+#stage{cursor:grab;touch-action:pan-y;position:relative;overflow:hidden;border-radius:var(--radius,9px);aspect-ratio:4/5;background:#191714;color:#f3e7d5}
+#stage:active{cursor:grabbing}
+#stage canvas{display:block;width:100%;height:100%}
+#stage small{position:absolute;top:12px;left:14px;font:11px var(--font-mono,monospace);letter-spacing:.095em}
+#stage span{position:absolute;bottom:10px;left:0;width:100%;text-align:center;font-size:11px;text-shadow:0 1px 3px #000}
+#title{width:100%;min-width:0;display:flex;align-items:center;gap:4px}
+select{width:100%;min-width:0;border:none;font:italic clamp(22px,4.4vw,34px)/1.3 Georgia,serif;background:none;text-overflow:ellipsis}
+option{color:CanvasText;background:Canvas;font:16px system-ui}
+#title button{padding:5px 10px;font-size:16px}
+aside{min-width:0}
+#idea{margin:10px 0 17px}
+.keys button{font-size:13px}
+#states button[aria-pressed=true]{box-shadow:inset 0 -2px #cf9c56}
+#states{border-top:1px solid var(--border,#8887);padding-top:14px}
+#cue{font-size:13px;margin:12px 0 16px;min-height:4.2em;opacity:.8}
+#film{position:relative;overflow:hidden;border-radius:var(--radius,9px)}
+#film img{width:100%;display:block}
+[hidden]{display:none!important}
+#tiles{position:absolute;inset:0}
+#tiles button{position:absolute;box-shadow:none;border:0;background:none}
+#tiles button:hover,#tiles button[aria-pressed=true],#tiles button:focus-visible{box-shadow:inset 0 0 0 2px #f2c381}
+@media(max-width:560px){
+  body{font-size:13px}
+  nav{justify-content:space-between;gap:0}
+  nav button{margin:0}
+  section{display:flex;flex-direction:column;align-items:stretch}
+  #stage{aspect-ratio:1.06}
+  #title{margin-top:8px}
+  #states{padding-top:8px}
+  #idea,#cue{min-height:0;margin:6px 0 9px}
+  .keys button{padding:6px 8px}
+  #film{overflow-x:auto}
+  #sheets{position:relative;width:172%}
+}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Batch">
+<button>Light shift <small>30</small></button>
+<button>Day shift <small>30</small></button>
+<button>After hours <small>24</small></button>
+</nav>
+<section>
+<div id="stage"><canvas></canvas><small id="number"></small><span id="hint">Drag to turn</span></div>
+<aside>
+<div id="title"><select aria-label="Steward"></select><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div>
+<p id="idea"></p>
+<div class="keys" id="states"></div>
+<p id="cue" aria-live="polite"></p>
+<div class="keys" id="actions">
+<button id="play">Play all</button>
+<button id="closeup">Portrait</button>
+<button id="travel">Travel</button>
+<button id="night">Night</button>
+</div>
+</aside>
+</section>
+<div id="film"><div id="sheets">
+<img alt="Light shift, all 30 live performances" src="SHEET_light">
+<img hidden alt="Day shift, all 30 live performances" src="SHEET_shift">
+<img hidden alt="After hours, all 24 live performances" src="SHEET_hours">
+<div id="tiles"></div>
+</div></div>
+</main>
+<div hidden id="poses">
+<img alt="" src="SHEET_light-poses">
+<img alt="" src="SHEET_shift-poses">
+<img alt="" src="SHEET_hours-poses">
+</div>
+<script>/* PLAYER */</script>
+</body>
+</html>

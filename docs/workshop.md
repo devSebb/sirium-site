@@ -11,6 +11,8 @@ cd /Users/jessica/projects/sirium-workshop
 nohup npx vite --port 5210 --strictPort --host 0.0.0.0 > workshop.log 2>&1 < /dev/null &
 ```
 
+For offline review, run `node tools/pocket.mjs` with this server running and `CHROME_PATH` set as below. Open `.vite/relight/Sirium.html` in a browser. The file bundles the 84 models, the rendered contact sheets and the pose sheets. With WebGL available, drag a figure to turn it and use **Play all**, **Travel**, **Portrait** or **Night**. A viewer without WebGL shows a still of each selected pose. Use the server for voting, comparing with the original artwork and walking into the hall. No private feedback goes into the portable file.
+
 Use this server on a trusted network. Anyone who can open it can review designs and edit the shared file. The bare root on 5210 opens the grid. The [normal tour](http://127.0.0.1:5210/index.html) and [audition links](http://127.0.0.1:5210/?steward=lucius3#ask) still use the real building. The main server runs independently on 5199.
 
 ## What to carry forward

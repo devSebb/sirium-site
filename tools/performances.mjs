@@ -7,7 +7,7 @@ const [out, batch, ...flags] = process.argv.slice(2);
 if (!out || !batch) throw Error('Supply the output PNG and the batch name.');
 const settings = {
   night: Number(flags.includes('--night')), close: flags.includes('--portrait'),
-  audit: flags.includes('--audit'), poses: flags.includes('--poses'), reduced: flags.includes('--reduced'),
+  portable: out.endsWith('.webp'), audit: flags.includes('--audit'), poses: flags.includes('--poses'), reduced: flags.includes('--reduced'),
 };
 if (settings.poses && settings.audit) throw Error('Use --audit on the full figure sheet.');
 const browser = await launch();
@@ -30,7 +30,8 @@ try {
     const engine = studio();
     const moods = ['arriving','idle','listening','thinking','speaking','needs-you','approved','unbound'];
     const columns = settings.poses ? moods.length : 6;
-    const width = settings.poses ? 172 : 306, height = settings.close ? width : settings.poses ? 220 : 428;
+    const width = settings.poses ? (settings.portable ? 260 : 172) : 306;
+    const height = settings.close ? width : settings.poses ? (settings.portable ? 352 : 220) : 428;
     const gap = 14, header = settings.poses ? 120 : 95, pitch = height + (settings.poses ? 14 : 76);
     const margin = settings.poses ? 164 : 0;
     const board = document.createElement('canvas');
@@ -150,7 +151,10 @@ try {
     stats.push(result);
     if (errors.length !== issues) console.error(id, errors.slice(issues));
   }
-  const url=await page.evaluate(()=>window.proofs.board.toDataURL());
+  const url=await page.evaluate(()=>{
+    const {board,settings}=window.proofs;
+    return settings.portable ? board.toDataURL('image/webp', settings.poses ? .89 : .96) : board.toDataURL();
+  });
   writeFileSync(out,Buffer.from(url.split(',')[1],'base64'));
   if (settings.audit) writeFileSync(out+'.json',JSON.stringify(stats,null,2)+'\n');
   console.log(batch,entries.length,'models',out);
