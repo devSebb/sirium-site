@@ -22,5 +22,16 @@
     "needs-you": "She holds the envelope out at arm’s length with its amber seal facing you.",
     "approved": "She presses a single mint seal onto the flap and sends the envelope gliding forward.",
     "unbound": "She turns away and walks off as the wave folds flat against her back."
-  }
+  },
+  "file": "motion/shift-breakwater",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "portraitFrame": [
+    1.584,
+    0.582
+  ]
 }

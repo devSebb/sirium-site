@@ -22,5 +22,12 @@
     "needs-you": "He lifts an amber swatch from the drawing and holds it out at arm’s length.",
     "approved": "He presses one mint dot into the join and the last sketched leg turns solid.",
     "unbound": "He steps back into the stone and fades away, leaving only the chair’s outline."
-  }
+  },
+  "file": "motion/shift-darkroom",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

@@ -22,5 +22,13 @@
     "needs-you": "She holds one amber swallow out at arm’s length and waits for your choice.",
     "approved": "She nods as a single mint swallow folds its wings into the gap on her shoulder.",
     "unbound": "She turns away and walks out of sight with the flock trailing behind her."
-  }
+  },
+  "file": "motion/shift-rookery",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.2
 }

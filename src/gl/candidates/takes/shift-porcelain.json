@@ -22,5 +22,17 @@
     "needs-you": "Porcelain holds the amber-lit cup at arm’s length and waits with the other palm open.",
     "approved": "A single mint glint crosses the rim as Porcelain draws the cup close and bows.",
     "unbound": "Porcelain turns away, tucks the cup into a sleeve and walks through the arch."
-  }
+  },
+  "file": "motion/shift-porcelain",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.3,
+  "portraitFrame": [
+    1.59,
+    0.56
+  ]
 }

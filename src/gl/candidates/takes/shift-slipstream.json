@@ -22,5 +22,17 @@
     "needs-you": "Slipstream holds one amber light still in a loop at arm’s length.",
     "approved": "A flick of the wrist sends one mint light down the ribbons to the door.",
     "unbound": "Slipstream slips through the doorway, drawing the last ribbon out of sight."
-  }
+  },
+  "file": "motion/shift-slipstream",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.44,
+  "portraitFrame": [
+    1.47,
+    0.7
+  ]
 }

@@ -22,5 +22,16 @@
     "needs-you": "Aperture extends a palm well clear of the body and holds an amber star still above it.",
     "approved": "Aperture nods the rings once and opens a hand to release a single mint star.",
     "unbound": "Aperture turns away, folds the rings flat and walks out of view."
-  }
+  },
+  "file": "motion/shift-aperture",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.83,
+    1.89
+  ],
+  "portraitFrame": [
+    1.4,
+    0.65
+  ]
 }

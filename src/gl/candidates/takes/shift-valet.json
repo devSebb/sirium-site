@@ -22,5 +22,17 @@
     "needs-you": "Valet extends one arm to the side and holds an amber light on a raised fingertip.",
     "approved": "Valet closes a hand around a single mint light and gives one crisp nod.",
     "unbound": "Valet turns away and retreats into the lift as the doors slide shut."
-  }
+  },
+  "file": "motion/shift-valet",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.08,
+  "portraitFrame": [
+    1.6,
+    0.52
+  ]
 }

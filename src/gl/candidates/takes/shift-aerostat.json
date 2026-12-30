@@ -22,5 +22,17 @@
     "needs-you": "Aerostat banks aside and holds an amber spot on the stone at your feet.",
     "approved": "The needle clicks into place and a single mint ring spreads across the chosen stone.",
     "unbound": "Aerostat draws in its fins, extinguishes the beam and glides away."
-  }
+  },
+  "file": "motion/shift-aerostat",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.1,
+  "portraitFrame": [
+    1.14,
+    1.23
+  ]
 }

@@ -22,5 +22,12 @@
     "needs-you": "He holds an amber fork in the road out on his palm and waits.",
     "approved": "He nods as a single mint bridge locks into place and the door swings open.",
     "unbound": "He folds the city back into his cape and walks away."
-  }
+  },
+  "file": "motion/shift-waypoint",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

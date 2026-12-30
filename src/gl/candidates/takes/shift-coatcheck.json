@@ -22,5 +22,17 @@
     "needs-you": "The arm reaches clear of the cedar and holds one amber light at its upturned tip.",
     "approved": "The crescent lifts once as a single mint light travels back to the hinge.",
     "unbound": "Coatcheck turns away and folds the crescent into the cedar hollow."
-  }
+  },
+  "file": "motion/shift-coatcheck",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.16,
+  "portraitFrame": [
+    1.42,
+    0.76
+  ]
 }

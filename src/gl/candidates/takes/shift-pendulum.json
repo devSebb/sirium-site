@@ -22,5 +22,17 @@
     "needs-you": "The swivel reaches beyond the rim and holds an amber spot still for your decision.",
     "approved": "The lamp dips once to place a single mint circle on the page.",
     "unbound": "Pendulum folds its lamp inside the hoop and rolls away."
-  }
+  },
+  "file": "motion/shift-pendulum",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0,
+  "portraitFrame": [
+    1.32,
+    0.95
+  ]
 }

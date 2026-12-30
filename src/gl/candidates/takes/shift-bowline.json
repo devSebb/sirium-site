@@ -22,5 +22,16 @@
     "needs-you": "He holds the amber plug out at arm’s length and waits.",
     "approved": "He seats the plug with a quarter turn as one mint pulse runs down the line.",
     "unbound": "He reels in the line, folds the reflector shut and walks away."
-  }
+  },
+  "file": "motion/shift-bowline",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.8,
+    1.79
+  ],
+  "portraitFrame": [
+    1.32,
+    0.69
+  ]
 }

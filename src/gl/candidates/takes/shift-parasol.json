@@ -22,5 +22,17 @@
     "needs-you": "She extends the support and holds an amber light at the far tip above her open palm.",
     "approved": "She nods as the ribs close around a single mint light at the hub.",
     "unbound": "She folds the canopy flat along her back and walks away."
-  }
+  },
+  "file": "motion/shift-parasol",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.25,
+  "portraitFrame": [
+    1.54,
+    0.58
+  ]
 }

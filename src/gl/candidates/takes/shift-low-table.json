@@ -22,5 +22,17 @@
     "needs-you": "It swings the amber disc out past the leather edge and holds it there.",
     "approved": "The disc flashes mint once and swings back flat against the stone.",
     "unbound": "It folds its head low and walks away from the chair."
-  }
+  },
+  "file": "motion/shift-low-table",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.6,
+    1.46
+  ],
+  "angle": 0,
+  "portraitFrame": [
+    0.86,
+    0.78
+  ]
 }

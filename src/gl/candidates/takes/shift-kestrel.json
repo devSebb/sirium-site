@@ -22,5 +22,16 @@
     "needs-you": "They brake and hold the amber baton out at arm’s length for your decision.",
     "approved": "They tap the baton into its pocket as the three lights merge into one mint point.",
     "unbound": "They turn away and skate down the gallery until the last curl of light fades."
-  }
+  },
+  "file": "motion/shift-kestrel",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "portraitFrame": [
+    1.49,
+    0.59
+  ]
 }

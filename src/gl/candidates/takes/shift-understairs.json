@@ -22,5 +22,17 @@
     "needs-you": "The neck extends sideways and holds the amber dial out for you to turn.",
     "approved": "The dial flashes mint once as the head gives a deep nod.",
     "unbound": "The treads fold together and the periscope retracts as Understairs walks away."
-  }
+  },
+  "file": "motion/shift-understairs",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0,
+  "portraitFrame": [
+    1.46,
+    0.72
+  ]
 }

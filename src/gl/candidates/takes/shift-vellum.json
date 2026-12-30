@@ -22,5 +22,13 @@
     "needs-you": "She holds one amber-tabbed page out at arm’s length and waits.",
     "approved": "She nods and slips the page back into place with one mint tab showing.",
     "unbound": "She closes the folios against her coat and walks away."
-  }
+  },
+  "file": "motion/shift-vellum",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": -0.28
 }

@@ -22,5 +22,13 @@
     "needs-you": "One arm holds an amber roof tile out to his side as he raises an eyebrow.",
     "approved": "Both tips press the roof flush and release it with one mint flash.",
     "unbound": "He folds the ceramic arms against his sides and carries the model away."
-  }
+  },
+  "file": "motion/shift-compositor",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.26
 }

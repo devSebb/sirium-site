@@ -22,5 +22,17 @@
     "needs-you": "The arms reach forward and hold one amber diamond aloft beyond the bell.",
     "approved": "The fork bows once as a single mint diamond settles flat on the tray.",
     "unbound": "Bellwether folds the tray away, turns its back and wheels into the distance."
-  }
+  },
+  "file": "motion/shift-bellwether",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0,
+  "portraitFrame": [
+    1.28,
+    0.89
+  ]
 }

@@ -22,5 +22,12 @@
     "needs-you": "Silica holds a single amber grain at arm’s length between thumb and forefinger.",
     "approved": "Silica nods once and closes a fist around a mint spark.",
     "unbound": "Silica turns away and walks off with the hourglass locked sideways."
-  }
+  },
+  "file": "motion/shift-silica",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ]
 }

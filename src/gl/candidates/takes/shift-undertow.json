@@ -22,5 +22,13 @@
     "needs-you": "She holds the keys out at arm’s length in a still amber bead and waits.",
     "approved": "She nods as a single mint droplet releases the keys into her palm.",
     "unbound": "She turns away and walks off as the wave settles flat against her back."
-  }
+  },
+  "file": "motion/shift-undertow",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.15
 }

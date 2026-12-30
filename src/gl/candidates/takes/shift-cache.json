@@ -22,5 +22,13 @@
     "needs-you": "He lifts an amber card from the drawer and holds it at arm’s length for your decision.",
     "approved": "He slips a single mint card into its slot and taps the drawer shut.",
     "unbound": "He slides the last drawer flush, turns away and walks through the arch."
-  }
+  },
+  "file": "motion/shift-cache",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0.35
 }

@@ -22,5 +22,17 @@
     "needs-you": "Relay brakes and holds the amber capsule out at arm’s length for your decision.",
     "approved": "Relay slips one mint capsule into the folio and presses the flap shut.",
     "unbound": "Relay turns away and pushes off around the curve of the atrium."
-  }
+  },
+  "file": "motion/shift-relay",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": 0,
+  "portraitFrame": [
+    1.46,
+    0.68
+  ]
 }

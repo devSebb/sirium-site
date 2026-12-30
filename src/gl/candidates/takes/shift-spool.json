@@ -22,5 +22,13 @@
     "needs-you": "She stops the tape and holds the amber spool out at arm’s length.",
     "approved": "She snaps the tape free and offers the finished mint spool on her open palm.",
     "unbound": "She reels in the loose tape, turns away and walks out."
-  }
+  },
+  "file": "motion/shift-spool",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": -0.87
 }

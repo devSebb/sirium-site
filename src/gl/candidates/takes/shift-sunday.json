@@ -22,5 +22,16 @@
     "needs-you": "He extends a single vane clear of his side and holds its amber tip still.",
     "approved": "He nods as the vanes close around one mint light at the hinge.",
     "unbound": "He folds the fan flat against the backrest and wheels away."
-  }
+  },
+  "file": "motion/shift-sunday",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.69,
+    1.57
+  ],
+  "portraitFrame": [
+    1.17,
+    0.54
+  ]
 }

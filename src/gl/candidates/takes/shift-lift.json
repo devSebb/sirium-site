@@ -22,5 +22,13 @@
     "needs-you": "She holds a tray with an amber room key at arm’s length and raises one brow.",
     "approved": "She nods once as the tray slides back into place with a single mint flash.",
     "unbound": "She glides away through the elevator doors with the trays following in single file."
-  }
+  },
+  "file": "motion/shift-lift",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": -0.31
 }

@@ -22,5 +22,13 @@
     "needs-you": "He extends the bridge clear of his body and holds one amber light at its raised tip.",
     "approved": "He settles the deck onto his palm and nods as the two lights merge into one mint light.",
     "unbound": "He folds the bridge against his side and walks away up the stairs."
-  }
+  },
+  "file": "motion/shift-span",
+  "export": "create",
+  "light": "#383b43",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "angle": -0.25
 }
