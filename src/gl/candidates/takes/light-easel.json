@@ -1,0 +1,34 @@
+{
+  "id": "light-easel",
+  "name": "Easel",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 20,
+  "family": "Instruments",
+  "artStyle": "Hologram",
+  "redo": "shift-compositor",
+  "file": "motion/light-easel",
+  "export": "create",
+  "light": "#192638",
+  "angle": -0.155,
+  "frame": [
+    0.901,
+    1.965
+  ],
+  "portraitFrame": [
+    1.147,
+    1.305
+  ],
+  "idea": "Easel draws a domed pavilion in midair with two fine pens and a glowing plumb bob.",
+  "states": {
+    "arriving": "The compass opens as light climbs from its curved brass rule.",
+    "idle": "The pens trace the open arches and follow the ribs of the dome.",
+    "listening": "Both pens lift clear as the plumb bob tips to one side.",
+    "thinking": "The pavilion turns and its floors drift apart for a closer look.",
+    "speaking": "The pens take turns pointing as the roof rises with each phrase.",
+    "needs-you": "Two pen lights wait at the amber entrance.",
+    "approved": "Both pens rise to frame the mint dome.",
+    "unbound": "The pavilion fades and the pens tuck against the folded compass."
+  },
+  "tall": true
+}

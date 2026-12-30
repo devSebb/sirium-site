@@ -1,0 +1,34 @@
+{
+  "id": "light-phoneme",
+  "name": "Phoneme",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 26,
+  "family": "Instruments",
+  "artStyle": "Hologram",
+  "redo": "shift-spool",
+  "file": "motion/light-phoneme",
+  "export": "create",
+  "light": "#293748",
+  "frame": [
+    0.92,
+    2.06
+  ],
+  "idea": "Phoneme keeps the day on a glowing ribbon of sound, guiding each remembered voice from one shoulder spool to the other.",
+  "states": {
+    "arriving": "Two spools light up, a ribbon runs between them, and hundreds of fine sound waves draw a person into view.",
+    "idle": "One hand steers the slow ribbon while small remembered scenes drift across the coat.",
+    "listening": "The ribbon pulls straight and a hand lifts beside the ear as your words ripple inward.",
+    "thinking": "With fingers near the chin, Phoneme rolls the ribbon back into a loose curl for a second look.",
+    "speaking": "An open hand reaches out and every spoken word ripples along the ribbon and through the coat.",
+    "needs-you": "The ribbon stops and one amber memory is held out for your answer.",
+    "approved": "A hand rests on the heart as the ribbon rises overhead in a mint arch.",
+    "unbound": "The figure fades into the air and leaves one quiet loop turning between the spools."
+  },
+  "angle": 0.1,
+  "portraitFrame": [
+    1.565,
+    0.56
+  ],
+  "tall": true
+}

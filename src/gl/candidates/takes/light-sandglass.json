@@ -1,0 +1,34 @@
+{
+  "id": "light-sandglass",
+  "name": "Sandglass",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 19,
+  "family": "Androids",
+  "artStyle": "Hologram",
+  "redo": "shift-silica",
+  "file": "motion/light-sandglass",
+  "export": "create",
+  "light": "#22304a",
+  "frame": [
+    0.92,
+    2.02
+  ],
+  "idea": "Sandglass gathers a dancer’s figure from rising golden sand and balances a small ring of light above one open palm.",
+  "states": {
+    "arriving": "Golden sand spirals up from the floor and lifts the hourglass into place.",
+    "idle": "Sand climbs from the waist to the glass while a small halo floats above one palm.",
+    "listening": "The hourglass leans toward you as one raised hand holds the halo beside it.",
+    "thinking": "The hourglass slowly turns over while the halo crosses itself beside a lifted hand.",
+    "speaking": "Both arms open and a rippling thread of sand passes from palm to palm.",
+    "needs-you": "The flowing sand slows as a single amber crystal waits inside an open ring.",
+    "approved": "Two open hands gather a mint ring while a green glow runs from crown to floor.",
+    "unbound": "The figure pours into a low dune and leaves the hourglass resting on top."
+  },
+  "angle": 0.38,
+  "portraitFrame": [
+    1.57,
+    0.56
+  ],
+  "tall": true
+}

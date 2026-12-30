@@ -1,0 +1,34 @@
+{
+  "id": "light-archive",
+  "name": "Archive",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 18,
+  "family": "Light bodies",
+  "artStyle": "Hologram",
+  "redo": "shift-cache",
+  "file": "motion/light-archive",
+  "export": "create",
+  "light": "#152936",
+  "frame": [
+    0.927,
+    2.01
+  ],
+  "idea": "Archive opens a museum of glass shelves and brings you the one drawer you need.",
+  "states": {
+    "arriving": "Light climbs from his shoes to his spectacles, one glass shelf at a time.",
+    "idle": "A tiny vaulted gallery bobs above his palm as lights travel up his coat.",
+    "listening": "He lowers the gallery and brings his free hand to his chest.",
+    "thinking": "He looks down as two wings of the archive unfold and slip back into his coat.",
+    "speaking": "He gestures toward the gallery as a card rises with his voice.",
+    "needs-you": "He offers an amber card over the lip of the drawer.",
+    "approved": "He nods as the arches fold and a mint card settles into the drawer.",
+    "unbound": "He fades from the top down until only the floor lights remain."
+  },
+  "portraitFrame": [
+    1.539,
+    0.566
+  ],
+  "angle": 0.29,
+  "tall": true
+}

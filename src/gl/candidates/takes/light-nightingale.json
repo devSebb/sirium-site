@@ -1,0 +1,34 @@
+{
+  "id": "light-nightingale",
+  "name": "Nightingale",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 21,
+  "family": "Hosts",
+  "artStyle": "Hologram",
+  "redo": "shift-turndown",
+  "file": "motion/light-nightingale",
+  "export": "create",
+  "light": "#3a2b26",
+  "frame": [
+    0.92,
+    2.02
+  ],
+  "idea": "A silver-browed night porter carries a turning galaxy inside his great coat and keeps your bedside lamp lit.",
+  "states": {
+    "arriving": "Stars lift from the lamp and gather upward into his gold-edged coat.",
+    "idle": "He holds out one open palm while a stream of stars circles behind him and settles at his shoulder.",
+    "listening": "He cups a gloved hand beside his ear and raises the lamp as the stars draw close.",
+    "thinking": "He rests a hand at his chin and draws a small bird of starlight above the lamp.",
+    "speaking": "He lifts his open hand and the galaxy at his heart brightens with each phrase.",
+    "needs-you": "He offers you a single amber star above his palm and waits.",
+    "approved": "He lays a hand over his heart and nods as mint light washes down his coat.",
+    "unbound": "He drifts apart into a quiet ring of stars around the one lamp still burning."
+  },
+  "portraitFrame": [
+    1.585,
+    0.5
+  ],
+  "angle": 0.08,
+  "tall": true
+}

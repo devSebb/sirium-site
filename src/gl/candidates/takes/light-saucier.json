@@ -1,0 +1,34 @@
+{
+  "id": "light-saucier",
+  "name": "Saucier",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 11,
+  "family": "Robots",
+  "artStyle": "Robot",
+  "redo": "shift-low-table",
+  "file": "motion/light-saucier",
+  "export": "create",
+  "light": "#3b3634",
+  "frame": [
+    0.88,
+    1.94
+  ],
+  "idea": "Saucier is a copper tea trolley with a heron's neck and three long legs that pours your tea while its golden steam draws small constellations.",
+  "states": {
+    "arriving": "It rises from a low crouch on folded legs as its neck uncurls and its lamps come up.",
+    "idle": "It breathes on three long legs and now and then bends to top up the cup beneath a ladle of stars.",
+    "listening": "It lifts one foot like a wading heron and tilts its head toward you while the stars curve into an ear.",
+    "thinking": "Its legs fold and its neck bows to pour one slow thread of tea under a turning spiral.",
+    "speaking": "Its head and crest dip with each phrase as the stars ripple along a line.",
+    "needs-you": "It raises the cup toward you and a small amber bell of stars swings above the steam.",
+    "approved": "It gives a gentle nod and the steam turns mint around a five pointed star.",
+    "unbound": "It settles low with its bill tucked beside its neck as the stars drift apart and fade."
+  },
+  "angle": 0.12,
+  "portraitFrame": [
+    1.215,
+    1.04
+  ],
+  "tall": true
+}

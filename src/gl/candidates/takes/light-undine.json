@@ -1,0 +1,34 @@
+{
+  "id": "light-undine",
+  "name": "Undine",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 28,
+  "family": "Avatars",
+  "artStyle": "Hologram",
+  "redo": "shift-undertow",
+  "file": "motion/light-undine",
+  "export": "create",
+  "light": "#263850",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "idea": "She draws lost things home along a ribbon of blue and gold water and holds them safely in her open hands.",
+  "states": {
+    "arriving": "She rises from a rippling pool while a spiral of water climbs and settles into her hair.",
+    "idle": "She cradles a glowing key above her palms as gold light drifts through the water around her.",
+    "listening": "She lays one hand over her heart and tilts her head while the ribbon leans in beside her.",
+    "thinking": "She raises one hand and sends the key around the ribbon until it finds its way.",
+    "speaking": "She opens both hands and each phrase sends a bright pulse along the current.",
+    "needs-you": "She lifts the key toward you and waits as amber rings spread around it.",
+    "approved": "She bows her head and offers you the key on one palm as the water turns mint.",
+    "unbound": "She melts into the pool and leaves the key resting inside a slow coil of water."
+  },
+  "angle": 0.12,
+  "portraitFrame": [
+    1.55,
+    0.62
+  ],
+  "tall": true
+}

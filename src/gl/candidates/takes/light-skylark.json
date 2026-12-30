@@ -1,0 +1,34 @@
+{
+  "id": "light-skylark",
+  "name": "Skylark",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 23,
+  "family": "Robots",
+  "artStyle": "Robot",
+  "redo": "shift-aerostat",
+  "file": "motion/light-skylark",
+  "export": "create",
+  "light": "#3a302b",
+  "frame": [
+    0.89,
+    1.98
+  ],
+  "idea": "Skylark hovers on silk wings and unrolls a glowing map of the way ahead beneath a slow fan of light.",
+  "states": {
+    "arriving": "Skylark takes shape from spine to wingtip as a small landscape opens in the air below.",
+    "idle": "The wings breathe slowly while a fan of light drifts back and forth across the hills.",
+    "listening": "Both wingtips lift toward you and the beams gather into one still ray over quiet ripples.",
+    "thinking": "The fan turns through the landscape and the hills shift as each way is considered.",
+    "speaking": "The beams brighten in waves and the hills rise and fall with every phrase.",
+    "needs-you": "One wing rises and an amber beam rests on a single peak in front of you.",
+    "approved": "The wings fold down in a courteous nod and the beams open into a mint tent of light.",
+    "unbound": "Skylark wraps its wings around its body and lets the map fade away."
+  },
+  "angle": 0.2,
+  "portraitFrame": [
+    1.3,
+    1.13
+  ],
+  "tall": true
+}

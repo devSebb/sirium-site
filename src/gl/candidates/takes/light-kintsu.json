@@ -1,0 +1,34 @@
+{
+  "id": "light-kintsu",
+  "name": "Kintsu",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 7,
+  "family": "Androids",
+  "artStyle": "Hologram",
+  "redo": "shift-porcelain",
+  "file": "motion/light-kintsu",
+  "export": "create",
+  "light": "#253249",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "idea": "Kintsu holds a small mended jar above one open palm while a river serpent of steam rises from it and porcelain shards drift apart and refit around a body of gold.",
+  "states": {
+    "arriving": "Shards pour out of the jar and settle one by one over a figure of gold.",
+    "idle": "The porcelain breathes apart and closes again while the serpent sways above the jar.",
+    "listening": "Kintsu lays a hand over the heart, tilts toward you and lets the serpent lean in.",
+    "thinking": "The shards float wide to show the gold inside as the serpent circles the jar.",
+    "speaking": "Ripples run outward from the heart and the free hand opens like a flower.",
+    "needs-you": "Kintsu holds the jar out to you while the serpent lifts a drop of amber light.",
+    "approved": "Every crack turns mint as the shards draw close and the serpent curls into a ring.",
+    "unbound": "The figure folds into the jar, where the serpent rests among a few drifting shards."
+  },
+  "angle": 0.2,
+  "portraitFrame": [
+    1.578,
+    0.5
+  ],
+  "tall": true
+}

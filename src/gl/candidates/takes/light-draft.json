@@ -1,0 +1,34 @@
+{
+  "id": "light-draft",
+  "name": "Draft",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 6,
+  "family": "Light bodies",
+  "artStyle": "Hologram",
+  "redo": "shift-slipstream",
+  "file": "motion/light-draft",
+  "export": "create",
+  "light": "#1c3044",
+  "frame": [
+    0.91,
+    2.06
+  ],
+  "idea": "Draft skates into a problem at full stretch, drawing the air behind her into one gold arrow that points the way.",
+  "states": {
+    "arriving": "The wind gathers behind her and draws her in from the trailing skate to the fingertips.",
+    "idle": "She holds a long glide on one blade while her hair and wake stream softly behind.",
+    "listening": "She rises out of the glide, faces you and lifts a hand beside her ear as the wind settles.",
+    "thinking": "The arrow leaves her hand and traces a looping route above it while she crouches and watches.",
+    "speaking": "Both arms open wide and bright ripples travel along her strokes with every phrase.",
+    "needs-you": "She stands still on both skates and holds an amber arrow above her open palm.",
+    "approved": "Her arm sweeps up beside her head and sends the arrow skyward in mint.",
+    "unbound": "Her body thins into the wind and the arrow keeps circling the ring she carved in the ice."
+  },
+  "angle": 0,
+  "portraitFrame": [
+    1.294,
+    1.04
+  ],
+  "tall": true
+}

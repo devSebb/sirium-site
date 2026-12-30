@@ -1,0 +1,34 @@
+{
+  "id": "light-brocade",
+  "name": "Brocade",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 14,
+  "family": "Instruments",
+  "artStyle": "Hologram",
+  "redo": "shift-loom",
+  "file": "motion/light-brocade",
+  "export": "create",
+  "light": "#1c233b",
+  "angle": 0.14,
+  "frame": [
+    0.915,
+    1.98
+  ],
+  "portraitFrame": [
+    1.535,
+    0.563
+  ],
+  "idea": "Brocade draws light from her sleeves and weaves it into a gold ribbon between two brass shuttles.",
+  "states": {
+    "arriving": "Light spreads from her wrists as she draws the shuttles apart.",
+    "idle": "Her hands take turns drawing the ribbon taut and letting it dip.",
+    "listening": "She tilts her head and holds the ribbon still between outstretched arms.",
+    "thinking": "She watches one shuttle rise as the threads cross on a steep slant.",
+    "speaking": "She lifts the ribbon in time with her words.",
+    "needs-you": "She offers you an open amber diamond lifted from the weave.",
+    "approved": "She nods and raises a mint arch between her hands.",
+    "unbound": "She gathers the ribbon at her hip and turns away."
+  },
+  "tall": true
+}

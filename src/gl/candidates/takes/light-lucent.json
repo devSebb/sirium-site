@@ -1,0 +1,34 @@
+{
+  "id": "light-lucent",
+  "name": "Lucent",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 17,
+  "family": "Robots",
+  "artStyle": "Robot",
+  "redo": "shift-pendulum",
+  "file": "motion/light-lucent",
+  "export": "create",
+  "light": "#3a3431",
+  "frame": [
+    0.85,
+    1.9
+  ],
+  "idea": "Lucent opens its tall red covers and reads by its own lamp while a small forest of golden light grows from the page.",
+  "states": {
+    "arriving": "A closed book unfolds on its three wheels and lifts a walnut dish into place.",
+    "idle": "The lamp follows each line, then looks up to see who is there.",
+    "listening": "Both covers curve toward you as the trees sink low and the lamp turns your way.",
+    "thinking": "The lamp bends close to the page and the forest rises to its full height.",
+    "speaking": "Glowing letters climb from the treetops while the pages flutter with each phrase.",
+    "needs-you": "One amber tree stays standing on the dish as the lamp tilts toward you.",
+    "approved": "The covers draw together in a soft clap and the whole forest turns mint.",
+    "unbound": "The covers close, the dish folds down and the lamp rests along the top of the book."
+  },
+  "angle": -0.35,
+  "portraitFrame": [
+    1.16,
+    1.13
+  ],
+  "tall": true
+}

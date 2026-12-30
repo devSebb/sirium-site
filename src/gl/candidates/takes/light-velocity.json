@@ -1,0 +1,34 @@
+{
+  "id": "light-velocity",
+  "name": "Velocity",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 22,
+  "family": "Avatars",
+  "artStyle": "Hologram",
+  "redo": "shift-kestrel",
+  "file": "motion/light-velocity",
+  "export": "create",
+  "light": "#191c41",
+  "frame": [
+    0.736,
+    1.722
+  ],
+  "idea": "Velocity banks into a turn with a racing light balanced above one palm and two echoes following behind.",
+  "states": {
+    "arriving": "A line of light climbs from the wheels as Velocity carves into view.",
+    "idle": "Velocity sinks over the leading skate while two lights chase each other inside each rim.",
+    "listening": "Velocity rises and tilts an ear toward you, drawing the light closer.",
+    "thinking": "Velocity looks down as the light circles above a cupped hand.",
+    "speaking": "The hand marks each phrase and the light pulses in time.",
+    "needs-you": "Velocity slows the wheels and reaches forward with an amber spark.",
+    "approved": "Velocity lifts the mint spark high and opens the trailing arm.",
+    "unbound": "Velocity turns away and lowers the light as the echoes fade."
+  },
+  "angle": 0.035,
+  "portraitFrame": [
+    0.983,
+    1.178
+  ],
+  "tall": true
+}

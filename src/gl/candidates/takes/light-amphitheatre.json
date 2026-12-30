@@ -1,0 +1,34 @@
+{
+  "id": "light-amphitheatre",
+  "name": "Amphitheatre",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 15,
+  "family": "Hosts",
+  "artStyle": "Hologram",
+  "redo": "shift-sunday",
+  "file": "motion/light-amphitheatre",
+  "export": "create",
+  "light": "#352a2c",
+  "frame": [
+    0.9,
+    1.98
+  ],
+  "idea": "He opens a small theatre of light behind his shoulders and brings one guest forward in the palm of his hand.",
+  "states": {
+    "arriving": "He comes into view between parting curtains of light as his theatre opens tier by tier.",
+    "idle": "He holds one small light above his palm while the others flicker in their seats.",
+    "listening": "He leans toward you with both hands at rest as the tiers draw in around him.",
+    "thinking": "He lowers his eyes and brings a hand to his chin as the tiers turn past each other.",
+    "speaking": "He opens both hands and each word brightens the rows behind him in turn.",
+    "needs-you": "He holds out one amber light beneath a spotlight as the house lights dim.",
+    "approved": "He nods with a hand on his heart as mint light travels through the seats.",
+    "unbound": "He folds the theatre away and leaves one small light burning on the stage."
+  },
+  "portraitFrame": [
+    1.225,
+    0.5
+  ],
+  "angle": 0,
+  "tall": true
+}

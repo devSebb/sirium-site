@@ -1,0 +1,34 @@
+{
+  "id": "light-skiff",
+  "name": "Skiff",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 25,
+  "family": "Androids",
+  "artStyle": "Hologram",
+  "redo": "shift-relay",
+  "file": "motion/light-skiff",
+  "export": "create",
+  "light": "#17212b",
+  "frame": [
+    0.9,
+    1.94
+  ],
+  "portraitFrame": [
+    1.402,
+    0.84
+  ],
+  "angle": 1.03,
+  "idea": "Skiff balances on a single wheel and offers a letter drawn in golden light.",
+  "states": {
+    "arriving": "A wheel rolls in and green glass gathers along a glowing spine.",
+    "idle": "Skiff rocks gently as the letter floats above an open brass hand.",
+    "listening": "Skiff tips one bright eye toward you and lowers the letter.",
+    "thinking": "Skiff draws the envelope close and tilts it for a better look.",
+    "speaking": "The flap lifts and the light in Skiff’s eye pulses with each phrase.",
+    "needs-you": "Skiff leans forward and holds out the letter with its amber seal.",
+    "approved": "Skiff nods as a mint seal settles onto the flap.",
+    "unbound": "The letter fades and Skiff folds the arm in for the ride away."
+  },
+  "tall": true
+}

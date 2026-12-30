@@ -1,0 +1,34 @@
+{
+  "id": "light-viaduct",
+  "name": "Viaduct",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 2,
+  "family": "Instruments",
+  "artStyle": "Hologram",
+  "redo": "shift-span",
+  "file": "motion/light-viaduct",
+  "export": "create",
+  "light": "#162337",
+  "frame": [
+    0.904,
+    1.965
+  ],
+  "portraitFrame": [
+    1.537,
+    0.558
+  ],
+  "angle": 0.235,
+  "idea": "A silver-haired guide lets two lights cross a suspension bridge that runs from his elbow to his open palm.",
+  "states": {
+    "arriving": "Light traces his shoulders and spills down his coat as the bridge reaches his hand.",
+    "idle": "With one hand on his hip, he watches two lights pass on the bridge.",
+    "listening": "He leans closer and raises his palm as the lights pause beneath the towers.",
+    "thinking": "His gaze follows the lights as he rocks the bridge from side to side.",
+    "speaking": "The bridge towers rise and fall with his voice.",
+    "needs-you": "He offers you two amber lights above his upturned palm.",
+    "approved": "He nods as two mint lights arc above the cables.",
+    "unbound": "He lowers the shrinking bridge to his side and turns away."
+  },
+  "tall": true
+}

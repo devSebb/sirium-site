@@ -1,0 +1,34 @@
+{
+  "id": "light-petrel",
+  "name": "Petrel",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 16,
+  "family": "Avatars",
+  "artStyle": "Hologram",
+  "redo": "shift-breakwater",
+  "file": "motion/light-petrel",
+  "export": "create",
+  "light": "#142536",
+  "angle": -0.08,
+  "frame": [
+    0.905,
+    2.005
+  ],
+  "portraitFrame": [
+    1.387,
+    0.932
+  ],
+  "idea": "Petrel draws a tide of light through her jacket and folds its crest into a paper boat on her palm.",
+  "states": {
+    "arriving": "A curling wave draws her up from the shallows as the first boat unfolds.",
+    "idle": "She rocks the little boat on a slow swell of light.",
+    "listening": "She lowers the boat and cups a hand to her ear.",
+    "thinking": "She turns the hull beneath her fingertip to study its folds.",
+    "speaking": "Her free hand sweeps out as the sail lifts with her voice.",
+    "needs-you": "She offers the amber boat in both hands.",
+    "approved": "She nods as the mint boat rises clear of her palm.",
+    "unbound": "She turns and sinks into the tide, leaving the boat afloat."
+  },
+  "tall": true
+}

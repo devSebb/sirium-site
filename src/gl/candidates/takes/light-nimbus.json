@@ -1,0 +1,34 @@
+{
+  "id": "light-nimbus",
+  "name": "Nimbus",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 27,
+  "family": "Hosts",
+  "artStyle": "Hologram",
+  "redo": "shift-coatcheck",
+  "file": "motion/light-nimbus",
+  "export": "create",
+  "light": "#263548",
+  "angle": 0.174,
+  "frame": [
+    0.914,
+    2.02
+  ],
+  "portraitFrame": [
+    1.255,
+    1.205
+  ],
+  "idea": "Nimbus lifts the rain from your coat and folds it into a little fan of light.",
+  "states": {
+    "arriving": "Golden rain rises from the floor and traces a coat beneath the opening canopy.",
+    "idle": "The hem stirs as a stream of drops climbs to the fan.",
+    "listening": "Nimbus tips the canopy toward you and lifts the half-closed fan.",
+    "thinking": "The sleeve draws close and slowly works the pleats back and forth.",
+    "speaking": "The fan opens a little wider with each phrase.",
+    "needs-you": "Nimbus holds out an amber fan and waits for your reply.",
+    "approved": "The hanger dips and the fan spreads into a mint arc.",
+    "unbound": "The sleeve folds in and the canopy closes over the turning coat."
+  },
+  "tall": true
+}

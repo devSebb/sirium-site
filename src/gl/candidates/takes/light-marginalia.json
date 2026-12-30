@@ -1,0 +1,34 @@
+{
+  "id": "light-marginalia",
+  "name": "Marginalia",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 30,
+  "family": "Light bodies",
+  "artStyle": "Hologram",
+  "redo": "shift-vellum",
+  "file": "motion/light-marginalia",
+  "export": "create",
+  "light": "#1c3044",
+  "frame": [
+    0.89,
+    2
+  ],
+  "idea": "A silver-haired archivist gathers your loose thoughts from the handwriting of her gown and folds them into one glowing invitation.",
+  "states": {
+    "arriving": "Her gown is written upward from the floor, strip by strip, until her face appears.",
+    "idle": "She cradles a floating letter while fresh handwriting travels down her gown.",
+    "listening": "She tilts her head and lifts one hand as the letter opens a little.",
+    "thinking": "She draws slow glowing ellipses in the air with a fingertip.",
+    "speaking": "The letter unfolds and curved strokes rise from it with her voice.",
+    "needs-you": "She holds the open amber letter out to you with both hands.",
+    "approved": "She nods as the letter folds shut and mint light runs through her gown.",
+    "unbound": "Her gown unwrites itself, leaving the sealed letter afloat with one circling line."
+  },
+  "angle": 0.22,
+  "portraitFrame": [
+    1.56,
+    0.52
+  ],
+  "tall": true
+}

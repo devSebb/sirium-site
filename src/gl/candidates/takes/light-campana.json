@@ -1,0 +1,34 @@
+{
+  "id": "light-campana",
+  "name": "Campana",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 29,
+  "family": "Robots",
+  "artStyle": "Robot",
+  "redo": "shift-bellwether",
+  "file": "motion/light-campana",
+  "export": "create",
+  "light": "#314047",
+  "frame": [
+    0.806,
+    1.83
+  ],
+  "idea": "Campana sounds a bellflower chime and offers a visitor pass cradled in waves of golden light.",
+  "states": {
+    "arriving": "Campana wheels around and lifts the tray as the bellflower opens.",
+    "idle": "The clapper swings gently while golden ripples rise around the pass.",
+    "listening": "Campana lowers the tray and tilts the open bell toward you.",
+    "thinking": "The petals draw together as Campana turns the pass from side to side.",
+    "speaking": "The clapper swings wider and each phrase sends a wave up the pass.",
+    "needs-you": "Campana tips the tray and lifts the amber pass toward you.",
+    "approved": "The bell bows and the mint pass settles flat above the tray.",
+    "unbound": "Campana turns away and folds the bell as the pass fades."
+  },
+  "angle": 0.645,
+  "portraitFrame": [
+    1.105,
+    1.34
+  ],
+  "tall": true
+}

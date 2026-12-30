@@ -1,0 +1,34 @@
+{
+  "id": "light-foyer",
+  "name": "Foyer",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 3,
+  "family": "Hosts",
+  "artStyle": "Hologram",
+  "redo": "shift-valet",
+  "file": "motion/light-foyer",
+  "export": "create",
+  "light": "#483427",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "idea": "Foyer is a tall doorway of golden light whose two hands part the doors, sending a small bright companion down an endless corridor to fetch what you need.",
+  "states": {
+    "arriving": "A single golden line draws the arch from floor to crown before the doors part and Foyer bows hello.",
+    "idle": "Foyer rests both hands on the open doors while its small light slips down the corridor and returns to the threshold.",
+    "listening": "Foyer opens wide, leans closer and cups one hand beside the arch.",
+    "thinking": "The doors draw nearly closed as the ribs turn behind two hands held fingertip to fingertip.",
+    "speaking": "Foyer lifts an open hand as waves of brightness travel along the corridor with each phrase.",
+    "needs-you": "One door stays half closed while Foyer reaches out and holds an amber light above its palm.",
+    "approved": "Foyer sweeps one arm aside in a deep bow and mint light runs the whole length of the corridor.",
+    "unbound": "The doorway narrows to one slender seam of gold with a quiet light at its heart."
+  },
+  "angle": 0.02,
+  "portraitFrame": [
+    1.28,
+    1.16
+  ],
+  "tall": true
+}

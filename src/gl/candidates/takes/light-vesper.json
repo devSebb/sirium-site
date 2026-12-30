@@ -1,0 +1,34 @@
+{
+  "id": "light-vesper",
+  "name": "Vesper",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 1,
+  "family": "Androids",
+  "artStyle": "Hologram",
+  "redo": "shift-aperture",
+  "file": "motion/light-vesper",
+  "export": "create",
+  "light": "#253249",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "idea": "Vesper kneels with a small turning galaxy for a head and sends one star winding down an outstretched arm to bring you what you need.",
+  "states": {
+    "arriving": "A single point opens into a spiral and the rest of Vesper pours down from it in fine gold lines.",
+    "idle": "The star rests on a fingertip, then winds home to the galaxy and back down the arm.",
+    "listening": "Vesper lowers the star to one knee, turns the galaxy to face you and lifts a hand beside it.",
+    "thinking": "The spiral winds tight and spins faster while the star climbs up and down the forearm.",
+    "speaking": "Both hands open and each phrase sends a wave of light out from the galaxy.",
+    "needs-you": "Vesper raises an amber star high on one finger and waits with a hand across the chest.",
+    "approved": "The star turns mint, leaves the fingertip and settles at the heart of the galaxy.",
+    "unbound": "Vesper bows over the raised knee as the galaxy draws in and the gold cools to violet."
+  },
+  "portraitFrame": [
+    1.25,
+    0.86
+  ],
+  "angle": 0,
+  "tall": true
+}

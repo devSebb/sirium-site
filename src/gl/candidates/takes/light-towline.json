@@ -1,0 +1,34 @@
+{
+  "id": "light-towline",
+  "name": "Towline",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 13,
+  "family": "Androids",
+  "artStyle": "Hologram",
+  "redo": "shift-bowline",
+  "file": "motion/light-towline",
+  "export": "create",
+  "light": "#253249",
+  "frame": [
+    0.91,
+    2.04
+  ],
+  "idea": "Towline stands in rings of brass light and winds a glowing line into his open chest, bringing stray lamps home one by one.",
+  "states": {
+    "arriving": "His hull unfolds outward from the reel and the great lamp warms last.",
+    "idle": "He draws the line in with slow, easy pulls while small lamps ride home to his chest.",
+    "listening": "He stills the reel, leans in and cups a hand beside his lamp.",
+    "thinking": "He lowers his lamp and rocks a loop of line between both hands.",
+    "speaking": "His lamp swells with his voice as he opens a palm and sends ripples down the line.",
+    "needs-you": "He holds out a single amber lamp on his open palm and waits for you.",
+    "approved": "He cradles a mint lamp against his chest as the line lifts into a wide halo around him.",
+    "unbound": "He winds in the last of the line, lowers his hood and turns quietly away."
+  },
+  "angle": 0.14,
+  "portraitFrame": [
+    1.522,
+    0.773
+  ],
+  "tall": true
+}

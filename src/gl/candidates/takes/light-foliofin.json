@@ -1,0 +1,34 @@
+{
+  "id": "light-foliofin",
+  "name": "Foliofin",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 5,
+  "family": "Robots",
+  "artStyle": "Robot",
+  "redo": "shift-understairs",
+  "file": "motion/light-foliofin",
+  "export": "create",
+  "light": "#31404a",
+  "frame": [
+    0.9,
+    1.99
+  ],
+  "idea": "Foliofin cranes a reading lamp over a staircase of luminous books and catches one beneath its bill.",
+  "states": {
+    "arriving": "Foliofin unfolds its neck as the books flutter down into place.",
+    "idle": "It balances on one foot as a book lifts and settles under the lamp.",
+    "listening": "The head tilts to one side and a page pauses halfway over.",
+    "thinking": "Foliofin bows low and follows the turning pages with its eyes.",
+    "speaking": "Its brass bill opens with each syllable as the books bob in time.",
+    "needs-you": "It tips the amber book toward you and holds the page open.",
+    "approved": "Foliofin spreads its wings a little and nods over a ripple of mint light.",
+    "unbound": "It gathers the books back into the lamp and tucks its bill away."
+  },
+  "portraitFrame": [
+    1.349,
+    1.136
+  ],
+  "angle": 0.674,
+  "tall": true
+}

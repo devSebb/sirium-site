@@ -1,0 +1,34 @@
+{
+  "id": "light-aviary",
+  "name": "Aviary",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 24,
+  "family": "Light bodies",
+  "artStyle": "Hologram",
+  "redo": "shift-rookery",
+  "file": "motion/light-aviary",
+  "export": "create",
+  "light": "#1a2c42",
+  "frame": [
+    0.9,
+    1.98
+  ],
+  "idea": "She lends you a hand made of light while a flock of folded swallows gathers into her gown, her hair and every answer she brings.",
+  "states": {
+    "arriving": "Swallows climb in a wide turn and close around her from the hem of her gown to her hair.",
+    "idle": "She beckons with an open hand as a loose spiral of birds winds up her arm.",
+    "listening": "She tips her head and cups a hand to her ear as your words fly in along a double thread.",
+    "thinking": "Her fingers rest near her collar while two strands of birds circle above her other palm.",
+    "speaking": "Both hands open and a ribbon of swallows leaves her throat with each phrase.",
+    "needs-you": "An amber arrow of birds hovers over her outstretched palm until you answer.",
+    "approved": "She lays a hand on her heart as mint wings rise in two arcs beside her.",
+    "unbound": "The whole flock folds into one great swallow and glides above the light."
+  },
+  "angle": 0.12,
+  "portraitFrame": [
+    1.545,
+    0.52
+  ],
+  "tall": true
+}

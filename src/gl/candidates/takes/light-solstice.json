@@ -1,0 +1,34 @@
+{
+  "id": "light-solstice",
+  "name": "Solstice",
+  "batch": "Light shift",
+  "date": "2026-12-30",
+  "order": 8,
+  "family": "Instruments",
+  "artStyle": "Hologram",
+  "redo": "shift-parasol",
+  "file": "motion/light-solstice",
+  "export": "create",
+  "angle": 0.09,
+  "light": "#252539",
+  "frame": [
+    0.928,
+    1.98
+  ],
+  "portraitFrame": [
+    1.567,
+    0.504
+  ],
+  "idea": "Solstice fans her hair into a gold and coral sunshade to shelter the little agent above her palm.",
+  "states": {
+    "arriving": "Light climbs her gown as the first rays unfurl from her hair.",
+    "idle": "A tiny sun glides along the rim as bands of shade slip down her gown.",
+    "listening": "She lifts the brim and brings a hand to her ear.",
+    "thinking": "She draws the agent closer as the rays curl inward.",
+    "speaking": "Her palm rises with her voice and the sun pulses in reply.",
+    "needs-you": "She offers the agent to you beneath a low amber sun.",
+    "approved": "She nods with a hand over her heart as the canopy turns mint.",
+    "unbound": "She turns away and gathers the rays down her back."
+  },
+  "tall": true
+}
