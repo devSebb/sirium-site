@@ -685,6 +685,8 @@ export function boot(makeWorker: () => Worker) {
 
   function workshop() {
     buildGroups();
+    // Keep earlier rejections off the landing grid. Explicit batch links show the complete round.
+    hide.checked = !query.size;
     const requested = roster.find((e) => e.batch === query.get('batch') || batchKey(e) === query.get('batch'));
     if (requested) group.value = batchKey(requested);
     function buildMenus() {
