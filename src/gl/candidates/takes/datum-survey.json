@@ -25,6 +25,8 @@
     0.905,
     2.05
   ],
+  "portraitFrame": [1.53, 0.528],
+  "artCenter": 48,
   "angle": 0.43,
   "light": "#453729"
 }

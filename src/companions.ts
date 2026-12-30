@@ -106,20 +106,25 @@ function studio(canvas?: OffscreenCanvas) {
 
   const backdrops = new Map<string, Texture>();
   /** A lit wall behind the figure, drawn in screen space so turning the figure leaves it alone. */
-  function backdrop(tint: string, night: number, wide: boolean): Texture {
-    const name = tint + (night > 0.5 ? 'n' : 'd') + (wide ? 'w' : '');
+  function backdrop(tint: string, night: number, wide: boolean, close = false): Texture {
+    const name = (close ? 'walnut' : tint) + (night > 0.5 ? 'n' : 'd') + (wide ? 'w' : '');
     let texture = backdrops.get(name);
     if (!texture) {
       const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 256;
+      canvas.width = canvas.height = close ? 768 : 256;
       const context = canvas.getContext('2d')!;
+      if (close) context.scale(3,3);
       const centre = new Color(tint).multiplyScalar(night > 0.5 ? 0.3 : 1);
       const mid = new Color(night > 0.5 ? 0x14131a : 0x29241f);
       const rim = new Color(night > 0.5 ? 0x0c0c11 : 0x191715);
       const g = wide
         ? context.createLinearGradient(0, 0, 0, 256)
         : context.createRadialGradient(128, 112, 0, 128, 112, 190);
-      if (wide) {
+      if (close) {
+        g.addColorStop(0, night > .5 ? '#342334' : '#754224');
+        g.addColorStop(.65, night > .5 ? '#1d1821' : '#432414');
+        g.addColorStop(1, night > .5 ? '#100f16' : '#2d170e');
+      } else if (wide) {
         g.addColorStop(0, '#' + rim.getHexString());
         g.addColorStop(0.62, '#' + mid.clone().lerp(centre, 0.55).getHexString());
         g.addColorStop(1, '#' + mid.getHexString());
@@ -130,6 +135,13 @@ function studio(canvas?: OffscreenCanvas) {
       }
       context.fillStyle = g;
       context.fillRect(0, 0, 256, 256);
+      if (close) {
+        // Out-of-focus grain on the walnut wall, fixed as the sitter turns.
+        for (let i = 0; i < 768; i++) {
+          context.fillStyle = 'rgba(255,200,130,' + (.014 + .013*Math.sin(7.66*i+Math.cos(23.*i))) + ')';
+          context.fillRect(i/3, 0, .45, 256);
+        }
+      }
       texture = new CanvasTexture(canvas);
       texture.colorSpace = SRGBColorSpace;
       backdrops.set(name, texture);
@@ -224,9 +236,9 @@ function studio(canvas?: OffscreenCanvas) {
     }
     holder.rotation.y = shot.yaw;
     light(shot.night, strip);
-    scene.background = backdrop(strip ? '#6f5a44' : actor.entry.light, shot.night, strip);
     const close = shot.close && !strip && !shot.far && actor.moods.mood !== 'unbound';
-    const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : close ? [1.566, .466] : actor.entry.frame;
+    scene.background = backdrop(strip ? '#6f5a44' : actor.entry.light, shot.night, strip, close);
+    const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : close ? actor.entry.portraitFrame : actor.entry.frame;
     camera.fov = strip ? 7 : close ? 11 : 17;
     // Reserve the whole travel path on narrow screens, even at a turning point.
     const travelling = actor.frame.travel.x !== 0 || actor.model.root.position.x !== 0;
@@ -906,6 +918,7 @@ export function boot(makeWorker: () => Worker) {
   }, { rootMargin: '150px' });
 
   function concept(pic: HTMLElement, entry: Entry, src = entry.image!) {
+    if (pic.classList.contains('plate')) pic.style.setProperty('--cx', entry.artCenter + '%');
     const image = new Image();
     image.loading = 'lazy';
     image.alt = entry.idea;

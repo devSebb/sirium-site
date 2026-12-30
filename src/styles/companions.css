@@ -172,12 +172,6 @@ h3 time { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 
 #viewer.paired .source::after { content: 'Original'; }
 .plate { overflow: hidden; container-type: size; }
 /* Frame the head within the unchanged square illustration. */
-[data-source='survey-contour'] { --cx: 47.6%; }
-[data-source='cadence-baton'] { --cx: 44.9%; }
-[data-source='datum-survey'] { --cx: 48%; }
-[data-source='edition-folio'] { --cx: 48.5%; }
-[data-source='edition-index'] { --cx: 48.2%; }
-[data-source='cadence-concourse'] { --cx: 47.2%; }
 .portraits .plate img {
   width: min(430cqw, 386cqh);
   max-width: none;

@@ -29,6 +29,8 @@ export interface Entry {
   build: string;
   light: string;
   frame: [centre: number, height: number];
+  portraitFrame: [centre: number, height: number];
+  artCenter: number;
   angle: number;
   redo: string;
   image?: string;
@@ -54,7 +56,9 @@ function readEntry([path, source]: [string, string]): Entry {
   const image = images['./takes/' + text('image')];
   const date = /^\d{4}-\d{2}-\d{2}$/.test(text('date')) ? text('date') : '';
   const batch = id === 'aureole' ? production : text('batch');
-  const frame = data.frame;
+  const framing = (value: unknown, centre: number, height: number): [number, number] =>
+    Array.isArray(value) && value.length === 2 && value.every(Number.isFinite) && value[1] > 0
+      ? [value[0], value[1]] : [centre, height];
   const states: Entry['states'] = {};
   if (data.states && typeof data.states === 'object') {
     for (const key of [...MOODS, 'arriving'] as const) {
@@ -73,8 +77,9 @@ function readEntry([path, source]: [string, string]): Entry {
     copy: text('copy'), line: text('line'), fits: text('fits'), build: text('build'), redo: text('redo'),
     order: typeof data.order === 'number' ? data.order : 0,
     light: /^#[\da-f]{6}$/i.test(text('light')) ? text('light') : '#6f5a44',
-    frame: Array.isArray(frame) && frame.length === 2 && frame.every(Number.isFinite) && frame[1] > 0
-      ? [frame[0], frame[1]] : [0.95, 2.1],
+    frame: framing(data.frame, .95, 2.1),
+    portraitFrame: framing(data.portraitFrame, 1.566, .466),
+    artCenter: typeof data.artCenter === 'number' && data.artCenter >= 0 && data.artCenter <= 100 ? data.artCenter : 50,
     angle: typeof data.angle === 'number' ? data.angle : 0,
     async create() {
       const factory = (await file())[text('export')];
