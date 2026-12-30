@@ -1074,6 +1074,9 @@ export function boot(makeWorker: () => Worker) {
     viewer.setAttribute('aria-label', staticView ? 'Concept art' : 'Drag or press Shift and an arrow key to turn. Home resets the view.');
     resetView();
     if (!dialog.open) dialog.showModal();
+    // The comparison label that had focus may have been removed with its panel.
+    // Keep arrow keys and verdict shortcuts inside the open dialog.
+    if (!dialog.contains(document.activeElement) || compare) get('#close').focus({ preventScroll: true });
     get('article').scrollTop = dialog.scrollTop = 0;
     updatePicks();
   }
