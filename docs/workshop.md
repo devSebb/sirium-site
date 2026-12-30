@@ -48,6 +48,12 @@ The eight picks now have articulated 3D studies. The nine variations each test o
 
 Arcade and Bridge explore physical robots. The other seven variations are projections. The shared body rig makes the hand gestures easy to compare but gives the figures similar posture. Judge the stance and the object separately. The early studies still need individual gait and tailoring work before a final selection.
 
+### Portrait direction
+
+The owner preferred the faces in the eight original illustrations to the simplified mannequin heads in the first motion pass. They asked for a more creative interpretation of each head. Keep the quiet, adult profile, fine contours and characteristic hair of the earlier drawings. Use the turn toward the visitor to communicate attention. The clearest departures in the variations come from the work each character does. Parallax carries the building's sections through the crown, Murmuration sheds gold from the hair, and the robot Arcade holds a receding hall inside the head.
+
+Open [Portraits](http://192.168.68.134:5210/companions.html?portrait=1) for all 17 revised studies, or [compare the three Loves](http://192.168.68.134:5210/companions.html?portrait=1&id=survey-atrium,survey-contour,cadence-baton). **Portraits** switches the grid between head studies and the full catalogue. Inside a study, **Portrait** switches the camera between the head and the whole figure. Drag to turn it, including in comparisons. **Travel** follows the subject during a close-up. Portrait playback opens on the face. **Summon** replays arrival, and **Away** pulls back to show the empty floor ring.
+
 ### What the earlier rounds taught us
 
 The same face, proportions and materials kept returning under different names. A builder could make that language more intricate without testing whether anyone wanted it. The owner had to judge dozens of finished pieces to reject a premise. Ask for a verdict on the silhouette and one action first. Inspect a different artist's work at thumbnail size before reading the explanation.
@@ -127,6 +133,8 @@ For a variation on the shared rig, add a hyphenated file under `src/gl/candidate
 
 The discovery globs live in [roster.ts](../src/gl/candidates/roster.ts). Write the JSON first to reserve a card. Set `"pending": true` while drafting. In development, missing files, invalid JSON, failed imports and throwing factories or updates show **In progress**. Refresh after fixing a failed load. Finish syntax and type fixes before building. The studio build compiles every model.
 
+The shared rig takes a `sitter` from [portrait.ts](../src/gl/candidates/motion/portrait.ts). Human profiles use [sculpt.ts](../src/gl/candidates/motion/sculpt.ts) for proportions, [locks.ts](../src/gl/candidates/motion/locks.ts) for hair and accessories and [etch.ts](../src/gl/candidates/motion/etch.ts) to batch the surfaces into a single mesh. Sculpt in millimetres relative to the neck pivot. The renderer converts to metres. Each robot has its own head factory. The portrait camera is available for takes whose file path begins with `motion/`.
+
 ## Contract and limits
 
 - Use Three.js 0.188 and strict TypeScript. Keep the model procedural and self-contained. Reuse the kit palette, finishes, glow, rim light and motion helpers. Allow canvas textures and shaders. Avoid new dependencies or postprocessing.
@@ -147,6 +155,8 @@ node tools/contact-sheet.mjs .vite/references.png reference
 node tools/contact-sheet.mjs .vite/good-company.png "Good company"
 node tools/contact-sheet.mjs .vite/at-sirium.png "At Sirium"
 node tools/contact-sheet.mjs .vite/after-hours.png "After hours"
+node tools/portrait-sheet.mjs .vite/portraits.png
+node tools/portrait-sheet.mjs .vite/portraits-night.png --front --night
 node tools/verify-motion.mjs
 node tools/shoot.mjs .vite/day.png "sheet=fold"
 node tools/shoot.mjs .vite/night.png "sheet=fold&night=1"

@@ -72,7 +72,7 @@ progress::-webkit-progress-value { background: var(--gold); }
 .moods button:last-child { border-radius: 0 3px 3px 0; }
 .moods button:focus-visible { z-index: 1; }
 .toolbar button:not(:disabled):hover { background: #332c22; }
-button[aria-pressed='true'], button[aria-expanded='true'], .toolbar button[aria-pressed='true']:hover {
+.filters button[aria-pressed='true'], button[aria-pressed='true'], button[aria-expanded='true'], .toolbar button[aria-pressed='true']:hover {
   color: #171411; background: var(--gold);
 }
 #catalog, #strip, .card { scroll-margin-top: 86px; }

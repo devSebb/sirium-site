@@ -45,6 +45,7 @@ interface Shot {
   pitch: number;
   night: number;
   far: boolean;
+  close?: boolean;
 }
 
 async function createActor(entry: Entry): Promise<Actor> {
@@ -224,15 +225,18 @@ function studio(canvas?: OffscreenCanvas) {
     holder.rotation.y = shot.yaw;
     light(shot.night, strip);
     scene.background = backdrop(strip ? '#6f5a44' : actor.entry.light, shot.night, strip);
-    const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : actor.entry.frame;
-    camera.fov = strip ? 7 : 17;
+    const close = shot.close && !strip && !shot.far && actor.moods.mood !== 'unbound';
+    const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : close ? [1.578, .485] : actor.entry.frame;
+    camera.fov = strip ? 7 : close ? 11 : 17;
     // Reserve the whole travel path on narrow screens, even at a turning point.
     const travelling = actor.frame.travel.x !== 0 || actor.model.root.position.x !== 0;
-    const width = travelling ? 2.1 : shot.far ? 2 : 1.25;
+    const width = close ? .435 : travelling ? 2.1 : shot.far ? 2 : 1.25;
     const span = Math.max(height + Math.max(0, shot.pitch - 0.16) * 0.9, width / camera.aspect);
     const d = span / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    camera.position.set(0, centre + Math.sin(shot.pitch) * d, Math.cos(shot.pitch) * d);
-    camera.lookAt(0, centre, 0);
+    const follow = close ? actor.model.root.position.x : 0;
+    const x = follow * Math.cos(shot.yaw), z = -follow * Math.sin(shot.yaw);
+    camera.position.set(x, centre + Math.sin(shot.pitch) * d, z + Math.cos(shot.pitch) * d);
+    camera.lookAt(x, centre, z);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   }
@@ -254,6 +258,7 @@ async function review(id: string) {
     pitch: Number(query.get('pitch') ?? 0.113),
     night: Number(query.get('night') ?? 0),
     far: query.has('far'),
+    close: query.has('portrait'),
   };
   actor.frame.night = shot.night;
   if (query.has('sheet')) {
@@ -511,6 +516,9 @@ export function boot(makeWorker: () => Worker) {
   };
   const status = get<HTMLSelectElement>('#status');
   const hide = get<HTMLInputElement>('#hide');
+  let portraits = query.has('portrait');
+  const portraitButton = get('#portraits');
+  pressed(portraitButton, portraits);
   const row = get('#row');
   const note = get<HTMLInputElement>('#note');
   const selection = new Set<Entry>();
@@ -657,7 +665,7 @@ export function boot(makeWorker: () => Worker) {
   function filter() {
     stopPreview();
     const term = search.value.trim().toLowerCase();
-    const scope = roster.filter((e) => (!group.value || batchKey(e) === group.value)
+    const scope = roster.filter((e) => (!portraits || e.portrait) && (!group.value || batchKey(e) === group.value)
       && directions.every(({ key, menu }) => !menu.value || menu.value === e[key])
       && [e.name, e.id, e.family, e.tone, e.idea, e.artStyle, e.movement, e.palette, e.agents].join(' ').toLowerCase().includes(term));
     const ready = scope.filter((e) => !e.pending);
@@ -671,7 +679,7 @@ export function boot(makeWorker: () => Worker) {
       if (status.value === 'shortlist') return value === 'love' || value === 'maybe';
       return (!hide.checked || value !== 'no') && (!status.value || status.value === value);
     });
-    get('#results').hidden = !(term || group.value || status.value || hide.checked || directions.some(({ menu }) => menu.value));
+    get('#results').hidden = !(portraits || term || group.value || status.value || hide.checked || directions.some(({ menu }) => menu.value));
     get('#count').textContent = matches.length ? matches.length + ' of ' + roster.length + ' designs' : 'No matching designs';
     const visible = new Set(matches);
     const counts = new Map<string, number>();
@@ -715,6 +723,8 @@ export function boot(makeWorker: () => Worker) {
     }
     const applyFilters = () => {
       const url = new URL(location.href);
+      if (portraits) url.searchParams.set('portrait', '1');
+      else url.searchParams.delete('portrait');
       for (const { key, menu } of [{ key: 'batch', menu: group }, { key: 'verdict', menu: status }, ...directions]) {
         if (menu.value) url.searchParams.set(key, menu.value);
         else url.searchParams.delete(key);
@@ -725,6 +735,21 @@ export function boot(makeWorker: () => Worker) {
       if (catalog.getBoundingClientRect().top < 0) catalog.scrollIntoView({ block: 'start' });
     };
     search.oninput = filter;
+    const changeFraming = (enabled: boolean) => {
+      if (enabled === portraits) return;
+      stopPreview();
+      pressed(portraitButton, portraits = enabled);
+      for (const [pic, tile] of tiles) {
+        if (!tile.entry.portrait || tile.stripNight !== undefined || tile.entry.pending) continue;
+        pic.replaceChildren();
+        observer.unobserve(pic);
+        observer.observe(pic);
+      }
+    };
+    portraitButton.onclick = () => {
+      changeFraming(!portraits);
+      applyFilters();
+    };
     group.onchange = () => { buildMenus(); applyFilters(); };
     for (const { menu } of directions) menu.onchange = applyFilters;
     status.onchange = () => {
@@ -736,6 +761,7 @@ export function boot(makeWorker: () => Worker) {
       applyFilters();
     };
     get('#clear').onclick = () => {
+      changeFraming(false);
       search.value = group.value = status.value = '';
       for (const { menu } of directions) menu.value = '';
       buildMenus();
@@ -878,13 +904,14 @@ export function boot(makeWorker: () => Worker) {
         const pic = queue.values().next().value;
         if (!pic || dialog.open) return;
         const { entry, stripNight } = tiles.get(pic)!;
-        const key = entry.id + ':' + (stripNight ?? 'portrait');
+        const close = portraits && entry.portrait && stripNight === undefined;
+        const key = entry.id + ':' + (stripNight ?? (close ? 'head' : 'body'));
         let image = snapshots.get(key);
         if (!image) {
           const strip = stripNight !== undefined;
           const result = await render({
             id: entry.id, width: strip ? 240 : 440, height: strip ? 400 : 352, mode: strip ? 'strip' : 'portrait',
-            shot: { yaw: strip ? 0 : entry.angle, pitch: strip ? 0.045 : 0.113, night: stripNight ?? 0, far: false },
+            shot: { yaw: strip ? 0 : entry.angle, pitch: strip || close ? 0.045 : 0.113, night: stripNight ?? 0, far: false, close },
             mood: 'idle', dt: 0, reduced: motion.matches, presence: 1, moving: false, look: { yaw: 0, pitch: 0 }, still: true,
           });
           if (!result) return;
@@ -892,6 +919,7 @@ export function boot(makeWorker: () => Worker) {
           paste(image, result);
           snapshots.set(key, image);
           if (!tiles.has(pic)) return;
+          if (close !== (portraits && entry.portrait && !strip)) return;
         }
         const canvas = image.isConnected ? document.createElement('canvas') : image;
         if (canvas !== image) {
@@ -921,6 +949,7 @@ export function boot(makeWorker: () => Worker) {
   let mood: Mood = 'idle';
   let night = 0;
   let far = false;
+  let closeup = false;
   let moving = false;
   let presence = 1;
   let touring = -1;
@@ -1010,7 +1039,8 @@ export function boot(makeWorker: () => Worker) {
       const scale = Math.min(devicePixelRatio, detail && current.length === 1 ? 1.75 : 1.5);
       const image = await render({
         id: entry.id, width: w * scale, height: h * scale, mode: 'portrait',
-        shot: { yaw: turn, pitch: detail ? pitch : 0.113, night: detail ? night : 0, far: detail && far },
+        shot: { yaw: turn, pitch: detail ? pitch : portraits ? 0.045 : 0.113, night: detail ? night : 0,
+          far: detail && far, close: detail ? closeup : portraits && entry.portrait },
         mood: detail ? mood : 'idle', reduced: motion.matches, dt: motion.matches ? 0 : dt,
         presence: detail ? presence : 1, moving: detail && moving && !motion.matches,
         look: { yaw: detail ? clamp(-look + pointer.x * 0.55, -0.7, 0.7) : 0, pitch: detail ? pointer.y * 0.35 : 0 },
@@ -1051,12 +1081,16 @@ export function boot(makeWorker: () => Worker) {
   }
   function playAll() {
     touring = 0;
-    presence = motion.matches ? 1 : 0;
+    presence = motion.matches || closeup ? 1 : 0;
     setMood('idle', true);
   }
   function resetView() {
     pointer.x = pointer.y = yaw = 0;
-    pitch = 0.113;
+    const canFrame = current.every(e => e.portrait);
+    get('#closeup').hidden = !canFrame;
+    closeup = canFrame && portraits;
+    pressed(get('#closeup'), closeup);
+    pitch = closeup ? .045 : .113;
     moving = far = false;
     presence = 1;
     pressed(get('#move'), false);
@@ -1223,7 +1257,17 @@ export function boot(makeWorker: () => Worker) {
       pressed(get('#move'), moving = !moving);
       drawSoon();
     };
+    get('#closeup').onclick = () => {
+      pressed(get('#far'), far = false);
+      pressed(get('#closeup'), closeup = !closeup);
+      pitch = closeup ? .045 : .113;
+      drawSoon();
+    };
     get('#far').onclick = () => {
+      if (closeup) {
+        pressed(get('#closeup'), closeup = false);
+        pitch = .113;
+      }
       pressed(get('#far'), far = !far);
       drawSoon();
     };

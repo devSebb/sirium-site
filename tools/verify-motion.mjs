@@ -14,7 +14,8 @@ try {
   await page.locator('.card:visible').first().waitFor();
   const studies = await page.evaluate(async () => {
     const { roster } = await import('/src/gl/candidates/roster.ts');
-    return roster.filter(e => !e.pending && e.states.arriving && !e.image).map(({id, artwork}) => ({id, art: !!artwork}));
+    return roster.filter(e => !e.pending && e.states.arriving && !e.image)
+      .map(({id, artwork, portrait}) => ({id, art: !!artwork, portrait}));
   });
   assert(studies.length > 0);
   const url = base + '/companions.html?id=';
@@ -28,7 +29,7 @@ try {
     return thumb.toDataURL();
   });
   await page.uncheck('#hide');
-  for (const {id, art} of studies) {
+  for (const {id, art, portrait} of studies) {
     await page.locator('.card[data-id="' + id + '"] .open').click();
     await ready();
     assert(await pressed('#tour'), id + ' did not start');
@@ -38,6 +39,12 @@ try {
     await page.click('#tour');
     await page.waitForTimeout(140);
     const idle = await snapshot();
+    if (portrait) {
+      await page.click('#closeup');
+      await page.waitForTimeout(180);
+      assert(await pressed('#closeup'));
+      assert.notEqual(await snapshot(), idle, id + ' did not change framing');
+    }
     await page.click('[data-mood="listening"]');
     await page.waitForTimeout(250);
     assert.notEqual(await snapshot(), idle, id + ' did not move');
@@ -69,7 +76,11 @@ try {
     await page.locator('dialog').waitFor({ state: 'hidden' });
     console.log('✓',id);
   }
-  await page.goto(url + studies.slice(0,3).map(s => s.id).join(','));
+  await page.click('#portraits');
+  const heads = studies.filter(s => s.portrait);
+  assert.equal(await page.locator('.card:visible').count(), heads.length);
+  await page.goto(url + heads.slice(0,3).map(s => s.id).join(',') + '&portrait=1');
+  assert(await pressed('#closeup'));
   await page.waitForFunction(() => [...document.querySelectorAll('#viewer canvas')].filter(c=>c.width>300).length === 3);
   for (const key of ['listening', 'thinking', 'speaking', 'needs-you', 'approved', 'unbound', 'idle']) {
     await page.waitForSelector('[data-mood="' + key + '"][aria-pressed="true"]');
@@ -83,7 +94,7 @@ try {
   await page.waitForSelector('#tour[aria-pressed="false"]');
   assert(!await pressed('#move'));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(url + studies[0].id);
+  await page.goto(url + heads[0].id + '&portrait=1');
   await ready();
   assert(!await pressed('#tour'));
   assert(await page.evaluate(() => document.querySelector('dialog').scrollWidth <= innerWidth));
