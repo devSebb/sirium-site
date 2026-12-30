@@ -76,6 +76,10 @@
           </div>
           <div id="row"></div>
         </section>
+        <section id="originals" aria-label="Original artwork" hidden>
+          <h3>Original artwork <small></small></h3>
+          <div class="grid"></div>
+        </section>
         <div id="groups"></div>
       </section>
       <noscript>Enable JavaScript to see these character studies.</noscript>
@@ -127,6 +131,12 @@
       </div>
       <div class="spread">
         <div class="stage">
+          <div class="toolbar" id="versions" aria-label="Compare artwork and model" hidden>
+            <button id="artwork" aria-pressed="false">Original art</button>
+            <button id="crop-art" aria-pressed="false" hidden>Portrait</button>
+            <button id="pair" aria-pressed="false">Side by side</button>
+            <a id="full-art" target="_blank" rel="noopener">Full size ↗</a>
+          </div>
           <div id="viewer" tabindex="0" role="group" aria-label="Drag or press Shift and an arrow key to turn. Home resets the view."></div>
           <div id="controls">
             <div class="toolbar moods" role="group" aria-label="State"></div>
@@ -148,7 +158,6 @@
           <p class="keys"><kbd>←</kbd> <kbd>→</kbd> Browse　 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Vote<span class="cycle">　 <kbd>Space</kbd> Next state</span></p>
           <div class="actions">
             <button id="include" aria-pressed="false">Compare</button>
-            <button id="artwork" aria-pressed="false" hidden>Original art</button>
             <a id="try" target="_blank" rel="noopener">See in the hall <span aria-hidden="true">↗</span></a>
           </div>
           <button id="original"></button>

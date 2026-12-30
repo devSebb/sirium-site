@@ -226,7 +226,7 @@ function studio(canvas?: OffscreenCanvas) {
     light(shot.night, strip);
     scene.background = backdrop(strip ? '#6f5a44' : actor.entry.light, shot.night, strip);
     const close = shot.close && !strip && !shot.far && actor.moods.mood !== 'unbound';
-    const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : close ? [1.578, .485] : actor.entry.frame;
+    const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : close ? [1.566, .466] : actor.entry.frame;
     camera.fov = strip ? 7 : close ? 11 : 17;
     // Reserve the whole travel path on narrow screens, even at a turning point.
     const travelling = actor.frame.travel.x !== 0 || actor.model.root.position.x !== 0;
@@ -621,8 +621,47 @@ export function boot(makeWorker: () => Worker) {
     return node;
   }
 
+  // The HD illustration and the live study share one identity and verdict.
+  // Never swap a reference image for a preview when the pointer crosses it.
+  const originals = get('#originals');
+  const plates = new Map<Entry, HTMLElement>();
+  let artOrder: Entry[] = [];
+  function showOriginals() {
+    const rank = (e: Entry) => {
+      const v = feedback.get(e.id).verdict;
+      return v === 'love' ? 0 : v === 'maybe' ? 1 : v === 'no' ? 3 : 2;
+    };
+    artOrder = matches.filter(e => e.artwork).sort((a,b) => rank(a)-rank(b));
+    originals.hidden = !artOrder.length;
+    originals.querySelector('small')!.textContent = String(artOrder.length).padStart(2, '0');
+    originals.classList.toggle('portraits', portraits);
+    for (const [entry, plate] of plates) {
+      const index = artOrder.indexOf(entry);
+      plate.hidden = index < 0;
+      plate.style.order = String(index);
+      plate.querySelector('.meta')!.textContent = ['Love', 'Maybe', '', 'No'][rank(entry)];
+    }
+  }
+
   function buildGroups() {
     for (const entry of roster) {
+      if (entry.artwork) {
+        const plate = button('', () => navigate([entry], 'art'));
+        plate.setAttribute('aria-haspopup', 'dialog');
+        plate.setAttribute('aria-label', 'Open original artwork for ' + entry.name);
+        plate.dataset.source = entry.id;
+        const pic = document.createElement('span');
+        pic.className = 'picture plate';
+        concept(pic, entry, entry.artwork);
+        const name = document.createElement('span');
+        name.textContent = entry.name;
+        name.className = 'name';
+        const vote = document.createElement('span');
+        vote.className = 'meta';
+        plate.append(pic, name, vote);
+        originals.querySelector('.grid')!.append(plate);
+        plates.set(entry, plate);
+      }
       const key = batchKey(entry);
       let section = sections.get(key);
       if (!section) {
@@ -682,6 +721,7 @@ export function boot(makeWorker: () => Worker) {
     get('#results').hidden = !(portraits || term || group.value || status.value || hide.checked || directions.some(({ menu }) => menu.value));
     get('#count').textContent = matches.length ? matches.length + ' of ' + roster.length + ' designs' : 'No matching designs';
     const visible = new Set(matches);
+    showOriginals();
     const counts = new Map<string, number>();
     for (const [entry, node] of cards) {
       node.hidden = !visible.has(entry);
@@ -798,7 +838,9 @@ export function boot(makeWorker: () => Worker) {
     setupViewer();
     restore();
     new ResizeObserver(drawSoon).observe(viewer);
-    void feedback.load();
+    void feedback.load().then(() => {
+      if (dialog.open && current.length === 1) setOrder(current[0]);
+    });
     motion.onchange = () => {
       stopPreview();
       if (motion.matches && dialog.open) {
@@ -871,7 +913,7 @@ export function boot(makeWorker: () => Worker) {
       if (src !== entry.image) {
         image.remove();
         notice('Original art unavailable.');
-        if (showingArt && current[0] === entry) toggleArt();
+        if (version !== 'live' && current[0] === entry) changeVersion('live');
         return;
       }
       pending(pic);
@@ -909,8 +951,9 @@ export function boot(makeWorker: () => Worker) {
         let image = snapshots.get(key);
         if (!image) {
           const strip = stripNight !== undefined;
+          const width = strip ? 240 : Math.min(1120, Math.max(640, Math.ceil(pic.clientWidth * Math.max(1.5, devicePixelRatio))));
           const result = await render({
-            id: entry.id, width: strip ? 240 : 440, height: strip ? 400 : 352, mode: strip ? 'strip' : 'portrait',
+            id: entry.id, width, height: strip ? 400 : width*.8, mode: strip ? 'strip' : 'portrait',
             shot: { yaw: strip ? 0 : entry.angle, pitch: strip || close ? 0.045 : 0.113, night: stripNight ?? 0, far: false, close },
             mood: 'idle', dt: 0, reduced: motion.matches, presence: 1, moving: false, look: { yaw: 0, pitch: 0 }, still: true,
           });
@@ -953,23 +996,53 @@ export function boot(makeWorker: () => Worker) {
   let moving = false;
   let presence = 1;
   let touring = -1;
+  type Version = 'art' | 'pair' | 'live';
   let showingArt = false;
+  let version: Version = 'live';
   const art = get<HTMLButtonElement>('#artwork');
-  function toggleArt() {
+  const pair = get('#pair');
+  const cropArt = get('#crop-art');
+  function frameArt() {
+    viewer.classList.toggle('portraits', closeup);
+    pressed(cropArt, closeup);
+  }
+  function changeVersion(next: Version) {
     const entry = current[0];
     if (!entry?.artwork || current.length > 1) return;
-    showingArt = !showingArt;
-    art.textContent = showingArt ? 'Back to 3D' : 'Original art';
+    version = next;
+    showingArt = next === 'art';
+    const paired = next === 'pair';
+    art.textContent = showingArt ? 'View in 3D' : 'Original art';
     pressed(art, showingArt);
-    const pic = get('#viewer .model');
-    if (showingArt) concept(pic, entry, entry.artwork);
-    else pic.querySelector('img')?.remove();
-    views[0].canvas.hidden = showingArt;
-    get('#controls').hidden = showingArt;
+    pressed(pair, paired);
+    pair.textContent = paired ? '3D only' : 'Side by side';
+    cropArt.hidden = !showingArt;
+    viewer.querySelector('.source')?.remove();
+    const model = views[0].canvas.parentElement!.parentElement!;
+    model.hidden = showingArt;
+    if (next !== 'live') {
+      const source = document.createElement('div');
+      source.className = 'source';
+      source.dataset.source = entry.id;
+      const surface = document.createElement('div');
+      surface.className = 'model plate';
+      concept(surface, entry, entry.artwork);
+      source.append(surface);
+      viewer.prepend(source);
+    }
+    viewer.classList.toggle('paired', paired);
+    showPending();
+    frameArt();
     viewer.tabIndex = showingArt ? -1 : 0;
     viewer.setAttribute('aria-label', showingArt ? 'Original art' : 'Drag or use Shift and an arrow key to turn. Home resets the view.');
+    const url = new URL(location.href);
+    if (next === 'live') url.searchParams.delete('view');
+    else url.searchParams.set('view', next);
+    history.replaceState(history.state, '', url);
+    setOrder(entry);
     if (!showingArt) drawSoon();
   }
+  function toggleArt() { changeVersion(showingArt ? 'live' : 'art'); }
   let frame = 0;
   let last = 0;
   const pointer = { x: 0, y: 0 };
@@ -1036,7 +1109,7 @@ export function boot(makeWorker: () => Worker) {
       if (!w || !h) return;
       const turn = entry.angle + (detail ? yaw : 0.28 * Math.sin(now * 0.0013));
       const look = Math.atan2(Math.sin(turn), Math.cos(turn));
-      const scale = Math.min(devicePixelRatio, detail && current.length === 1 ? 1.75 : 1.5);
+      const scale = Math.min(Math.max(1.4, devicePixelRatio), 2, Math.sqrt(2_700_000 / (w*h)));
       const image = await render({
         id: entry.id, width: w * scale, height: h * scale, mode: 'portrait',
         shot: { yaw: turn, pitch: detail ? pitch : portraits ? 0.045 : 0.113, night: detail ? night : 0,
@@ -1090,6 +1163,7 @@ export function boot(makeWorker: () => Worker) {
     get('#closeup').hidden = !canFrame;
     closeup = canFrame && portraits;
     pressed(get('#closeup'), closeup);
+    frameArt();
     pitch = closeup ? .045 : .113;
     moving = far = false;
     presence = 1;
@@ -1102,9 +1176,10 @@ export function boot(makeWorker: () => Worker) {
     for (const view of views) {
       if (view.entry.pending && view.canvas.parentElement) pending(view.canvas.parentElement);
     }
-    get('#controls').hidden = current.every((e) => e.pending || e.image);
+    get('#controls').hidden = showingArt || current.every((e) => e.pending || e.image);
     const entry = current[0];
-    const kind = entry.pending ? 'In progress' : entry.image ? 'Concept' : entry.id === 'aureole' ? 'In production' : '3D study';
+    const kind = showingArt ? 'Original artwork' : entry.pending ? 'In progress' : entry.image ? 'Concept' :
+      entry.id === 'aureole' ? 'In production' : '3D study';
     const traits = [entry.movement, entry.palette, entry.agents].map((v) => optionLabels[v] ?? v);
     get('#index').textContent = [kind, entry.family, entry.artStyle, entry.tone, ...traits].filter(Boolean).join(' / ');
     get('#story').hidden = entry.pending;
@@ -1140,19 +1215,30 @@ export function boot(makeWorker: () => Worker) {
     });
     poses.hidden = !poses.childElementCount;
   }
+  function setOrder(entry: Entry) {
+    const sources = artOrder.includes(entry) ? artOrder : roster.filter(e => e.artwork);
+    order = (version !== 'live' ? sources : matches.includes(entry) ? matches : roster)
+      .filter((e) => !e.pending || e === entry);
+    get('#place').textContent = (order.indexOf(entry) + 1) + ' / ' + order.length;
+    get('.switch').hidden = current.length > 1 || order.length === 1;
+  }
   function show(entries: Entry[]) {
     stopPreview();
     const compare = entries.length > 1;
     const entry = entries[0];
     current = entries;
+    version = 'live';
     showingArt = false;
+    viewer.classList.remove('paired');
     pressed(art, false);
+    pressed(pair, false);
+    pair.textContent = 'Side by side';
+    cropArt.hidden = true;
     art.textContent = 'Original art';
-    art.hidden = !entry.artwork || compare;
-    order = (matches.includes(entry) ? matches : roster).filter((e) => !e.pending || e === entry);
+    get('#versions').hidden = !entry.artwork || compare;
+    if (entry.artwork) get<HTMLAnchorElement>('#full-art').href = entry.artwork;
     dialog.classList.toggle('comparing', compare);
-    get('#place').textContent = (order.indexOf(entry) + 1) + ' / ' + order.length;
-    get('.switch').hidden = compare || order.length === 1;
+    setOrder(entry);
     get('#title').textContent = compare ? 'Compare designs' : entry.name;
     get('#bio').textContent = entry.copy;
     get('blockquote').textContent = entry.line ? '“' + entry.line + '”' : '';
@@ -1188,7 +1274,9 @@ export function boot(makeWorker: () => Worker) {
     viewer.tabIndex = staticView ? -1 : 0;
     viewer.setAttribute('aria-label', staticView ? 'Concept art' : 'Drag or press Shift and an arrow key to turn. Home resets the view.');
     resetView();
-    if (!motion.matches && !staticView && entries.some(e => !e.image && e.states.arriving)) playAll();
+    const requested = new URLSearchParams(location.search).get('view');
+    if (requested === 'art' || requested === 'pair') changeVersion(requested);
+    if (!motion.matches && !staticView && version === 'live' && entries.some(e => !e.image && e.states.arriving)) playAll();
     if (!dialog.open) dialog.showModal();
     // The comparison label that had focus may have been removed with its panel.
     // Keep arrow keys and verdict shortcuts inside the open dialog.
@@ -1199,10 +1287,12 @@ export function boot(makeWorker: () => Worker) {
 
   // Entering the viewer adds one history entry. Paging replaces it, so Back returns
   // directly to the filtered grid, and Forward restores the last design or comparison.
-  function navigate(entries: Entry[]) {
+  function navigate(entries: Entry[], display: Version = 'live') {
     const url = new URL(location.href);
     url.hash = '';
     url.searchParams.set('id', entries.map((e) => e.id).join(','));
+    if (display === 'live') url.searchParams.delete('view');
+    else url.searchParams.set('view', display);
     if (dialog.open) history.replaceState(history.state, '', url);
     else history.pushState({ fromWorkshop: true }, '', url);
     show(entries);
@@ -1225,6 +1315,7 @@ export function boot(makeWorker: () => Worker) {
     else {
       const url = new URL(location.href);
       url.searchParams.delete('id');
+      url.searchParams.delete('view');
       url.hash = '';
       history.replaceState(null, '', url);
       restore();
@@ -1236,7 +1327,12 @@ export function boot(makeWorker: () => Worker) {
     // just removed the current card from the filtered grid.
     for (let i = 1; i <= order.length; i++) {
       const next = order[(order.indexOf(current[0]) + i * delta + order.length) % order.length];
-      if (!next.pending && matches.includes(next)) return navigate([next]);
+      if (!next.pending && matches.includes(next)) {
+        const keepPortrait = version !== 'live' && closeup !== portraits;
+        navigate([next], version);
+        if (keepPortrait) get('#closeup').click();
+        return;
+      }
     }
     closeViewer();
   }
@@ -1248,6 +1344,8 @@ export function boot(makeWorker: () => Worker) {
     setupFeedback(get('article .votes'), () => current[0], note);
     get('#include').onclick = () => toggleCompare(current[0]);
     art.onclick = toggleArt;
+    pair.onclick = () => changeVersion(version === 'pair' ? 'live' : 'pair');
+    cropArt.onclick = () => get('#closeup').click();
     get('#tour').onclick = () => {
       if (touring >= 0) setMood(mood);
       else playAll();
@@ -1260,12 +1358,14 @@ export function boot(makeWorker: () => Worker) {
     get('#closeup').onclick = () => {
       pressed(get('#far'), far = false);
       pressed(get('#closeup'), closeup = !closeup);
+      frameArt();
       pitch = closeup ? .045 : .113;
       drawSoon();
     };
     get('#far').onclick = () => {
       if (closeup) {
         pressed(get('#closeup'), closeup = false);
+        frameArt();
         pitch = .113;
       }
       pressed(get('#far'), far = !far);

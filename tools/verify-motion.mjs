@@ -22,6 +22,25 @@ try {
   const view = page.locator('#viewer canvas');
   const pressed = async selector => (await page.locator(selector).getAttribute('aria-pressed')) === 'true';
   const ready = () => page.waitForFunction(() => document.querySelector('#viewer canvas')?.width > 300);
+  const originals = page.locator('#originals button:visible');
+  await originals.first().click();
+  const source = page.locator('#viewer .source img');
+  await source.evaluate(img => img.decode());
+  const file = await source.evaluate(img => img.src);
+  assert.equal(await page.locator('#full-art').evaluate(a => a.href), file);
+  assert(await view.isHidden());
+  await page.click('#crop-art');
+  await page.click('#pair');
+  await ready();
+  assert(await source.isVisible() && await view.isVisible());
+  assert(await pressed('#closeup'));
+  await page.keyboard.press('ArrowRight');
+  await source.evaluate(img => img.decode());
+  assert.notEqual(await source.evaluate(img => img.src), file);
+  assert(await view.isVisible());
+  await page.keyboard.press('Escape');
+  await page.locator('dialog').waitFor({ state: 'hidden' });
+  console.log('✓ Original opens first, links to its source and stays alongside the moving model');
   const snapshot = () => view.evaluate(c => {
     const thumb = document.createElement('canvas');
     thumb.width = thumb.height = 100;
