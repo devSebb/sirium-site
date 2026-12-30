@@ -1,0 +1,22 @@
+{
+  "id": "datum-offgrid",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 16,
+  "family": "Datum",
+  "artStyle": "Illustration",
+  "redo": "lucius3",
+  "image": "datum-offgrid.webp",
+  "name": "Off Grid",
+  "idea": "He smiles as he nudges a slipping layer of his rolled cuff back into line.",
+  "states": {
+    "arriving": "The brass ring stacks color from his soles up to the last silver curl.",
+    "idle": "He settles onto one hip and nudges a stray cuff slice flush with his thumb.",
+    "listening": "He turns head and shoulders toward you, one thumb hooked in his coat pocket.",
+    "thinking": "He squints down the edges of three hem slices fanned out like paint samples.",
+    "speaking": "A gold glint runs along his lapel with each phrase as his chin lifts.",
+    "needs-you": "He holds out his sleeve with one amber layer still out of place and waits.",
+    "approved": "He taps the layer flush. A line of mint runs up the sleeve once.",
+    "unbound": "He steps away and the empty brass ring lies dark on the stone."
+  }
+}

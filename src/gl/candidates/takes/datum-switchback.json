@@ -1,0 +1,22 @@
+{
+  "id": "datum-switchback",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 13,
+  "family": "Datum",
+  "artStyle": "Anime",
+  "redo": "lucius3",
+  "image": "datum-switchback.webp",
+  "name": "Switchback",
+  "idea": "He steps down from a slice of his own coat and looks back to see if you’re coming.",
+  "states": {
+    "arriving": "His back foot leaves the light step as his front heel settles inside the ring.",
+    "idle": "He rests on one hip while the two coat tails drift together.",
+    "listening": "He turns his head and shoulders toward you, one heel still raised.",
+    "thinking": "He traces a bend with his thumb as the lowest slice slides sideways.",
+    "speaking": "Each phrase sends a gold ripple from his collar down the split seam.",
+    "needs-you": "He slides one amber step out toward you and waits with his heel lifted.",
+    "approved": "He steps down. A mint ripple runs across the tread as it settles into the floor.",
+    "unbound": "He walks away up one light step, leaving the brass ring dark."
+  }
+}

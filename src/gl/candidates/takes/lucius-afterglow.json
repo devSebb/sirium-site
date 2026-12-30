@@ -1,0 +1,22 @@
+{
+  "id": "lucius-afterglow",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 5,
+  "family": "Lucius",
+  "artStyle": "Anime",
+  "redo": "lucius",
+  "image": "lucius-afterglow.webp",
+  "name": "Afterglow",
+  "idea": "Steam from his little gold cup draws a slow orbit around the shoulders of his glass suit.",
+  "states": {
+    "arriving": "A cyan contour rises from the projector and he settles his cup into both hands.",
+    "idle": "His weight rests on one leg as steam circles his shoulders and slips away.",
+    "listening": "He turns his head and shoulders toward you, lowering the cup to his waist.",
+    "thinking": "He tilts the cup a fraction and follows the narrowing orbit with his eyes.",
+    "speaking": "His lips shape each syllable and the steam lifts at the end of each phrase.",
+    "needs-you": "He holds the cup to one side. Its steam draws a single amber loop and stops.",
+    "approved": "The loop slips back over the cup and closes in mint as he nods.",
+    "unbound": "He sinks into the projector, leaving only its unlit gold rim."
+  }
+}

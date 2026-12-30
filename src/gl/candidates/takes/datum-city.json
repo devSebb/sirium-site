@@ -1,0 +1,22 @@
+{
+  "id": "datum-city",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 7,
+  "family": "Datum",
+  "artStyle": "Cinematic",
+  "redo": "lucius3",
+  "image": "datum-city.webp",
+  "name": "Homecoming",
+  "idea": "She slides a layer out of her coat and a miniature of the hall rises from it.",
+  "states": {
+    "arriving": "Light stacks from the brass arc upward, lifting a tiny rotunda to her palm.",
+    "idle": "She settles onto one hip, pocketing a hand as the little roof glows steadily.",
+    "listening": "She turns her head and shoulders toward you and lowers the house a little.",
+    "thinking": "She tips her chin down as the roof lifts a finger’s width above its arches.",
+    "speaking": "A row of tiny arches opens across the model in time with each phrase.",
+    "needs-you": "She holds the amber doorway away from her body on an open palm and waits.",
+    "approved": "The doorway flashes mint once and seats itself in the arcade as she nods.",
+    "unbound": "She steps away, leaving the open brass ring and a dim model at its edge."
+  }
+}

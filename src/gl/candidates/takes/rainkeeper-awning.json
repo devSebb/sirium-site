@@ -1,0 +1,22 @@
+{
+  "id": "rainkeeper-awning",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 21,
+  "family": "Rainkeeper",
+  "artStyle": "Illustration",
+  "redo": "rainkeeper",
+  "image": "rainkeeper-awning.webp",
+  "name": "Awning",
+  "idea": "He tips his umbrella your way and a dry path opens from his shoes to yours.",
+  "states": {
+    "arriving": "A clear heel steps out of the shower and the umbrella swings open overhead.",
+    "idle": "One heel rests lightly raised as drops gather and slip off the low rib.",
+    "listening": "He turns his head and shoulders toward you and lifts the near rim clear.",
+    "thinking": "A bead runs uphill along each rib in turn while his stride pauses.",
+    "speaking": "The canopy dips with each phrase and sheds a drop on the last syllable.",
+    "needs-you": "He angles the umbrella toward you and a drop of amber stops at the rim.",
+    "approved": "One mint ripple crosses the canopy and drains from the tip.",
+    "unbound": "He walks away under the arch and the rain closes over his path."
+  }
+}

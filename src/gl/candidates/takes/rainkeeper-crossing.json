@@ -1,0 +1,22 @@
+{
+  "id": "rainkeeper-crossing",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 18,
+  "family": "Rainkeeper",
+  "artStyle": "Illustration",
+  "redo": "rainkeeper",
+  "image": "rainkeeper-crossing.webp",
+  "name": "Dry Stride",
+  "idea": "He takes one extravagant step over a puddle to keep both loafers dry.",
+  "states": {
+    "arriving": "His leading toe clears the puddle as the shower catches up with his coat.",
+    "idle": "He rests on one hip, hands in pockets, while rain slips past his elbows.",
+    "listening": "He turns his head and shoulders toward you and settles his raised heel.",
+    "thinking": "He rocks back on his heels as drops climb the crease of each trouser leg.",
+    "speaking": "His chin lifts with each phrase and the rain skips a beat at each pause.",
+    "needs-you": "He holds one amber drop at arm’s length on an open palm and waits.",
+    "approved": "The drop falls and sends a single mint ripple around his loafers.",
+    "unbound": "He walks away and the rain closes over his last footprint."
+  }
+}

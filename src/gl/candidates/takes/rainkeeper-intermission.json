@@ -1,0 +1,22 @@
+{
+  "id": "rainkeeper-intermission",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 9,
+  "family": "Rainkeeper",
+  "artStyle": "Cinematic",
+  "redo": "rainkeeper",
+  "image": "rainkeeper-intermission.webp",
+  "name": "Intermission",
+  "idea": "His umbrella bends a shower of gold around the dry outline of a man in mid-stride.",
+  "states": {
+    "arriving": "He steps through the shower as the canopy unfurls from the tip of its shaft.",
+    "idle": "He rests one hand in a coat pocket while drops gather along the scallops.",
+    "listening": "He tips the canopy back and turns his head and shoulders toward you.",
+    "thinking": "He rolls the shaft between his fingers and rain climbs one rib at a time.",
+    "speaking": "His free hand traces each phrase as a glint travels along the rim.",
+    "needs-you": "He tilts the canopy toward you. A single amber drop hangs from the nearest rib.",
+    "approved": "He nods as the drop flashes mint once and slips through his fingers.",
+    "unbound": "He walks away under the closing canopy until only the shower remains."
+  }
+}

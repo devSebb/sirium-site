@@ -1,0 +1,22 @@
+{
+  "id": "lucius-morning",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 2,
+  "family": "Lucius",
+  "artStyle": "Hologram",
+  "redo": "lucius",
+  "image": "lucius-morning.webp",
+  "name": "Morning",
+  "idea": "His quiff dips like the crest of a wave as he lays a hand over his heart.",
+  "states": {
+    "arriving": "Gold rises from the disc to his quiff as he steps across and dips, hand to heart.",
+    "idle": "He rests both hands behind his back and lets his weight settle on one heel.",
+    "listening": "Head and shoulders turn toward you, one brow lifting as he leans closer.",
+    "thinking": "He looks down and smooths the fold of one rolled sleeve with his thumb.",
+    "speaking": "His smile opens on syllables and his palm lifts gently at each new phrase.",
+    "needs-you": "He holds an amber decision card out to one side on an open palm and waits.",
+    "approved": "He brings the card back to his heart. One mint outline closes around it as he bows.",
+    "unbound": "He steps back into the disc and disappears, leaving only the quiet projector."
+  }
+}

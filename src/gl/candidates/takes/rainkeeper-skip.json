@@ -1,0 +1,22 @@
+{
+  "id": "rainkeeper-skip",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 6,
+  "family": "Rainkeeper",
+  "artStyle": "Anime",
+  "redo": "rainkeeper",
+  "image": "rainkeeper-skip.webp",
+  "name": "Skip",
+  "idea": "He leans down to cheer on a paper boat, the rain parting around his coat.",
+  "states": {
+    "arriving": "A paper boat parts the rain. He follows just behind it with one heel raised.",
+    "idle": "Hands on knees, he follows the boat with a slow tilt of his chin.",
+    "listening": "He turns his head and shoulders toward you, one hand still on his knee.",
+    "thinking": "He straightens halfway as a ring draws back into a single drop.",
+    "speaking": "His chin lifts on each phrase and a ripple slips from the stern.",
+    "needs-you": "He holds an amber paper boat out on one palm and waits.",
+    "approved": "The keel flashes mint once as he nods and lets the boat glide free.",
+    "unbound": "He walks away after the boat and the rain closes behind his coat."
+  }
+}

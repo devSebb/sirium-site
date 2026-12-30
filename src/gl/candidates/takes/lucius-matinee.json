@@ -1,0 +1,22 @@
+{
+  "id": "lucius-matinee",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 8,
+  "family": "Lucius",
+  "artStyle": "Cinematic",
+  "redo": "lucius",
+  "image": "lucius-matinee.webp",
+  "name": "Matinee",
+  "idea": "With a flick of his thumb, he gathers five agents’ reports into one card.",
+  "states": {
+    "arriving": "Gold rises from the brass disc as he steps forward and fans five cards.",
+    "idle": "His weight settles on one hip, thumb resting on the half-closed fan.",
+    "listening": "He turns head and shoulders toward you, lowering the cards to his thigh.",
+    "thinking": "His thumb slides one card across the fan as he tips his chin down.",
+    "speaking": "He opens the fan another notch to emphasise a word, then lets it close.",
+    "needs-you": "He holds one amber decision card out to the side and waits.",
+    "approved": "The card flashes mint once and slips flush into the stack.",
+    "unbound": "He and the cards sink out of sight, leaving the brass disc dark."
+  }
+}

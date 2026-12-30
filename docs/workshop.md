@@ -19,11 +19,17 @@ The owner reviewed all 49 earlier studies and disliked most. Only Fold (`fold`),
 
 Treat the local brief and research as earlier background. Their push toward friendly cartoon characters predates this verdict. The five references suggest questions for the next batch. Can one change of silhouette explain a state as clearly as Fold? Can layers of light, a mask or negative space suggest a person at a distance? These are hypotheses to test. Treat these as questions about the earlier round.
 
-## Direction after the owner's interview
+## Direction after the owner's review
 
-The first read across the hall should be an **adult, human-scale silhouette**. Attention comes from a head or body turning without facial features. Avoid toy proportions, cartoon gloves, visor eyes, realistic faces and period service costumes. A cut of light can carry the weight of a shoulder. A broad body tapering to one long support can imply a standing adult in an otherwise nonhuman design.
+The owner rejected **all 36** concepts in Forms of attention as creepy and unpleasant to see every day. The batch was removed after commit `a2c4b23`. Preserve its No votes in the local file and never recycle the IDs. The owner kept the original five references and Aureole. They asked for a new exploration based specifically on three of those references.
 
-The owner wants the full range of motion, colour and agent relationships explored. Cross four kinds of movement (deliberate host, impossible physics, precise mechanism, organic flow) with three palettes (restrained gold, cool counterlight, bold colour) and three relationships (separate, conducted, assembled). Give each of the 36 combinations its own premise. Keep champagne as the identifying light, amber for a decision and mint #7DF5C4 for approval. These are questions for a first pass. A vote for a design alone cannot tell us which of its three variables earned the vote.
+The test is whether you would be glad to have this colleague in the room on an ordinary morning. Keep an adult silhouette and let the head and shoulders turn toward the visitor. The interview favoured a faceless turn. This round also tests drawn expressions, given the request for animation and believable stylisation. The owner has not picked a face treatment. Avoid toy proportions, visors, stiff ceremonial poses, literal butler costumes and almost-real faces. Keep champagne as the identifying light, amber for a decision and mint #7DF5C4 for approval.
+
+- **Datum** wears a long wrap coat made of level sections of light. Try letting the sections become useful, such as a seat or a small model of the building.
+- **Lucius** has swept hair, projected gold contours and a host's timing. Pause over an ordinary task to acknowledge a visitor. Try one clean gesture before adding another.
+- **Rainkeeper** is the dry space inside falling light. Check that the rain describes the character. Some variants deliberately test how much of a person can become visible before that idea is lost.
+
+Think about the moment after the greeting. A book stays open, a chair holds still, a cup cools. Give the owner room to work. A dramatic arrival needs a much quieter idle pose.
 
 ### What the earlier rounds taught us
 
@@ -44,7 +50,7 @@ In the workshop's distance view the folded letter and single question stroke sep
 
 ## Review loop
 
-The first concept batch is [Forms of attention](http://192.168.68.134:5210/companions.html?batch=Forms%20of%20attention). Pick any two of movement, palette and agent role to compare the remaining choices. The address keeps these filters for sharing. The family filter narrows the selection further. A separate Steward works alone, a conductor directs the room lights and an assembled Steward forms from those lights. **Space** highlights the next written gesture on a concept card. The artwork shows one pose.
+[Good company](http://192.168.68.134:5210/companions.html?batch=Good%20company) has seven variants each of Datum, Lucius and Rainkeeper. Filter by family or art style and share the resulting URL. Open a card and use **Compare with** to put the original 3D reference next to the new illustration. Select either name to return to a single card. **Space** highlights the next written gesture on a concept. The illustrations show one pose in an imagined hall. Only 3D studies can be tested under the real hall lighting. The [art prompts](../workshop/good-company-prompts.json) are keyed by ID.
 
 Stop after presenting concepts. Only Love and Maybe qualify for 3D studies. Check each selected study in the real hall by day and night, through travel, arrival and all seven states. Take two or three owner favourites to the final round and inspect frame sequences for every transition. Keep independent critiques separate from owner votes.
 
@@ -72,7 +78,7 @@ Use a stable ID of up to 80 lowercase letters, digits or hyphens, starting with 
 
 Use an SVG silhouette, PNG, JPEG or WebP. Images stay outside `public/`. Concepts can be compared, rated and annotated immediately. The 3D controls and hall link appear when a model replaces the image.
 
-Optional `movement`, `palette`, `agents` and `family` strings supply the filters. Add a `states` object with one line each for `arriving`, `idle`, `listening`, `thinking`, `speaking`, `needs-you`, `approved` and `unbound` (Away). See [Penumbra](../src/gl/candidates/takes/penumbra.json) for a complete take. Keep a stable numeric `order` for matching cards to a sheet. Concept batches use a square grid of up to 36 images per PNG.
+Optional `family`, `artStyle`, `movement`, `palette` and `agents` strings supply the filters. Add a `states` object with one line each for `arriving`, `idle`, `listening`, `thinking`, `speaking`, `needs-you`, `approved` and `unbound` (Away). See [Survey](../src/gl/candidates/takes/datum-survey.json) for a complete take. Keep a stable numeric `order` for matching cards to a sheet. Concept batches use up to 36 images per PNG. Interleave the families in a repeating order for one column per family.
 
 ## Add a model
 
@@ -115,7 +121,7 @@ export BASE=http://127.0.0.1:5210
 mkdir -p .vite
 node tools/shoot-hall.mjs .vite/hall.png lucius3
 node tools/contact-sheet.mjs .vite/references.png reference
-node tools/contact-sheet.mjs .vite/forms-of-attention.png "Forms of attention"
+node tools/contact-sheet.mjs .vite/good-company.png "Good company"
 node tools/shoot.mjs .vite/day.png "sheet=fold"
 node tools/shoot.mjs .vite/night.png "sheet=fold&night=1"
 node tools/shoot.mjs .vite/gesture.png "sheet=fold&at=0.35"

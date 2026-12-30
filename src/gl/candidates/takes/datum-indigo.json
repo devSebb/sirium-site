@@ -1,0 +1,22 @@
+{
+  "id": "datum-indigo",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 10,
+  "family": "Datum",
+  "artStyle": "Minimal",
+  "redo": "lucius3",
+  "image": "datum-indigo.webp",
+  "name": "Indigo",
+  "idea": "As she leans in to listen, the layers of her coat fan out behind her.",
+  "states": {
+    "arriving": "Six sunlit sections rise from the brass ring and settle into a wrap coat.",
+    "idle": "Her weight rests on one heel as the lowest slice drifts with her breath.",
+    "listening": "She turns her shoulders and head toward you, cups her ear and closes her eye.",
+    "thinking": "A finger rests under her chin as the coat slices fan out behind her.",
+    "speaking": "The layered hem opens a little wider on each syllable, then falls back.",
+    "needs-you": "She holds an open amber ring above one outstretched palm and waits.",
+    "approved": "She bows once as the ring closes, turns mint and slips down to her feet.",
+    "unbound": "She steps away and fades, leaving the brass floor ring unlit."
+  }
+}

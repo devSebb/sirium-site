@@ -1,0 +1,22 @@
+{
+  "id": "rainkeeper-sunshower",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 15,
+  "family": "Rainkeeper",
+  "artStyle": "Anime",
+  "redo": "rainkeeper",
+  "image": "rainkeeper-sunshower.webp",
+  "name": "Sunshower",
+  "idea": "She catches one drop on a fingertip while the rest of the gold shower falls around her.",
+  "states": {
+    "arriving": "The hoop lights and she steps through the opening as the first drops land.",
+    "idle": "She settles onto one hip, thumb hooked in her pocket as the drops drift past.",
+    "listening": "She turns her head and shoulders toward you and tucks a curl behind one ear.",
+    "thinking": "She rolls her wrist inward and a narrow stream of rain climbs back to the hoop.",
+    "speaking": "Her fingertip dips with each phrase, releasing a drop on the last syllable.",
+    "needs-you": "She extends one finger away from her side and waits with an amber drop above it.",
+    "approved": "The drop lands in the floor ring and sends one mint ripple around her shoes.",
+    "unbound": "She walks away through the far curtain and the empty hoop fades."
+  }
+}

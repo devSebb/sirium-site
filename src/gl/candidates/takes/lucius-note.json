@@ -1,0 +1,22 @@
+{
+  "id": "lucius-note",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 11,
+  "family": "Lucius",
+  "artStyle": "Illustration",
+  "redo": "lucius",
+  "image": "lucius-note.webp",
+  "name": "Folded Note",
+  "idea": "A crease in her cuff opens into a gold paper crane as she bows.",
+  "states": {
+    "arriving": "Gold lines rise from the projector and she bows as the crane takes flight.",
+    "idle": "She rests one hand on the opposite cuff, the crane folded flat beneath her thumb.",
+    "listening": "She turns her head and shoulders toward you, lifting one brow.",
+    "thinking": "She traces a diagonal fold across her cuff with one fingertip.",
+    "speaking": "The crane lifts a wing on each stressed syllable and settles between phrases.",
+    "needs-you": "She holds out an amber slip of paper and pauses halfway through the first fold.",
+    "approved": "The slip folds into a mint crane that dips its beak once and turns gold.",
+    "unbound": "She recedes into the projector, leaving only its unlit brass rim."
+  }
+}

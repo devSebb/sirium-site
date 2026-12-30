@@ -1,0 +1,22 @@
+{
+  "id": "rainkeeper-passage",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 3,
+  "family": "Rainkeeper",
+  "artStyle": "Minimal",
+  "redo": "rainkeeper",
+  "image": "rainkeeper-passage.webp",
+  "name": "Passage",
+  "idea": "He holds a fold of golden rain aside so you can walk through dry.",
+  "states": {
+    "arriving": "The rain parts around a leading loafer, then clears up to his swept hair.",
+    "idle": "He settles onto one hip, thumb in pocket, keeping the fold open.",
+    "listening": "He turns to you and lets the fold of rain slip from his hand to his fingertips.",
+    "thinking": "A narrow pleat of rain runs upward beside his turned collar.",
+    "speaking": "His wrist tips with each phrase, sending a ripple down the fold.",
+    "needs-you": "He holds one amber drop on an open palm well away from his coat and waits.",
+    "approved": "The drop flashes mint once and falls neatly into the rain.",
+    "unbound": "He steps away through the fold. Straight rain fills the space behind him."
+  }
+}

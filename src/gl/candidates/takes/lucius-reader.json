@@ -1,0 +1,22 @@
+{
+  "id": "lucius-reader",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 14,
+  "family": "Lucius",
+  "artStyle": "Animated film",
+  "redo": "lucius",
+  "image": "lucius-reader.webp",
+  "name": "Reader",
+  "idea": "He glances over his glasses, leaving a page hanging in midair until you catch up.",
+  "states": {
+    "arriving": "Gold lines rise from the brass lens as he opens the book with a thumb.",
+    "idle": "One hand in his pocket, he follows a line with his fingertip.",
+    "listening": "He turns head and shoulders toward you, a page suspended halfway over.",
+    "thinking": "He tilts his glasses up and runs a finger back to the start of the paragraph.",
+    "speaking": "His lips shape each syllable as his finger dips at the end of a phrase.",
+    "needs-you": "He holds an amber decision slip out to one side and waits.",
+    "approved": "The slip flashes mint once and slides between the pages. He nods.",
+    "unbound": "He closes the book and withdraws into the lens, leaving the brass dark."
+  }
+}

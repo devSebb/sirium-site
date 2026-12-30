@@ -1,0 +1,22 @@
+{
+  "id": "lucius-edition",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 17,
+  "family": "Lucius",
+  "artStyle": "Animated film",
+  "redo": "lucius",
+  "image": "lucius-edition.webp",
+  "name": "Edition",
+  "idea": "His calling card lifts off his palm when he has a question.",
+  "states": {
+    "arriving": "Gold contours rise from the disc and finish in a sweep through his quiff.",
+    "idle": "He rests one hand behind his back and lets the card settle against his cuff.",
+    "listening": "His head and shoulders turn toward you as one brow rises above the gold rim.",
+    "thinking": "He nudges his spectacles up the bridge of his nose with one knuckle.",
+    "speaking": "His wrist turns with each phrase and the card tips on stressed syllables.",
+    "needs-you": "He holds the amber decision card out on an open palm and waits.",
+    "approved": "A mint line traces the card once and it slips into his waistcoat pocket.",
+    "unbound": "The card lands on the brass disc and he folds down behind it."
+  }
+}

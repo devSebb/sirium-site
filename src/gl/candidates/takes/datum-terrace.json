@@ -1,0 +1,22 @@
+{
+  "id": "datum-terrace",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 4,
+  "family": "Datum",
+  "artStyle": "Animated film",
+  "redo": "lucius3",
+  "image": "datum-terrace.webp",
+  "name": "Terrace",
+  "idea": "After a long day she pulls a floating bench from three slices of her coat.",
+  "states": {
+    "arriving": "She sweeps her coat back and sits as three slices glide out beneath her.",
+    "idle": "Her forearm rests across one knee, the back heel rocking slowly on its toe.",
+    "listening": "She turns her shoulders and head toward you, leaning closer with a small grin.",
+    "thinking": "She cups her chin with one hand and traces the seat edge with the other.",
+    "speaking": "Her wrist lifts on each phrase and the three rims brighten on stressed syllables.",
+    "needs-you": "She holds an open amber ring at arm’s length beyond her knee and waits.",
+    "approved": "She nods once as the ring closes and a single mint ripple crosses the seat.",
+    "unbound": "She rises, draws the seat into her coat and fades away, leaving the floor ring."
+  }
+}

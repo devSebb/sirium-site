@@ -1,0 +1,22 @@
+{
+  "id": "lucius-cadence",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 20,
+  "family": "Lucius",
+  "artStyle": "Hologram",
+  "redo": "lucius",
+  "image": "lucius-cadence.webp",
+  "name": "Cadence",
+  "idea": "Five gold lights follow the curve of his palm as he steps into a half bow.",
+  "states": {
+    "arriving": "Gold lines rise from the disc as he steps forward and bows beneath five lights.",
+    "idle": "He settles onto both heels, the five lights resting just above his cuff.",
+    "listening": "He turns his head and shoulders toward you and lowers his open palm.",
+    "thinking": "He tips his wrist and watches the five lights trade places in pairs.",
+    "speaking": "His fingers lift a light on each stressed syllable, settling at each phrase end.",
+    "needs-you": "He lifts one amber light out of the arc and holds it toward you.",
+    "approved": "The light rejoins the others. The five dip in a single mint wave as he nods.",
+    "unbound": "He steps away into the disc, leaving only its unlit rim."
+  }
+}

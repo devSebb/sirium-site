@@ -1,0 +1,22 @@
+{
+  "id": "rainkeeper-understory",
+  "date": "2026-12-29",
+  "batch": "Good company",
+  "order": 12,
+  "family": "Rainkeeper",
+  "artStyle": "Minimal",
+  "redo": "rainkeeper",
+  "image": "rainkeeper-understory.webp",
+  "name": "Understory",
+  "idea": "Through a moving gap in the rain you can see the garden all the way through her coat.",
+  "states": {
+    "arriving": "The rain parts around a leading shoe, then lifts over a wave of hair.",
+    "idle": "Weight rests on one leg as a thin stream slips off the coat hem.",
+    "listening": "The gap turns toward you. Rain traces the curve of a lifted shoulder.",
+    "thinking": "The palm tilts as three drops climb back up from the fingertips.",
+    "speaking": "A bead falls from the cuff on each stressed syllable.",
+    "needs-you": "They hold one amber drop at arm’s length and wait with palm up.",
+    "approved": "The drop lands in the palm and sends out one mint ripple.",
+    "unbound": "They step away through the shower and rain closes over the last heel."
+  }
+}
