@@ -499,6 +499,13 @@ export function boot(makeWorker: () => Worker) {
 
   const search = get<HTMLInputElement>('#search');
   const group = get<HTMLSelectElement>('#group');
+  const directions = (['movement', 'palette', 'agents', 'family'] as const).map((key) => ({
+    key, menu: get<HTMLSelectElement>('#' + key),
+  }));
+  const optionLabels: Record<string, string> = {
+    Host: 'Human gestures', Impossible: 'Impossible motion', Precision: 'Mechanical precision',
+    Organic: 'Organic flow', Separate: 'Works alone', Conduct: 'Directs lights', Assemble: 'Made of lights',
+  };
   const status = get<HTMLSelectElement>('#status');
   const hide = get<HTMLInputElement>('#hide');
   const row = get('#row');
@@ -583,7 +590,9 @@ export function boot(makeWorker: () => Worker) {
     const pic = node.querySelector<HTMLElement>('.picture')!;
     still(pic, entry);
     node.querySelector('.name')!.textContent = entry.name;
-    node.querySelector('.meta')!.textContent = entry.image ? 'Concept' : entry.id === 'aureole'
+    if (entry.image && entry.order) pic.dataset.number = String(entry.order).padStart(2, '0');
+    const attributes = [entry.movement, entry.palette, entry.agents].filter(Boolean).join(' · ');
+    node.querySelector('.meta')!.textContent = entry.image ? attributes || 'Concept' : entry.id === 'aureole'
       ? 'Current Steward' : entry.tone || entry.family || '3D study';
     if (entry.image || entry.id === 'aureole') node.querySelector('.summary')!.textContent = entry.idea;
     const add = node.querySelector<HTMLButtonElement>('.add')!;
@@ -626,6 +635,10 @@ export function boot(makeWorker: () => Worker) {
     unwatchRow();
     row.replaceChildren();
     if (get('#strip').hidden) return;
+    const concepts = matches.every((entry) => entry.image);
+    get('#strip .caption').textContent = concepts ? 'Silhouettes' : 'At one scale';
+    for (const toggle of document.querySelectorAll<HTMLElement>('[data-night]')) toggle.hidden = concepts;
+    row.classList.toggle('concepts', concepts);
     row.scrollLeft = 0;
     for (const entry of matches) {
       const slot = button(entry.name, () => navigate([entry]));
@@ -641,7 +654,8 @@ export function boot(makeWorker: () => Worker) {
     stopPreview();
     const term = search.value.trim().toLowerCase();
     const scope = roster.filter((e) => (!group.value || batchKey(e) === group.value)
-      && [e.name, e.id, e.family, e.tone, e.idea].join(' ').toLowerCase().includes(term));
+      && directions.every(({ key, menu }) => !menu.value || menu.value === e[key])
+      && [e.name, e.id, e.family, e.tone, e.idea, e.movement, e.palette, e.agents].join(' ').toLowerCase().includes(term));
     const ready = scope.filter((e) => !e.pending);
     const count = ready.filter((e) => feedback.get(e.id).verdict).length;
     const progress = get<HTMLProgressElement>('progress');
@@ -652,7 +666,7 @@ export function boot(makeWorker: () => Worker) {
       const value = feedback.get(e.id).verdict ?? 'unrated';
       return (!hide.checked || value !== 'no') && (!status.value || status.value === value);
     });
-    get('#results').hidden = !(term || group.value || status.value || hide.checked);
+    get('#results').hidden = !(term || group.value || status.value || hide.checked || directions.some(({ menu }) => menu.value));
     get('#count').textContent = matches.length ? matches.length + ' of ' + roster.length + ' designs' : 'No matching designs';
     const visible = new Set(matches);
     const counts = new Map<string, number>();
@@ -671,12 +685,39 @@ export function boot(makeWorker: () => Worker) {
 
   function workshop() {
     buildGroups();
+    const requested = roster.find((e) => e.batch === query.get('batch') || batchKey(e) === query.get('batch'));
+    if (requested) group.value = batchKey(requested);
+    function buildMenus() {
+      const batch = roster.filter((e) => !group.value || group.value === batchKey(e));
+      for (const { key, menu } of directions) {
+        const values = new Set(batch.map((e) => e[key]).filter(Boolean));
+        const previous = menu.value;
+        menu.options.length = 1;
+        for (const value of values) menu.add(new Option(optionLabels[value] ?? value, value));
+        menu.hidden = values.size < 2;
+        if (!menu.hidden && values.has(previous)) menu.value = previous;
+      }
+      get('#directions').hidden = directions.every(({ menu }) => menu.hidden);
+    }
+    buildMenus();
+    for (const { key, menu } of directions) {
+      const value = query.get(key);
+      if (value && !menu.hidden && Array.from(menu.options).some((option) => option.value === value)) menu.value = value;
+    }
     const applyFilters = () => {
+      const url = new URL(location.href);
+      for (const { key, menu } of [{ key: 'batch', menu: group }, ...directions]) {
+        if (menu.value) url.searchParams.set(key, menu.value);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(history.state, '', url);
       filter();
       const catalog = get('#catalog');
       if (catalog.getBoundingClientRect().top < 0) catalog.scrollIntoView({ block: 'start' });
     };
-    search.oninput = group.onchange = applyFilters;
+    search.oninput = filter;
+    group.onchange = () => { buildMenus(); applyFilters(); };
+    for (const { menu } of directions) menu.onchange = applyFilters;
     status.onchange = () => {
       if (status.value === 'no') hide.checked = false;
       applyFilters();
@@ -687,6 +728,8 @@ export function boot(makeWorker: () => Worker) {
     };
     get('#clear').onclick = () => {
       search.value = group.value = status.value = '';
+      for (const { menu } of directions) menu.value = '';
+      buildMenus();
       hide.checked = false;
       applyFilters();
     };
@@ -961,14 +1004,32 @@ export function boot(makeWorker: () => Worker) {
     get('#controls').hidden = current.every((e) => e.pending || e.image);
     const entry = current[0];
     const kind = entry.pending ? 'In progress' : entry.image ? 'Concept' : entry.id === 'aureole' ? 'In production' : '3D study';
-    get('#index').textContent = [kind, entry.family, entry.tone].filter(Boolean).join(' / ');
+    const traits = [entry.movement, entry.palette, entry.agents].map((v) => optionLabels[v] ?? v);
+    get('#index').textContent = [kind, entry.family, entry.tone, ...traits].filter(Boolean).join(' / ');
     get('#story').hidden = entry.pending;
-    get('.keys .cycle').hidden = !!entry.image || entry.pending;
+    get('.keys .cycle').hidden = entry.pending || (!!entry.image && !get('#poses').childElementCount);
     get('#try').hidden = !!entry.image || entry.pending;
     get('#idea').textContent = entry.pending ? 'This study is still in progress.' : entry.idea;
   }
 
   let order: Entry[] = [];
+  function showPoses(entry: Entry) {
+    const poses = get('#poses');
+    poses.replaceChildren();
+    const names = ['Arriving', 'Idle', 'Listening', 'Thinking', 'Speaking', 'Needs you', 'Approved', 'Away'];
+    (['arriving', ...MOODS] as const).forEach((key, i) => {
+      const line = entry.states[key];
+      if (!line) return;
+      const pair = document.createElement('div');
+      const label = document.createElement('dt');
+      const description = document.createElement('dd');
+      label.textContent = names[i];
+      description.textContent = line;
+      pair.append(label, description);
+      poses.append(pair);
+    });
+    poses.hidden = !poses.childElementCount;
+  }
   function show(entries: Entry[]) {
     stopPreview();
     const compare = entries.length > 1;
@@ -981,7 +1042,8 @@ export function boot(makeWorker: () => Worker) {
     get('#title').textContent = compare ? 'Compare designs' : entry.name;
     get('#bio').textContent = entry.copy;
     get('blockquote').textContent = entry.line ? '“' + entry.line + '”' : '';
-    get('dl').hidden = !entry.fits && !entry.build;
+    showPoses(entry);
+    get('#rationale').hidden = !entry.fits && !entry.build;
     get('#fits').previousElementSibling!.toggleAttribute('hidden', !entry.fits);
     get('#build').previousElementSibling!.toggleAttribute('hidden', !entry.build);
     get('#fits').textContent = entry.fits;
@@ -1007,6 +1069,9 @@ export function boot(makeWorker: () => Worker) {
       return live(e, canvas);
     });
     showPending();
+    const staticView = get('#controls').hidden;
+    viewer.tabIndex = staticView ? -1 : 0;
+    viewer.setAttribute('aria-label', staticView ? 'Concept art' : 'Drag or press Shift and an arrow key to turn. Home resets the view.');
     resetView();
     if (!dialog.open) dialog.showModal();
     get('article').scrollTop = dialog.scrollTop = 0;
@@ -1101,6 +1166,12 @@ export function boot(makeWorker: () => Worker) {
       if (event.target === note || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === ' ' && !get('#controls').hidden) {
         setMood(MOODS[(MOODS.indexOf(mood) + 1) % MOODS.length]);
+      } else if (event.key === ' ' && current.length === 1 && !get('.keys .cycle').hidden) {
+        const active = get('#poses [aria-current]');
+        const next = active?.nextElementSibling ?? get('#poses').firstElementChild!;
+        active?.removeAttribute('aria-current');
+        next.setAttribute('aria-current', 'step');
+        next.scrollIntoView({ block: 'nearest' });
       } else if (current.length === 1 && ['1', '2', '3'].includes(event.key)) {
         vote(current[0], choices[Number(event.key) - 1]);
       } else if (event.key === 'Home') resetView();
@@ -1115,7 +1186,7 @@ export function boot(makeWorker: () => Worker) {
     let x = 0;
     let y = 0;
     viewer.onpointerdown = (event) => {
-      if (!event.isPrimary || event.button !== 0 || event.target instanceof HTMLButtonElement) return;
+      if (get('#controls').hidden || !event.isPrimary || event.button !== 0 || event.target instanceof HTMLButtonElement) return;
       viewer.setPointerCapture(event.pointerId);
       x = event.clientX;
       y = event.clientY;

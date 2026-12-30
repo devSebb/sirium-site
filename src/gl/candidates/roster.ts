@@ -1,7 +1,7 @@
 import { CylinderGeometry, Group, Mesh } from 'three';
 import type { Stage } from '../Stage';
 import { picker } from '../auditions/review';
-import { Moods, TONE, finish, type Candidate, type Frame, type Mood } from './kit';
+import { MOODS, Moods, TONE, finish, type Candidate, type Frame, type Mood } from './kit';
 
 // Each design loads on its own, so one file that is mid-edit cannot take the studio down.
 const files = import.meta.glob<Record<string, () => Candidate>>(['./*.ts', '!./kit.ts', '!./roster.ts']);
@@ -16,6 +16,10 @@ export interface Entry {
   batch: string;
   order: number;
   family: string;
+  movement: string;
+  palette: string;
+  agents: string;
+  states: Partial<Record<Mood | 'arriving', string>>;
   tone: string;
   idea: string;
   copy: string;
@@ -48,12 +52,20 @@ function readEntry([path, source]: [string, string]): Entry {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(text('date')) ? text('date') : '';
   const batch = id === 'aureole' ? production : text('batch');
   const frame = data.frame;
+  const states: Entry['states'] = {};
+  if (data.states && typeof data.states === 'object') {
+    for (const key of [...MOODS, 'arriving'] as const) {
+      const line = (data.states as Record<string, unknown>)[key];
+      if (typeof line === 'string' && line.trim()) states[key] = line.trim();
+    }
+  }
   const ready = /^[a-z0-9][a-z0-9-]{0,79}$/.test(id) && (!data.id || data.id === id)
     && text('name') && text('idea') && text('idea') !== 'In progress.' && date && batch
     && !data.pending && (text('image') ? image : typeof file === 'function' && text('export'));
   return {
     id, date, batch: batch || 'In progress', pending: !ready, image,
     name: text('name') || id, idea: text('idea'), family: text('family'), tone: text('tone'),
+    movement: text('movement'), palette: text('palette'), agents: text('agents'), states,
     copy: text('copy'), line: text('line'), fits: text('fits'), build: text('build'), redo: text('redo'),
     order: typeof data.order === 'number' ? data.order : 0,
     light: /^#[\da-f]{6}$/i.test(text('light')) ? text('light') : '#6f5a44',

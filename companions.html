@@ -53,6 +53,12 @@
             Line-up
           </button>
         </div>
+        <div id="directions" role="group" aria-label="Design directions" hidden>
+          <select id="movement" aria-label="Movement"><option value="">All movement</option></select>
+          <select id="palette" aria-label="Palette"><option value="">All palettes</option></select>
+          <select id="agents" aria-label="Agent lights"><option value="">All agent roles</option></select>
+          <select id="family" aria-label="Family"><option value="">All families</option></select>
+        </div>
         <div id="results" hidden>
           <span id="count" role="status"></span>
           <button id="clear">Clear filters</button>
@@ -144,7 +150,8 @@
           <div id="story">
             <p id="bio"></p>
             <blockquote></blockquote>
-            <dl>
+            <dl id="poses" aria-label="Proposed gestures"></dl>
+            <dl id="rationale">
               <dt class="caption">Why it fits</dt>
               <dd id="fits"></dd>
               <dt class="caption">How we would build it</dt>

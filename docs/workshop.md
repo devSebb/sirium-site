@@ -44,6 +44,10 @@ In the workshop's distance view the folded letter and single question stroke sep
 
 ## Review loop
 
+The first concept batch is [Forms of attention](http://192.168.68.134:5210/companions.html?batch=Forms%20of%20attention). Pick any two of movement, palette and agent role to compare the remaining choices. The address keeps these filters for sharing. The family filter narrows the selection further. A separate Steward works alone, a conductor directs the room lights and an assembled Steward forms from those lights. **Space** highlights the next written gesture on a concept card. The artwork shows one pose.
+
+Stop after presenting concepts. Only Love and Maybe qualify for 3D studies. Check each selected study in the real hall by day and night, through travel, arrival and all seven states. Take two or three owner favourites to the final round and inspect frame sequences for every transition. Keep independent critiques separate from owner votes.
+
 1. Read `workshop/verdicts.json` and the matched takes before planning a batch. Keep the owner's words separate from your interpretation. Record which idea each new design tests in its one-line description. Try a cheap silhouette when the premise is uncertain.
 2. Choose a batch, optionally filter to **Unreviewed**, and press **Start review**. The grid puts dated batches first, newest to oldest, followed by the references and production. Search matches names, IDs, family, tone and idea. The counter tracks progress within the selected batch and search.
 3. Vote on a card or in its detail view. **1** means Love, **2** Maybe, **3** No. Click a selected vote again to clear it. Add one line on what to keep or change. Enter leaves the note field. **←** and **→** move through matching designs. **Space** cycles poses. **Esc** returns to the grid. **Hide rejected** removes No votes from view.
@@ -67,6 +71,8 @@ Use a stable ID of up to 80 lowercase letters, digits or hyphens, starting with 
 ```
 
 Use an SVG silhouette, PNG, JPEG or WebP. Images stay outside `public/`. Concepts can be compared, rated and annotated immediately. The 3D controls and hall link appear when a model replaces the image.
+
+Optional `movement`, `palette`, `agents` and `family` strings supply the filters. Add a `states` object with one line each for `arriving`, `idle`, `listening`, `thinking`, `speaking`, `needs-you`, `approved` and `unbound` (Away). See [Penumbra](../src/gl/candidates/takes/penumbra.json) for a complete take. Keep a stable numeric `order` for matching cards to a sheet. Concept batches use a square grid of up to 36 images per PNG.
 
 ## Add a model
 
@@ -109,6 +115,7 @@ export BASE=http://127.0.0.1:5210
 mkdir -p .vite
 node tools/shoot-hall.mjs .vite/hall.png lucius3
 node tools/contact-sheet.mjs .vite/references.png reference
+node tools/contact-sheet.mjs .vite/forms-of-attention.png "Forms of attention"
 node tools/shoot.mjs .vite/day.png "sheet=fold"
 node tools/shoot.mjs .vite/night.png "sheet=fold&night=1"
 node tools/shoot.mjs .vite/gesture.png "sheet=fold&at=0.35"

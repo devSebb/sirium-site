@@ -18,7 +18,9 @@ try {
     const matches = roster.filter((e) => batchKey(e) === name || e.batch === name);
     const labels = new Set(matches.map(batchKey));
     if (labels.size !== 1) throw new Error('Choose one batch from ' + [...new Set(roster.map(batchKey))].join(' / '));
-    return { label: batchKey(matches[0]), entries: matches.map(({ id, name, image, pending }) => ({ id, name, image, pending })) };
+    const entries = matches.map(({ id, name, image, pending, movement, palette, agents }) =>
+      ({ id, name, image, pending, movement, palette, agents }));
+    return { label: batchKey(matches[0]), entries };
   }, batch);
 
   async function still(id, night) {
@@ -26,10 +28,20 @@ try {
     return portrait.locator('#solo').evaluate((canvas) => canvas.toDataURL());
   }
 
-  // Keep long batches below browser canvas limits. Paint one row at a time.
-  const perPage = 32;
+  // A concept has a single key image. Give it the whole cell, with no empty hall columns.
+  const conceptsOnly = entries.every((entry) => entry.image);
+  const perPage = conceptsOnly ? 36 : 32;
   for (let start = 0; start < entries.length; start += perPage) {
     const rows = entries.slice(start, start + perPage);
+    if (conceptsOnly) await sheet.evaluate(drawConcepts, { label, rows, start });
+    else await drawStudies(rows);
+    const path = start ? out.replace(/(\.png)?$/i, '-' + (1 + start / perPage) + '.png') : out;
+    const png = await sheet.locator('#solo').evaluate((canvas) => canvas.toDataURL());
+    writeFileSync(path, Buffer.from(png.split(',')[1], 'base64'));
+    console.log(label, path, rows.length, conceptsOnly ? 'concepts' : 'studies');
+  }
+
+  async function drawStudies(rows) {
     await sheet.evaluate(async ({ label, count }) => {
       await Promise.all([document.fonts.load('22px Inter'), document.fonts.load('15px Tech')]);
       const canvas = document.querySelector('#solo');
@@ -79,11 +91,52 @@ try {
         }
       }, { entry, index, frames });
     }
-    const path = start ? out.replace(/(\.png)?$/i, '-' + (1 + start / perPage) + '.png') : out;
-    const png = await sheet.locator('#solo').evaluate((canvas) => canvas.toDataURL());
-    writeFileSync(path, Buffer.from(png.split(',')[1], 'base64'));
-    console.log(label, path, rows.length, 'studies');
   }
 } finally {
   await browser.close();
+}
+
+async function drawConcepts({ label, rows, start }) {
+  await Promise.all([document.fonts.load('24px Inter'), document.fonts.load('18px Tech')]);
+  const canvas = document.querySelector('#solo');
+  const columns = Math.ceil(Math.sqrt(rows.length));
+  const width = 380;
+  const height = 304;
+  const pitch = height + 94;
+  const gap = 16;
+  canvas.width = columns * (width + gap) + gap;
+  canvas.height = 112 + Math.ceil(rows.length / columns) * pitch;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#211f1c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#eac68b';
+  ctx.font = '19px Tech';
+  ctx.fillText('SIRIUM   /   STEWARD     +     CONCEPTS', gap, 37, canvas.width - gap * 2);
+  ctx.fillStyle = '#f7f1e7';
+  ctx.font = '35px Inter';
+  ctx.fillText(label, gap, 83, canvas.width - gap * 2);
+  for (const [i, entry] of rows.entries()) {
+    const x = gap + i % columns * (width + gap);
+    const y = 112 + Math.floor(i / columns) * pitch;
+    ctx.fillStyle = '#141313';
+    ctx.fillRect(x, y, width, height);
+    const img = new Image();
+    img.src = entry.image;
+    const ready = !entry.pending && await img.decode().then(() => true, () => false);
+    if (ready) {
+      const scale = Math.min(width / img.width, height / img.height);
+      const w = img.width * scale, h = img.height * scale;
+      ctx.drawImage(img, x + (width - w) / 2, y + (height - h) / 2, w, h);
+    }
+    ctx.fillStyle = '#eac68b';
+    ctx.font = '21px Tech';
+    ctx.fillText(String(start + i + 1).padStart(2, '0'), x, y + height + 31);
+    ctx.fillStyle = '#f7f1e7';
+    ctx.font = '25px Inter';
+    ctx.fillText(entry.name, x + 42, y + height + 31, width - 42);
+    ctx.fillStyle = '#c6bcae';
+    ctx.font = '18px Tech';
+    const details = [entry.movement, entry.palette, entry.agents].filter(Boolean).join('  /  ');
+    ctx.fillText(ready ? details || entry.id : 'In progress', x + 42, y + height + 59, width - 42);
+  }
 }
