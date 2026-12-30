@@ -4,7 +4,8 @@ import { base, hall, launch, studio } from './steward-capture.mjs';
 const [out, batch, mode] = process.argv.slice(2);
 const faces = mode === '--faces';
 const bodies = mode === '--bodies';
-if (!out || !batch || (mode && !faces && !bodies)) throw new Error('Usage: node tools/contact-sheet.mjs <out.png> "<batch name or dated label>" [--faces|--bodies]');
+const live = mode === '--live';
+if (!out || !batch || (mode && !faces && !bodies && !live)) throw new Error('Usage: node tools/contact-sheet.mjs <out.png> "<batch name or dated label>" [--faces|--bodies|--live]');
 
 const browser = await launch();
 try {
@@ -20,8 +21,8 @@ try {
     const matches = roster.filter((e) => batchKey(e) === name || e.batch === name);
     const labels = new Set(matches.map(batchKey));
     if (labels.size !== 1) throw new Error('Choose one batch from ' + [...new Set(roster.map(batchKey))].join(' / '));
-    const entries = matches.map(({ id, name, image, face, body, tall, pending, family, artStyle, movement, palette, agents }) =>
-      ({ id, name, image, face, body, tall, pending, family, artStyle, movement, palette, agents }));
+    const entries = matches.map(({ id, name, image, face, body, tall, live, pending, family, artStyle, movement, palette, agents }) =>
+      ({ id, name, image, face, body, tall, live, pending, family, artStyle, movement, palette, agents }));
     return { label: batchKey(matches[0]), entries };
   }, batch);
 
@@ -31,6 +32,10 @@ try {
   }
 
   // A concept has a single key image. Give it the whole cell, with no empty hall columns.
+  if (live) for (const e of entries) {
+    if (e.pending || !e.live) throw new Error('Missing live model for ' + e.id);
+    delete e.image;
+  }
   const conceptsOnly = entries.every((entry) => entry.image);
   if (bodies) for (const e of entries) {
     if (!e.body && !e.tall) throw new Error('Missing full figure for ' + e.id);

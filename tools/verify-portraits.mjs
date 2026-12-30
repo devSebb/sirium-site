@@ -10,7 +10,7 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 250)); });
-  const batch = base + '/companions.html?batch=2026-12-29+%C2%B7+After+hours';
+  const batch = base + '/companions.html?batch=2026-12-29+%C2%B7+After+hours&bodies=0';
   await page.goto(batch);
   const cards = page.locator('.card:visible');
   await cards.first().waitFor();
@@ -18,6 +18,7 @@ try {
   assert(ids.length > 9 && ids.every(id => id.startsWith('hours-')));
   assert.equal(await page.locator('.card:visible .face').count(), ids.length);
   await cards.first().locator('.open').click();
+  await page.click('#artwork');
   const viewer = page.locator('#viewer');
   const art = viewer.locator('.face img');
   const reference = viewer.locator('.source img');
@@ -54,12 +55,13 @@ try {
   await page.click('#portraits');
   assert.equal(await cards.count(), ids.length);
   await cards.first().locator('.open').click();
+  await page.click('#artwork');
   assert(await zoomed());
   await page.click('#original');
-  assert.equal(await viewer.locator('canvas').count(), 1);
-  assert.equal(await art.count(), 1);
+  assert.equal(await viewer.locator('canvas').count(), 2);
+  assert.equal(await art.count(), 0);
   await page.waitForFunction(() => document.querySelector('#viewer canvas')?.width > 300);
-  await page.goto(batch + '&id=' + ids.slice(0, 3).join(','));
+  await page.goto(batch + '&view=art&id=' + ids.slice(0, 3).join(','));
   await page.click('#zoom-face');
   assert.equal(await viewer.locator('.face img:visible').count(), 3);
   assert(await page.locator('#with-atrium').isHidden());

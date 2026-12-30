@@ -14,14 +14,14 @@ try {
   const entries = await page.evaluate(async () => {
     const { roster } = await import('/src/gl/candidates/roster.ts');
     return roster.filter(e => e.portrait && !e.pending)
-      .map(({id, name, artwork}) => ({id, name, original: !!artwork}));
+      .map(({id, name, artwork, image}) => ({id, name, original: !!(artwork || image)}));
   });
   const sheet = await browser.newPage();
   await sheet.routeWebSocket('**/*', () => {});
   await sheet.goto(base + '/companions.html?portrait=1');
   const groups = [true, false].map(original => ({
     title: original ? 'From the original artwork' : 'Variations',
-    cols: original ? 4 : 3,
+    cols: entries.length > 36 ? 6 : original ? 4 : 3,
     rows: entries.filter(e => e.original === original),
   })).filter(g => g.rows.length);
   const gap = 18;

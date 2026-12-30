@@ -53,6 +53,8 @@ try {
   await unobstructed();
   await capture('grid');
   await cards.first().locator('.open').click();
+  await page.waitForFunction(() => document.querySelector('#viewer canvas')?.width > 300);
+  await page.click('#artwork');
   for (const id of ids) {
     assert.equal(new URL(page.url()).searchParams.get('id'),id);
     await expectSize(1024,1536);
@@ -66,13 +68,15 @@ try {
     await page.keyboard.press('ArrowRight');
   }
   console.log('✓ Six families, 30 figures, detail framing, state descriptions and full-size links');
-  await open('After+hours&bodies=1');
+  await open('After+hours');
   assert.equal(await cards.locator('.tall').count(),24);
   await capture('old-grid');
   await page.click('.body-mode:visible');
   assert.equal(await cards.locator('.tall').count(),0);
   await page.click('.body-mode:visible');
   await cards.first().locator('.open').click();
+  await page.waitForFunction(() => document.querySelector('#viewer canvas')?.width > 300);
+  await page.click('#artwork');
   for (let i=0; i<24; i++) {
     await expectSize(1024,1536);
     const id = new URL(page.url()).searchParams.get('id');
@@ -93,6 +97,8 @@ try {
   await page.waitForSelector('#viewer .source img');
   await open('After+hours&portrait=1');
   await cards.first().locator('.open').click();
+  await page.waitForFunction(() => document.querySelector('#viewer canvas')?.width > 300);
+  await page.click('#artwork');
   await page.click('#figure');
   await expectSize(1024,1536);
   await page.keyboard.press('ArrowRight');
@@ -102,21 +108,42 @@ try {
   assert.equal(await cards.locator('.tall').count(), 0);
   assert(await page.isVisible('#groups.portraits'));
   console.log('✓ All 24 full figures share the correct original, framing and verdict ID');
-  await open('Day+shift&id=' + ids.slice(0,3).join(','));
+  await open('Day+shift&view=art&id=' + ids.slice(0,3).join(','));
   await page.waitForSelector('#viewer .tall');
   assert.equal(await art.count(),3);
   await capture('comparison');
+  await open('After+hours&id=hours-daybreak');
+  await page.waitForFunction(() => document.querySelector('#viewer canvas')?.width > 300);
+  await page.click('#pair');
+  await page.waitForSelector('#viewer .source .tall img');
+  await page.waitForSelector('#poses [data-state="idle"][aria-current]', {state:'attached'});
+  await capture('full-body-pair');
+  await open('Light+shift');
+  assert.equal(await cards.count(),30);
+  for (const card of await cards.all()) {
+    await card.scrollIntoViewIfNeeded();
+    await card.locator('.picture canvas').waitFor();
+  }
+  await page.evaluate(() => scrollTo(0,0));
+  await capture('light-grid');
+  await page.click('.card[data-id="light-brocade"] .open');
+  await page.click('#original');
+  await page.waitForFunction(() => [...document.querySelectorAll('#viewer canvas')].filter(c => c.width > 300).length === 2);
+  assert.equal(new URL(page.url()).searchParams.get('id'), 'shift-loom,light-brocade');
+  await page.waitForSelector('#poses [data-state="idle"][aria-current]', {state:'attached'});
+  await capture('light-comparison');
+  console.log('✓ All 30 rendered thumbnails, full-body art pairing and live comparison to Day shift');
   await page.setViewportSize({width:390, height:844});
   await open('Day+shift&portrait=1');
   await unobstructed();
   await capture('phone-grid');
-  await open('Day+shift&id=shift-waypoint');
+  await open('Day+shift&view=art&id=shift-waypoint');
   await expectSize(1024,1536);
   await capture('phone');
   await page.click('#zoom-face');
   await capture('phone-detail');
   assert(await page.evaluate(() => document.querySelector('dialog').scrollWidth <= innerWidth));
-  await open('After+hours&bodies=1&id=hours-daybreak');
+  await open('After+hours&view=art&id=hours-daybreak');
   await expectSize(1024,1536);
   await capture('phone-old');
   assert(await page.evaluate(() => document.querySelector('dialog').scrollWidth <= innerWidth));

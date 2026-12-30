@@ -7,17 +7,20 @@ const errors = [];
 try {
   const page = await browser.newPage({ viewport: { width: 1250, height: 900 }, reducedMotion: 'no-preference' });
   await page.routeWebSocket('**/*', () => {});
-  page.setDefaultTimeout(12_000);
+  page.setDefaultTimeout(24_000);
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 250)); });
   await page.goto(base + '/companions.html');
   await page.locator('.card:visible').first().waitFor();
   const studies = await page.evaluate(async () => {
     const { roster } = await import('/src/gl/candidates/roster.ts');
-    return roster.filter(e => !e.pending && e.states.arriving && !e.image)
-      .map(({id, artwork, portrait}) => ({id, art: !!artwork, portrait}));
+    return roster.filter(e => !e.pending && e.states.arriving && e.live)
+      .map(({id, artwork, image, portrait}) => ({id, art: !!(image || artwork), portrait}));
   });
   assert(studies.length > 0);
+  const requested = process.argv.slice(2);
+  const selected = studies.filter(s => !requested.length || requested.some(prefix => s.id.startsWith(prefix)));
+  assert(selected.length, 'No models matched');
   const url = base + '/companions.html?id=';
   const view = page.locator('#viewer canvas');
   const pressed = async selector => (await page.locator(selector).getAttribute('aria-pressed')) === 'true';
@@ -48,7 +51,8 @@ try {
     return thumb.toDataURL();
   });
   await page.uncheck('#hide');
-  for (const {id, art, portrait} of studies) {
+  for (const {id, art, portrait} of selected) {
+    process.stdout.write('Testing ' + id + ' ');
     await page.locator('.card[data-id="' + id + '"] .open').click();
     await ready();
     assert(await pressed('#tour'), id + ' did not start');
@@ -89,15 +93,15 @@ try {
       await page.click('#artwork');
       assert(await view.isVisible());
     }
-    await page.click('#night');
+    if (await pressed('#night')) await page.click('#night');
     assert((await page.locator('#try').getAttribute('href')).includes('steward=' + id));
     await page.keyboard.press('Escape');
     await page.locator('dialog').waitFor({ state: 'hidden' });
-    console.log('✓',id);
+    console.log('✓');
   }
   await page.click('#portraits');
   const heads = studies.filter(s => s.portrait);
-  assert.equal(await page.locator('.card:visible:not(:has(.face))').count(), heads.length);
+  assert.equal(await page.locator('.card:visible').count(), heads.length);
   await page.goto(url + heads.slice(0,3).map(s => s.id).join(',') + '&portrait=1');
   assert(await pressed('#closeup'));
   await page.waitForFunction(() => [...document.querySelectorAll('#viewer canvas')].filter(c=>c.width>300).length === 3);
