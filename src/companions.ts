@@ -17,12 +17,14 @@ import {
   Scene,
   SRGBColorSpace,
   WebGLRenderer,
+  Vector3,
+  type Object3D,
   type Texture,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MOODS, Moods, voiceLevel, type Candidate, type Frame, type Mood } from './gl/candidates/kit';
 import { choices, verdicts, type Vote } from './verdicts';
-import { blankFrame, batchKey, roster, type Entry } from './gl/candidates/roster';
+import { blankFrame, batchKey, disposeCandidate, roster, type Entry } from './gl/candidates/roster';
 import { clamp, lerp } from './math';
 
 const get = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -38,6 +40,7 @@ interface Actor {
   frame: Frame;
   /** Where it stands on the shared floor. */
   mount: Group;
+  focus?: Object3D;
 }
 
 interface Shot {
@@ -48,7 +51,7 @@ interface Shot {
   close?: boolean;
 }
 
-async function createActor(entry: Entry): Promise<Actor> {
+export async function createActor(entry: Entry): Promise<Actor> {
   const model = await entry.create();
   model.root.traverse((child) => {
     if (child instanceof Mesh) {
@@ -60,10 +63,10 @@ async function createActor(entry: Entry): Promise<Actor> {
   const moods = new Moods();
   const mount = new Group();
   mount.add(model.root);
-  return { entry, model, moods, frame: blankFrame(moods), mount };
+  return { entry, model, moods, frame: blankFrame(moods), mount, focus: model.root.getObjectByName('portrait-focus') };
 }
 
-function studio(canvas?: OffscreenCanvas) {
+export function studio(canvas?: OffscreenCanvas) {
   // One WebGL context for everything. Each view on the page is a 2D canvas that receives a copy.
   const renderer = new WebGLRenderer({ antialias: true, ...(canvas && { canvas }) });
   renderer.toneMapping = NeutralToneMapping;
@@ -225,6 +228,7 @@ function studio(canvas?: OffscreenCanvas) {
   }
   const ratio = () => Math.min(2, Math.max(1.4, devicePixelRatio));
 
+  const target = new Vector3();
   function portrait(actor: Actor, shot: Shot, w: number, h: number, mode: 'portrait' | 'strip' = 'portrait') {
     size(w, h);
     const strip = mode === 'strip';
@@ -240,20 +244,42 @@ function studio(canvas?: OffscreenCanvas) {
     scene.background = backdrop(strip ? '#6f5a44' : actor.entry.light, shot.night, strip, close);
     const [centre, height] = strip ? [0.93, 2.3] : shot.far ? [1.05, 4.4] : close ? actor.entry.portraitFrame : actor.entry.frame;
     camera.fov = strip ? 7 : close ? 11 : 17;
-    // Reserve the whole travel path on narrow screens, even at a turning point.
-    const travelling = actor.frame.travel.x !== 0 || actor.model.root.position.x !== 0;
-    const width = close ? .435 : travelling ? 2.1 : shot.far ? 2 : 1.25;
+    const width = close ? .435 : shot.far ? 2 : 1.25;
     const span = Math.max(height + Math.max(0, shot.pitch - 0.16) * 0.9, width / camera.aspect);
     const d = span / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    const follow = close ? actor.model.root.position.x : 0;
-    const x = follow * Math.cos(shot.yaw), z = -follow * Math.sin(shot.yaw);
-    camera.position.set(x, centre + Math.sin(shot.pitch) * d, z + Math.cos(shot.pitch) * d);
-    camera.lookAt(x, centre, z);
+    // On narrow views follow only the part of the path that would clip.
+    // A seated or leaning figure can nominate the head joint as its close-up target.
+    const travel = actor.model.root.position.x;
+    const room = Math.max(0, (span * camera.aspect - width) / 2);
+    const follow = close ? travel : travel - clamp(travel, -room, room);
+    target.set(follow * Math.cos(shot.yaw), centre, -follow * Math.sin(shot.yaw));
+    if (close && actor.focus) {
+      actor.focus.getWorldPosition(target);
+      target.y += actor.focus.userData.eyeHeight ?? 0;
+    }
+    camera.position.copy(target);
+    camera.position.y += Math.sin(shot.pitch) * d;
+    camera.position.z += Math.cos(shot.pitch) * d;
+    camera.lookAt(target);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   }
 
-  return { step, run, portrait, copy, ratio };
+  // Count the actor's actual colour pass, including back faces and instancing.
+  function measure() {
+    const shadows = renderer.shadowMap.enabled;
+    const visible = plinth.visible;
+    try {
+      plinth.visible = renderer.shadowMap.enabled = false;
+      renderer.render(scene, camera);
+      const { calls, triangles } = renderer.info.render;
+      return { calls, triangles };
+    } finally {
+      plinth.visible = visible;
+      renderer.shadowMap.enabled = shadows;
+    }
+  }
+  return { step, run, portrait, copy, ratio, measure, renderer };
 }
 
 // Review captures have their own deterministic clock, independent of workshop loading and motion preferences.
@@ -356,8 +382,17 @@ function painter(surface?: OffscreenCanvas) {
   return async (job: Job) => {
     const { id, mood, shot, dt, moving, reduced, look, presence } = job;
     try {
-      if (!actors.has(id)) actors.set(id, createActor(byId.get(id)!));
-      const actor = await actors.get(id)!;
+      const pending = actors.get(id) ?? createActor(byId.get(id)!);
+      actors.delete(id);
+      actors.set(id, pending);
+      // Preserve recent comparisons. Finished thumbnails live in the 2D cache.
+      const oldest = actors.keys().next().value;
+      if (actors.size > 9 && oldest !== undefined) {
+        void actors.get(oldest)!.then(a => disposeCandidate(a.model), () => {});
+        actors.delete(oldest);
+        local.delete(oldest);
+      }
+      const actor = await pending;
       const t = actor.frame.time;
       actor.moods.set(mood, !job.still);
       if (job.still) actor.moods.snap();
@@ -529,7 +564,7 @@ export function boot(makeWorker: () => Worker) {
   const status = get<HTMLSelectElement>('#status');
   const hide = get<HTMLInputElement>('#hide');
   let portraits = query.has('portrait');
-  let bodies = query.has('bodies') && !portraits;
+  let bodies = query.get('bodies') !== '0' && !portraits;
   const portraitButton = get('#portraits');
   pressed(portraitButton, portraits);
   const row = get('#row');
@@ -614,7 +649,7 @@ export function boot(makeWorker: () => Worker) {
     const pic = node.querySelector<HTMLElement>('.picture')!;
     still(pic, entry);
     node.querySelector('.name')!.textContent = entry.name;
-    const study = !!entry.states.arriving && !entry.image;
+    const study = !!entry.states.arriving && entry.live;
     if ((entry.image || study) && entry.order) {
       pic.dataset.number = String(entry.order).padStart(2, '0');
       node.querySelector<HTMLElement>('.meta')!.dataset.number = pic.dataset.number;
@@ -631,7 +666,7 @@ export function boot(makeWorker: () => Worker) {
     setupFeedback(node.querySelector('.votes')!, () => entry, input);
     cards.set(entry, node);
     open.onpointerenter = (event) => {
-      if (event.pointerType !== 'touch' && !motion.matches && !entry.pending && !entry.image && !dialog.open) preview(entry, pic);
+      if (event.pointerType !== 'touch' && !motion.matches && !entry.pending && entry.live && !dialog.open) preview(entry, pic);
     };
     open.onpointerleave = stopPreview;
     return node;
@@ -692,7 +727,7 @@ export function boot(makeWorker: () => Worker) {
         if (roster.some(e => batchKey(e) === key && e.body)) {
           const swap = button('Full figures', () => {
             if (portraits) portraitButton.click();
-            setBodies(!bodies);
+            else setBodies(!bodies);
           });
           swap.className = 'body-mode';
           heading.append(swap);
@@ -711,7 +746,7 @@ export function boot(makeWorker: () => Worker) {
     unwatchRow();
     row.replaceChildren();
     if (get('#strip').hidden) return;
-    const concepts = matches.every((entry) => entry.image);
+    const concepts = matches.every((entry) => !entry.live);
     get('#strip .caption').textContent = concepts ? 'Concepts' : 'At one scale';
     for (const toggle of document.querySelectorAll<HTMLElement>('[data-night]')) toggle.hidden = concepts;
     row.classList.toggle('concepts', concepts);
@@ -730,11 +765,11 @@ export function boot(makeWorker: () => Worker) {
   function setBodies(next: boolean) {
     bodies = next;
     const url = new URL(location.href);
-    if (bodies) url.searchParams.set('bodies', '1');
-    else url.searchParams.delete('bodies');
+    if (bodies || portraits) url.searchParams.delete('bodies');
+    else url.searchParams.set('bodies', '0');
     history.replaceState(history.state, '', url);
-    for (const [pic, { entry }] of tiles) {
-      if (entry.body && !entry.pending) showPrint(pic, entry, bodies);
+    for (const [pic, { entry, stripNight }] of tiles) {
+      if (entry.body && !entry.pending && stripNight === undefined) showPrint(pic, entry, bodies);
     }
     filter();
   }
@@ -824,15 +859,15 @@ export function boot(makeWorker: () => Worker) {
       stopPreview();
       pressed(portraitButton, portraits = enabled);
       for (const [pic, tile] of tiles) {
-        if (!tile.entry.portrait || tile.stripNight !== undefined || tile.entry.pending) continue;
+        if (tile.entry.image || !tile.entry.portrait || tile.stripNight !== undefined || tile.entry.pending) continue;
         pic.replaceChildren();
         observer.unobserve(pic);
         observer.observe(pic);
       }
     };
     portraitButton.onclick = () => {
-      if (bodies) setBodies(false);
       changeFraming(!portraits);
+      setBodies(!portraits);
       applyFilters();
     };
     group.onchange = () => { buildMenus(); applyFilters(); };
@@ -846,8 +881,8 @@ export function boot(makeWorker: () => Worker) {
       applyFilters();
     };
     get('#clear').onclick = () => {
-      if (bodies) setBodies(false);
       changeFraming(false);
+      if (!bodies) setBodies(true);
       search.value = group.value = status.value = '';
       for (const { menu } of directions) menu.value = '';
       buildMenus();
@@ -998,8 +1033,11 @@ export function boot(makeWorker: () => Worker) {
   function still(pic: HTMLElement, entry: Entry, stripNight?: number) {
     tiles.set(pic, { entry, stripNight });
     if (entry.pending) pending(pic);
-    else if (entry.image) showPrint(pic, entry, bodies);
-    else observer.observe(pic);
+    else if (entry.image && (!entry.live || stripNight === undefined)) showPrint(pic, entry, bodies);
+    else {
+      pic.classList.toggle('tall', entry.tall && stripNight === undefined);
+      observer.observe(pic);
+    }
   }
   function unwatchRow() {
     for (const [pic, tile] of tiles) {
@@ -1024,9 +1062,11 @@ export function boot(makeWorker: () => Worker) {
         let image = snapshots.get(key);
         if (!image) {
           const strip = stripNight !== undefined;
-          const width = strip ? 240 : Math.min(1120, Math.max(640, Math.ceil(pic.clientWidth * Math.max(1.5, devicePixelRatio))));
+          const desired = Math.ceil(pic.clientWidth * Math.max(1.5, devicePixelRatio));
+          const width = strip ? 240 : entry.tall ? clamp(desired, 440, 760) : clamp(desired, 640, 1120);
+          const height = strip ? 400 : entry.tall ? (close ? width : width * 1.5) : width * .8;
           const result = await render({
-            id: entry.id, width, height: strip ? 400 : width*.8, mode: strip ? 'strip' : 'portrait',
+            id: entry.id, width, height, mode: strip ? 'strip' : 'portrait',
             shot: { yaw: strip ? 0 : entry.angle, pitch: strip || close ? 0.045 : 0.113, night: stripNight ?? 0, far: false, close },
             mood: 'idle', dt: 0, reduced: motion.matches, presence: 1, moving: false, look: { yaw: 0, pitch: 0 }, still: true,
           });
@@ -1086,8 +1126,13 @@ export function boot(makeWorker: () => Worker) {
     source.dataset.source = entry.id;
     if (label) source.dataset.label = label;
     const surface = document.createElement('div');
-    surface.className = 'model plate';
-    concept(surface, entry, entry.artwork);
+    if (entry.image) {
+      surface.className = 'model';
+      showPrint(surface, entry, showBody && !closeup);
+    } else {
+      surface.className = 'model plate';
+      concept(surface, entry, entry.artwork);
+    }
     source.append(surface);
     viewer.prepend(source);
   }
@@ -1119,9 +1164,15 @@ export function boot(makeWorker: () => Worker) {
   function frameArt() {
     viewer.classList.toggle('portraits', closeup);
     pressed(cropArt, closeup);
+    const original = viewer.querySelector<HTMLElement>('.source .model');
+    if (version === 'pair' && original && current[0].body) showPrint(original, current[0], showBody && !closeup);
   }
   function changeVersion(next: Version) {
     const entry = current[0];
+    if (entry?.image && entry.live) {
+      navigate(current, next);
+      return;
+    }
     if (!entry?.artwork || current.length > 1) return;
     version = next;
     showingArt = next === 'art';
@@ -1207,7 +1258,7 @@ export function boot(makeWorker: () => Worker) {
     const active = detail ? views : [hover];
     let playing = false;
     await Promise.all(active.map(async (view) => {
-      if (!view || view.entry.pending || view.entry.image) return;
+      if (!view || view.entry.pending || !view.entry.live) return;
       const { canvas, entry } = view;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
@@ -1281,16 +1332,16 @@ export function boot(makeWorker: () => Worker) {
     for (const view of views) {
       if (view.entry.pending && view.canvas.parentElement) pending(view.canvas.parentElement);
     }
-    get('#controls').hidden = showingArt || current.every((e) => e.pending || e.image);
+    get('#controls').hidden = showingArt || current.every((e) => e.pending || !e.live);
     const entry = current[0];
-    const kind = showingArt ? 'Original artwork' : entry.pending ? 'In progress' : entry.face ? 'Illustration' : entry.image ? 'Concept' :
+    const kind = showingArt ? 'Original artwork' : entry.pending ? 'In progress' : !entry.live ? entry.face ? 'Illustration' : 'Concept' :
       entry.id === 'aureole' ? 'In production' : '3D study';
     const traits = [entry.movement, entry.palette, entry.agents].map((v) => optionLabels[v] ?? v);
     get('#index').textContent = [kind, entry.family, entry.artStyle, entry.tone, ...traits].filter(Boolean).join(' / ');
     get('#story').hidden = entry.pending;
-    get('.keys .cycle').hidden = entry.pending || (!!entry.image && !get('#poses').childElementCount);
-    get('.keys .cycle span').textContent = entry.image ? 'Next description' : 'Next state';
-    get('#try').hidden = !!entry.image || entry.pending;
+    get('.keys .cycle').hidden = entry.pending || (!entry.live && !get('#poses').childElementCount);
+    get('.keys .cycle span').textContent = showingArt ? 'View in 3D' : !entry.live ? 'Next description' : 'Next state';
+    get('#try').hidden = !entry.live || entry.pending;
     get('#idea').textContent = entry.pending ? 'This study is still in progress.' : entry.idea;
   }
 
@@ -1305,7 +1356,7 @@ export function boot(makeWorker: () => Worker) {
       const pair = document.createElement('div');
       const label = document.createElement('dt');
       const description = document.createElement('dd');
-      if (entry.image) label.textContent = names[i];
+      if (!entry.live) label.textContent = names[i];
       else {
         pair.dataset.state = key;
         const action = button(names[i], () => {
@@ -1323,7 +1374,7 @@ export function boot(makeWorker: () => Worker) {
   }
   function setOrder(entry: Entry) {
     const sources = artOrder.includes(entry) ? artOrder : roster.filter(e => e.artwork);
-    order = (version !== 'live' ? sources : matches.includes(entry) ? matches : roster)
+    order = (version !== 'live' && entry.artwork ? sources : matches.includes(entry) ? matches : roster)
       .filter((e) => !e.pending || e === entry);
     get('#place').textContent = (order.indexOf(entry) + 1) + ' / ' + order.length;
     get('.switch').hidden = current.length > 1 || order.length === 1;
@@ -1333,17 +1384,22 @@ export function boot(makeWorker: () => Worker) {
     const compare = entries.length > 1;
     const entry = entries[0];
     current = entries;
-    version = 'live';
-    showingArt = false;
+    const requested = new URLSearchParams(location.search).get('view');
+    const illustrated = entries.every(e => e.image && e.live && !e.pending);
+    showingArt = illustrated && (requested === 'art' || requested === 'atrium');
+    const paired = illustrated && !compare && requested === 'pair';
+    version = showingArt ? 'art' : paired ? 'pair' : 'live';
     viewer.classList.remove('paired');
-    pressed(art, false);
-    pressed(pair, false);
-    pair.textContent = 'Side by side';
+    pressed(art, showingArt);
+    pressed(pair, paired);
+    pair.hidden = compare;
+    pair.textContent = paired ? '3D only' : 'Side by side';
     cropArt.hidden = true;
-    art.textContent = 'Original art';
-    get('#versions').hidden = !entry.artwork || compare;
+    art.textContent = showingArt ? 'View in 3D' : 'Original art';
+    get('#versions').hidden = !illustrated && (!entry.artwork || compare);
+    get<HTMLAnchorElement>('#full-art').hidden = illustrated;
     if (entry.artwork) get<HTMLAnchorElement>('#full-art').href = entry.artwork;
-    const prints = entries.every(e => e.face && !e.pending);
+    const prints = entries.every(e => e.face && !e.pending && (!e.live || showingArt));
     get('#print-tools').hidden = !prints;
     compareArt.hidden = compare || !atrium?.artwork;
     const full = get<HTMLAnchorElement>('#full-print');
@@ -1374,11 +1430,11 @@ export function boot(makeWorker: () => Worker) {
     viewer.replaceChildren();
     views = entries.map((e) => {
       const panel = document.createElement('div');
-      if (e.face) panel.dataset.label = e.name;
+      if (prints) panel.dataset.label = e.name;
       const picture = document.createElement('div');
       const canvas = document.createElement('canvas');
       picture.className = 'model';
-      if (e.image && !e.pending) showPrint(picture, e, showBody);
+      if (e.image && !e.pending && (!e.live || showingArt)) showPrint(picture, e, showBody);
       else picture.append(canvas);
       panel.append(picture);
       if (compare) panel.append(button(e.name, () => navigate([e])));
@@ -1390,10 +1446,12 @@ export function boot(makeWorker: () => Worker) {
     viewer.tabIndex = staticView ? -1 : 0;
     viewer.setAttribute('aria-label', staticView ? 'Concept art' : 'Drag or press Shift and an arrow key to turn. Home resets the view.');
     resetView();
-    const requested = new URLSearchParams(location.search).get('view');
     if (prints) framePrints(portraits || requested === 'atrium', requested === 'atrium');
-    else if (requested === 'art' || requested === 'pair') changeVersion(requested);
-    if (!motion.matches && !staticView && version === 'live' && entries.some(e => !e.image && e.states.arriving)) playAll();
+    else if (paired) {
+      sourcePlate(entry);
+      viewer.classList.add('paired');
+    } else if (entry.artwork && (requested === 'art' || requested === 'pair')) changeVersion(requested);
+    if (!motion.matches && !staticView && !showingArt && entries.some(e => e.live && e.states.arriving)) playAll();
     if (!dialog.open) dialog.showModal();
     // The comparison label that had focus may have been removed with its panel.
     // Keep arrow keys and verdict shortcuts inside the open dialog.
@@ -1445,13 +1503,13 @@ export function boot(makeWorker: () => Worker) {
     for (let i = 1; i <= order.length; i++) {
       const next = order[(order.indexOf(current[0]) + i * delta + order.length) % order.length];
       if (!next.pending && matches.includes(next)) {
-        const keepPortrait = version !== 'live' && closeup !== portraits;
-        const keepPrint = current[0].face && next.face;
+        const keepPortrait = get('#print-tools').hidden && closeup !== portraits;
+        const keepPrint = !get('#print-tools').hidden && current[0].face && next.face;
         const zoom = viewer.classList.contains('portraits');
         const compare = keepPrint && viewer.classList.contains('paired');
         navigate([next], compare ? 'atrium' : version);
         if (keepPrint && zoom !== viewer.classList.contains('portraits')) zoomFace.click();
-        if (keepPortrait) get('#closeup').click();
+        if (keepPortrait && !get('#closeup').hidden) get('#closeup').click();
         return;
       }
     }

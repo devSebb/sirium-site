@@ -2,7 +2,7 @@ import { Group, MathUtils, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { glow, TONE, type Candidate, type Mood } from '../kit';
 import { cos, limit, sin } from './form';
 import { ring, type Gesture, type Instrument } from './instrument';
-import { nightEdge, projection, type Surface } from './projection';
+import { nightEdge, projection, type Finish, type Surface } from './projection';
 import { machine, portrait, type Sitter } from './portrait';
 import { arm, coat, leg, wardrobe, type Cut } from './tailor';
 
@@ -18,6 +18,14 @@ interface Design {
   lean?: number;
   hip?: boolean;
   scale?: number;
+  /** Optional fittings for one specific performance. Both groups follow the skeleton. */
+  fittings?: (rig: { body: Group; head: Group; figure: Group; finish: Finish }) => void | ((g: Gesture) => void);
+  headpiece?: (head: Group, finish: Finish) => void | ((g: Gesture) => void);
+  bearing?: number;
+  /** Signed transfer of weight to the supporting leg. */
+  balance?: number;
+  tone?: number;
+  trim?: number;
 }
 
 /** Movement studies use one skeleton and lighting language, with the two palms
@@ -30,15 +38,18 @@ export function perform(design: Design, instrument: Instrument): Candidate {
   figure.add(body);
   body.add(head,prop);
   const m=projection(design.finish,spacing,sitter==='contour'?.39:sitter==='folio'?.54:sitter==='concourse'?.57:1);
+  if (design.tone !== undefined) m.shared.body.value.setHex(design.tone);
+  if (design.trim !== undefined) m.shared.gold.value.setHex(design.trim);
   const tailor=wardrobe(cut,robot,m);
   coat(body,cut,slim,tailor);
   head.position.set(0,robot ? 1.506 : 1.499,robot ? -.008 : .003);
   if (sitter === 'dial') head.scale.set(1.05,.913,1.035);
   if (!robot) head.scale.set(.987,.97,.982);
   if (sitter === 'arcade') head.scale.x = .92;
-  const animateHead = portrait(head, sitter, m);
+  const animateHead = design.headpiece ? design.headpiece(head,m) : portrait(head, sitter, m);
   const rightArm=arm(body,1,robot,slim,tailor), leftArm=arm(body,-1,robot,slim,tailor);
   const rightLeg=leg(figure,1,slim,tailor), leftLeg=leg(figure,-1,slim,tailor);
+  const animateFittings = design.fittings?.({ body, head, figure, finish: m });
   // The hall can attach and scale the actor after its first update. Resolve the
   // cutting plane from the draw transform so the sweep always uses local metres.
   const project = () => { m.shared.toRig.value.copy(root.matrixWorld).invert(); };
@@ -72,7 +83,7 @@ export function perform(design: Design, instrument: Instrument): Candidate {
     atrium: -1.19, baton: .73, folio: .57, contour: .89, dial: .32, survey: .91, concourse: .51, armillary: -.31, ephemeris: .79,
     palimpsest: -.16, index: .22, parallax: -.91, murmuration: .43,
   };
-  const restingYaw = bearing[sitter] ?? (held ? .54 : table ? -.73 : .31);
+  const restingYaw = design.bearing ?? bearing[sitter] ?? (held ? .54 : table ? -.73 : .31);
 
   return {root,update(f){
     const w=f.weight, wait=w['needs-you'], away=w.unbound;
@@ -106,12 +117,14 @@ export function perform(design: Design, instrument: Instrument): Candidate {
     walk+=speed*f.dt*7.4;
     const step=sin(walk)*speed;
     const crouch=.26*w.thinking+key*w.approved;
-    rightLeg(step,Math.max(0,cos(walk))*speed,crouch,stride);
-    leftLeg(-step,Math.max(0,-cos(walk))*speed,crouch,stride);
-    body.position.set(-.013+.007*breath+.012*step, .005*breath+.012*step*step-.01*crouch,.007*w.listening);
-    body.rotation.y=lean+.028*breath+.115*w.thinking+.06*step+.21*wait+.44*w.listening*f.look.yaw+.05*w.speaking*sin(3*t);
+    const balance = (design.balance ?? 0) * (1-speed) * (1-.6*w.thinking);
+    const shift = .038 * balance;
+    rightLeg(step,Math.max(0,cos(walk))*speed,crouch+Math.max(0,-balance),stride,shift);
+    leftLeg(-step,Math.max(0,-cos(walk))*speed,crouch+Math.max(0,balance),stride,shift);
+    body.position.set(shift-.013+.007*breath+.012*step, .005*breath+.012*step*step-.01*crouch,.007*w.listening);
+    body.rotation.y=lean-.18*balance+.028*breath+.115*w.thinking+.06*step+.21*wait+.44*w.listening*f.look.yaw+.05*w.speaking*sin(3*t);
     body.rotation.x=.067*w.listening+.049*key*w.approved+.052*w.thinking;
-    body.rotation.z=.017-.012*breath+.029*wait+.032*w.listening-.038*w.thinking-.02*f.travel.x*Number(live);
+    body.rotation.z=.017+.042*balance-.012*breath+.029*wait+.032*w.listening-.038*w.thinking-.02*f.travel.x*Number(live);
     // Pitch around the waist, keeping the feet and outstretched instruments in their envelope.
     body.position.x += .998 * sin(body.rotation.z);
     body.position.z -= .998 * sin(body.rotation.x);
@@ -136,6 +149,7 @@ export function perform(design: Design, instrument: Instrument): Candidate {
     const tilt = sitter==='atrium'?-.18:sitter==='folio'?-.11:sitter==='baton'?.14:sitter==='survey'?-.145:sitter==='contour'?-.065:0;
     pose.pitch=.045+tilt*w.idle+.34*w.thinking+.045*wait+.25*key*w.approved;
     play(pose);
+    animateFittings?.(pose);
     if (table) {
       // Advance both wrists with the brief. At rest it returns close to the waist.
       const reach=.042*wait-.034*w.listening;

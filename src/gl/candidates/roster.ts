@@ -1,4 +1,4 @@
-import { CylinderGeometry, Group, Mesh } from 'three';
+import { CylinderGeometry, Group, InstancedMesh, Mesh, Points, Line, Sprite, Texture } from 'three';
 import type { Stage } from '../Stage';
 import { picker } from '../auditions/review';
 import { MOODS, Moods, TONE, finish, type Candidate, type Frame, type Mood } from './kit';
@@ -34,6 +34,8 @@ export interface Entry {
   angle: number;
   redo: string;
   image?: string;
+  /** A study can retain its illustration after gaining a live performance. */
+  live: boolean;
   /** Optional second illustration of the same character, framed head to toe. */
   body?: string;
   tall: boolean;
@@ -75,11 +77,12 @@ function readEntry([path, source]: [string, string]): Entry {
       if (typeof line === 'string' && line.trim()) states[key] = line.trim();
     }
   }
+  const live = typeof file === 'function' && !!text('export');
   const ready = /^[a-z0-9][a-z0-9-]{0,79}$/.test(id) && (!data.id || data.id === id)
     && text('name') && text('idea') && text('idea') !== 'In progress.' && date && batch
-    && !data.pending && (text('image') ? image : typeof file === 'function' && text('export'));
+    && !data.pending && (live || image);
   return {
-    id, date, batch: batch || 'In progress', pending: !ready, image, artwork: images['./takes/' + text('artwork')],
+    id, date, batch: batch || 'In progress', pending: !ready, live, image, artwork: images['./takes/' + text('artwork')],
     portrait: text('file').startsWith('motion/'), face, tall: data.tall === true,
     body: images['./takes/' + text('body')],
     name: text('name') || id, idea: text('idea'), family: text('family'), tone: text('tone'),
@@ -99,8 +102,23 @@ function readEntry([path, source]: [string, string]): Entry {
 }
 
 export const roster = Object.entries(takes).map(readEntry).sort((a, b) =>
-  rank(a) - rank(b) || b.date.localeCompare(a.date) || a.batch.localeCompare(b.batch)
+  rank(a) - rank(b) || b.date.localeCompare(a.date) || b.batch.localeCompare(a.batch)
   || a.order - b.order || a.name.localeCompare(b.name));
+
+/** A long review can walk through hundreds of unique meshes in one context. */
+export function disposeCandidate(model: Candidate) {
+  model.root.removeFromParent();
+  model.root.traverse((node) => {
+    if (!(node instanceof Mesh || node instanceof Points || node instanceof Line || node instanceof Sprite)) return;
+    if (node instanceof InstancedMesh) node.dispose();
+    // Three shares sprite geometry. Mesh geometry and maps are rebuilt on demand.
+    if (!(node instanceof Sprite)) node.geometry.dispose();
+    for (const material of [node.material].flat()) {
+      for (const value of Object.values(material)) if (value instanceof Texture) value.dispose();
+      material.dispose();
+    }
+  });
+}
 
 export function blankFrame(moods: Moods): Frame {
   return {
@@ -126,7 +144,7 @@ export interface Understudy {
 
 /** Local review only: put a candidate in the hall, with the same picker as the earlier studies. */
 export function review(id: string, stage: Stage): Understudy | undefined {
-  const modelsOnly = roster.filter((entry) => !entry.image && !entry.pending);
+  const modelsOnly = roster.filter((entry) => entry.live && !entry.pending);
   const first = modelsOnly.findIndex((entry) => entry.id === id);
   if (first < 0) return;
   const root = new Group();
@@ -174,7 +192,17 @@ export function review(id: string, stage: Stage): Understudy | undefined {
     };
     const ready = models.get(i);
     void (ready ? Promise.resolve(ready) : modelsOnly[i].create()).then((model) => {
+      if (chosen !== i) {
+        if (!ready) disposeCandidate(model);
+        return;
+      }
+      models.delete(i);
       models.set(i, model);
+      const oldest = models.keys().next().value;
+      if (models.size > 6 && oldest !== undefined) {
+        disposeCandidate(models.get(oldest)!);
+        models.delete(oldest);
+      }
       show(model);
     }).catch(failed);
   });

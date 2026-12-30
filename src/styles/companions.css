@@ -145,6 +145,7 @@ h3 time { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 
 .picture { position: relative; height: auto; aspect-ratio: 5 / 4; background: #24211c; overflow: hidden; }
 .picture::before, .stage::before { display: none; }
 .picture:has(img), #row.concepts .picture:has(img) { aspect-ratio: 1; }
+#groups.portraits .picture.tall { aspect-ratio: 1; }
 #groups:not(.portraits) .picture.tall, #row:not(.portraits) .picture.tall { aspect-ratio: 2 / 3; }
 @media (min-width: 970px) and (max-width: 1279px) {
   #groups .grid:has(.picture.tall) { grid-template-columns: repeat(4, minmax(0,1fr)); }
@@ -154,6 +155,7 @@ h3 time { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 
 }
 .picture[data-number]::after { content: attr(data-number); position: absolute; top: 9px; left: 9px; padding: 5px 7px; background: #171411c4; border-radius: 4px; font: 13px Tech, monospace; color: var(--cream); }
 .picture canvas, .picture img, .model img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.picture .preview { z-index: 1; }
 #originals .grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
 #originals button {
   display: grid;
@@ -175,6 +177,7 @@ h3 time { margin-left: auto; color: var(--muted); font-size: 13px; flex-shrink: 
 #full-art, #full-print { color: var(--gold); font-size: 13px; padding: 7px; white-space: nowrap; }
 #viewer.paired { container-type: size; align-items: center; background: #151310; }
 #viewer.paired > div { position: relative; height: min(100cqh, 50cqw); }
+#viewer.paired:not(.portraits):has(.tall) > div { height: min(100cqh, 75cqw); }
 @media (min-width: 1020px) {
   dialog:has(.paired) { width: min(1480px, 96vw); }
   .spread:has(.paired) { grid-template-columns: 70% 30%; }

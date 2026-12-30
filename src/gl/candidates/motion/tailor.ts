@@ -275,15 +275,15 @@ export function leg(parent:Group,side:number,wide:boolean,mat:Fabric) {
   const foot=add(parent,cut([[0,0,0,.038],[.004,.045,.115,.045],[.016,.049,.122,.045],
     [.034,.048,.118,.043],[.055,.047,.098,.019],[.08,.041,.063,-.005],[.108,.04,.053,-.006],
     [.127,0,0]], (p,a)=>p.x*=1+.16*cos(a)),mat.skin);
-  return (stride:number,ground:number,bend:number,stance:number)=>{
+  return (stride:number,ground:number,bend:number,stance:number,shift=0)=>{
     const lift=.049*ground;
     const strideZ=side*stance+stride*.117;
-    const strideX=side>0?.121:-.083;
+    const strideX=(side>0?.121:-.083)+shift*side*.55;
     for(let j=0;j<positions.count;j+=24) {
       const y=rest[3*j+1];
       const top=limit((y-.073)/.825);
       const knee=sin(pi*top);
-      const x=side*.079*top+strideX*(1-top)+.005*side*knee;
+      const x=(side*.079+shift)*top+strideX*(1-top)+.005*side*knee;
       const z=strideZ*(1-top)+(.022+ground*.085+bend*.036)*knee;
       for(let i=j*3;i<(j+24)*3;i+=3){
         positions.array[i]=rest[i]+x;
