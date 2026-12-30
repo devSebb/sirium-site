@@ -16,6 +16,7 @@ export interface Entry {
   batch: string;
   order: number;
   family: string;
+  artStyle: string;
   movement: string;
   palette: string;
   agents: string;
@@ -65,7 +66,7 @@ function readEntry([path, source]: [string, string]): Entry {
   return {
     id, date, batch: batch || 'In progress', pending: !ready, image,
     name: text('name') || id, idea: text('idea'), family: text('family'), tone: text('tone'),
-    movement: text('movement'), palette: text('palette'), agents: text('agents'), states,
+    artStyle: text('artStyle'), movement: text('movement'), palette: text('palette'), agents: text('agents'), states,
     copy: text('copy'), line: text('line'), fits: text('fits'), build: text('build'), redo: text('redo'),
     order: typeof data.order === 'number' ? data.order : 0,
     light: /^#[\da-f]{6}$/i.test(text('light')) ? text('light') : '#6f5a44',

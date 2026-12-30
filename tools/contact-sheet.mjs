@@ -18,8 +18,8 @@ try {
     const matches = roster.filter((e) => batchKey(e) === name || e.batch === name);
     const labels = new Set(matches.map(batchKey));
     if (labels.size !== 1) throw new Error('Choose one batch from ' + [...new Set(roster.map(batchKey))].join(' / '));
-    const entries = matches.map(({ id, name, image, pending, movement, palette, agents }) =>
-      ({ id, name, image, pending, movement, palette, agents }));
+    const entries = matches.map(({ id, name, image, pending, family, artStyle, movement, palette, agents }) =>
+      ({ id, name, image, pending, family, artStyle, movement, palette, agents }));
     return { label: batchKey(matches[0]), entries };
   }, batch);
 
@@ -99,9 +99,13 @@ try {
 async function drawConcepts({ label, rows, start }) {
   await Promise.all([document.fonts.load('24px Inter'), document.fonts.load('18px Tech')]);
   const canvas = document.querySelector('#solo');
-  const columns = Math.ceil(Math.sqrt(rows.length));
+  // For an interleaved set of variants keep one column per family.
+  const families = [...new Set(rows.map((e) => e.family))];
+  const grouped = families.length >= 3 && families.length <= 6
+    && rows.every((e, i) => e.artStyle && e.family === families[i % families.length]);
+  const columns = grouped ? families.length : Math.ceil(Math.sqrt(rows.length));
   const width = 380;
-  const height = 304;
+  const height = grouped ? width : 304;
   const pitch = height + 94;
   const gap = 16;
   canvas.width = columns * (width + gap) + gap;
@@ -136,7 +140,7 @@ async function drawConcepts({ label, rows, start }) {
     ctx.fillText(entry.name, x + 42, y + height + 31, width - 42);
     ctx.fillStyle = '#c6bcae';
     ctx.font = '18px Tech';
-    const details = [entry.movement, entry.palette, entry.agents].filter(Boolean).join('  /  ');
+    const details = [entry.family, entry.artStyle, entry.movement, entry.palette, entry.agents].filter(Boolean).join('  /  ');
     ctx.fillText(ready ? details || entry.id : 'In progress', x + 42, y + height + 59, width - 42);
   }
 }

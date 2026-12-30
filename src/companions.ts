@@ -499,7 +499,7 @@ export function boot(makeWorker: () => Worker) {
 
   const search = get<HTMLInputElement>('#search');
   const group = get<HTMLSelectElement>('#group');
-  const directions = (['movement', 'palette', 'agents', 'family'] as const).map((key) => ({
+  const directions = (['family', 'artStyle', 'movement', 'palette', 'agents'] as const).map((key) => ({
     key, menu: get<HTMLSelectElement>('#' + key),
   }));
   const optionLabels: Record<string, string> = {
@@ -591,7 +591,7 @@ export function boot(makeWorker: () => Worker) {
     still(pic, entry);
     node.querySelector('.name')!.textContent = entry.name;
     if (entry.image && entry.order) pic.dataset.number = String(entry.order).padStart(2, '0');
-    const attributes = [entry.movement, entry.palette, entry.agents].filter(Boolean).join(' · ');
+    const attributes = [entry.family, entry.artStyle, entry.movement, entry.palette, entry.agents].filter(Boolean).join(' · ');
     node.querySelector('.meta')!.textContent = entry.image ? attributes || 'Concept' : entry.id === 'aureole'
       ? 'Current Steward' : entry.tone || entry.family || '3D study';
     if (entry.image || entry.id === 'aureole') node.querySelector('.summary')!.textContent = entry.idea;
@@ -636,7 +636,7 @@ export function boot(makeWorker: () => Worker) {
     row.replaceChildren();
     if (get('#strip').hidden) return;
     const concepts = matches.every((entry) => entry.image);
-    get('#strip .caption').textContent = concepts ? 'Silhouettes' : 'At one scale';
+    get('#strip .caption').textContent = concepts ? 'Concepts' : 'At one scale';
     for (const toggle of document.querySelectorAll<HTMLElement>('[data-night]')) toggle.hidden = concepts;
     row.classList.toggle('concepts', concepts);
     row.scrollLeft = 0;
@@ -655,7 +655,7 @@ export function boot(makeWorker: () => Worker) {
     const term = search.value.trim().toLowerCase();
     const scope = roster.filter((e) => (!group.value || batchKey(e) === group.value)
       && directions.every(({ key, menu }) => !menu.value || menu.value === e[key])
-      && [e.name, e.id, e.family, e.tone, e.idea, e.movement, e.palette, e.agents].join(' ').toLowerCase().includes(term));
+      && [e.name, e.id, e.family, e.tone, e.idea, e.artStyle, e.movement, e.palette, e.agents].join(' ').toLowerCase().includes(term));
     const ready = scope.filter((e) => !e.pending);
     const count = ready.filter((e) => feedback.get(e.id).verdict).length;
     const progress = get<HTMLProgressElement>('progress');
@@ -1005,7 +1005,7 @@ export function boot(makeWorker: () => Worker) {
     const entry = current[0];
     const kind = entry.pending ? 'In progress' : entry.image ? 'Concept' : entry.id === 'aureole' ? 'In production' : '3D study';
     const traits = [entry.movement, entry.palette, entry.agents].map((v) => optionLabels[v] ?? v);
-    get('#index').textContent = [kind, entry.family, entry.tone, ...traits].filter(Boolean).join(' / ');
+    get('#index').textContent = [kind, entry.family, entry.artStyle, entry.tone, ...traits].filter(Boolean).join(' / ');
     get('#story').hidden = entry.pending;
     get('.keys .cycle').hidden = entry.pending || (!!entry.image && !get('#poses').childElementCount);
     get('#try').hidden = !!entry.image || entry.pending;
@@ -1052,8 +1052,8 @@ export function boot(makeWorker: () => Worker) {
     const original = entry.redo && byId.get(entry.redo);
     get('#original').hidden = !original;
     if (original) {
-      get('#original').textContent = 'View original · ' + original.name + ' →';
-      get('#original').onclick = () => navigate([original]);
+      get('#original').textContent = entry.image ? 'Compare with ' + original.name + ' →' : 'View original · ' + original.name + ' →';
+      get('#original').onclick = () => navigate(entry.image ? [original, entry] : [original]);
     }
     viewer.replaceChildren();
     views = entries.map((e) => {
