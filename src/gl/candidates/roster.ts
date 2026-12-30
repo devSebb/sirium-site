@@ -34,7 +34,10 @@ export interface Entry {
   angle: number;
   redo: string;
   image?: string;
-  /** Centre in percent of the square original, followed by magnification. */
+  /** Optional second illustration of the same character, framed head to toe. */
+  body?: string;
+  tall: boolean;
+  /** Centre in percent of the source, followed by magnification relative to its width. */
   face?: [x: number, y: number, zoom: number];
   artwork?: string;
   portrait: boolean;
@@ -77,7 +80,8 @@ function readEntry([path, source]: [string, string]): Entry {
     && !data.pending && (text('image') ? image : typeof file === 'function' && text('export'));
   return {
     id, date, batch: batch || 'In progress', pending: !ready, image, artwork: images['./takes/' + text('artwork')],
-    portrait: text('file').startsWith('motion/'), face,
+    portrait: text('file').startsWith('motion/'), face, tall: data.tall === true,
+    body: images['./takes/' + text('body')],
     name: text('name') || id, idea: text('idea'), family: text('family'), tone: text('tone'),
     artStyle: text('artStyle'), movement: text('movement'), palette: text('palette'), agents: text('agents'), states,
     copy: text('copy'), line: text('line'), fits: text('fits'), build: text('build'), redo: text('redo'),

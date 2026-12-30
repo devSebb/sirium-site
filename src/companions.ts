@@ -529,6 +529,7 @@ export function boot(makeWorker: () => Worker) {
   const status = get<HTMLSelectElement>('#status');
   const hide = get<HTMLInputElement>('#hide');
   let portraits = query.has('portrait');
+  let bodies = query.has('bodies') && !portraits;
   const portraitButton = get('#portraits');
   pressed(portraitButton, portraits);
   const row = get('#row');
@@ -614,7 +615,10 @@ export function boot(makeWorker: () => Worker) {
     still(pic, entry);
     node.querySelector('.name')!.textContent = entry.name;
     const study = !!entry.states.arriving && !entry.image;
-    if ((entry.image || study) && entry.order) pic.dataset.number = String(entry.order).padStart(2, '0');
+    if ((entry.image || study) && entry.order) {
+      pic.dataset.number = String(entry.order).padStart(2, '0');
+      node.querySelector<HTMLElement>('.meta')!.dataset.number = pic.dataset.number;
+    }
     const attributes = [entry.family, entry.artStyle, entry.movement, entry.palette, entry.agents].filter(Boolean).join(' · ');
     node.querySelector('.meta')!.textContent = study ? '3D · ' + attributes : entry.image ? attributes || 'Concept' : entry.id === 'aureole'
       ? 'Current Steward' : entry.tone || entry.family || '3D study';
@@ -684,7 +688,16 @@ export function boot(makeWorker: () => Worker) {
         heading.textContent = entry.batch;
         const date = document.createElement('time');
         date.textContent = entry.date;
-        heading.append(document.createElement('small'), date);
+        heading.append(document.createElement('small'));
+        if (roster.some(e => batchKey(e) === key && e.body)) {
+          const swap = button('Full figures', () => {
+            if (portraits) portraitButton.click();
+            setBodies(!bodies);
+          });
+          swap.className = 'body-mode';
+          heading.append(swap);
+        }
+        heading.append(date);
         const grid = document.createElement('div');
         grid.className = 'grid';
         section.append(heading, grid);
@@ -713,10 +726,27 @@ export function boot(makeWorker: () => Worker) {
     }
   }
 
+  // A full figure and its earlier close-up use the same card, ID and feedback.
+  function setBodies(next: boolean) {
+    bodies = next;
+    const url = new URL(location.href);
+    if (bodies) url.searchParams.set('bodies', '1');
+    else url.searchParams.delete('bodies');
+    history.replaceState(history.state, '', url);
+    for (const [pic, { entry }] of tiles) {
+      if (entry.body && !entry.pending) showPrint(pic, entry, bodies);
+    }
+    filter();
+  }
+
   function filter() {
     stopPreview();
     const term = search.value.trim().toLowerCase();
     get('#groups').classList.toggle('portraits', portraits);
+    document.querySelectorAll<HTMLButtonElement>('.body-mode').forEach(b => {
+      b.textContent = bodies ? 'Original portraits' : 'Full figures';
+      pressed(b, bodies);
+    });
     row.classList.toggle('portraits', portraits);
     const scope = roster.filter((e) => (!portraits || e.portrait || e.face) && (!group.value || batchKey(e) === group.value)
       && directions.every(({ key, menu }) => !menu.value || menu.value === e[key])
@@ -801,6 +831,7 @@ export function boot(makeWorker: () => Worker) {
       }
     };
     portraitButton.onclick = () => {
+      if (bodies) setBodies(false);
       changeFraming(!portraits);
       applyFilters();
     };
@@ -815,6 +846,7 @@ export function boot(makeWorker: () => Worker) {
       applyFilters();
     };
     get('#clear').onclick = () => {
+      if (bodies) setBodies(false);
       changeFraming(false);
       search.value = group.value = status.value = '';
       for (const { menu } of directions) menu.value = '';
@@ -919,12 +951,26 @@ export function boot(makeWorker: () => Worker) {
     scheduleTile();
   }, { rootMargin: '150px' });
 
+  function showPrint(pic: HTMLElement, entry: Entry, body: boolean) {
+    const src = body && entry.body || entry.image;
+    if (pic.querySelector('img')?.getAttribute('src') === src) return;
+    pic.replaceChildren();
+    pic.classList.remove('face');
+    pic.classList.toggle('tall', entry.tall || !!entry.body && body);
+    concept(pic, entry, src);
+  }
   function concept(pic: HTMLElement, entry: Entry, src = entry.image!) {
     if (pic.classList.contains('plate')) pic.style.setProperty('--cx', entry.artCenter + '%');
     const image = new Image();
-    image.loading = 'lazy';
+    image.loading = pic.classList.contains('model') ? 'eager' : 'lazy';
     image.alt = entry.idea;
     image.onerror = () => {
+      if (!pic.contains(image)) return;
+      if (src === entry.body) {
+        notice('Full figure unavailable. Showing the original portrait.');
+        showPrint(pic, entry, false);
+        return;
+      }
       if (src !== entry.image) {
         image.remove();
         notice('Original art unavailable.');
@@ -936,13 +982,13 @@ export function boot(makeWorker: () => Worker) {
     };
     image.src = src;
     if (entry.face && src === entry.image) {
-      // Anchor the crop to the square artwork, even in a tall comparison panel.
+      // The detail viewport is square. Vertical art has 1.5 times as much height.
       // Clamp the origin so off-centre faces never pan past an edge.
       const [x, y, zoom] = entry.face;
-      const origin = (centre: number) => Math.max(0, Math.min(100, (centre * zoom - 50) / (zoom - 1))) + '%';
+      const origin = (centre: number, scale: number) => Math.max(0, Math.min(100, (centre * scale - 50) / (scale - 1))) + '%';
       pic.classList.add('face');
-      pic.style.setProperty('--face-x', origin(x));
-      pic.style.setProperty('--face-y', origin(y));
+      pic.style.setProperty('--face-x', origin(x, zoom));
+      pic.style.setProperty('--face-y', origin(y, entry.tall ? zoom * 1.5 : zoom));
       pic.style.setProperty('--face-zoom', String(zoom));
       const square = document.createElement('span');
       square.append(image);
@@ -952,7 +998,7 @@ export function boot(makeWorker: () => Worker) {
   function still(pic: HTMLElement, entry: Entry, stripNight?: number) {
     tiles.set(pic, { entry, stripNight });
     if (entry.pending) pending(pic);
-    else if (entry.image) concept(pic, entry);
+    else if (entry.image) showPrint(pic, entry, bodies);
     else observer.observe(pic);
   }
   function unwatchRow() {
@@ -1032,6 +1078,8 @@ export function boot(makeWorker: () => Worker) {
   const atrium = byId.get('survey-atrium');
   const compareArt = get('#with-atrium');
   const zoomFace = get('#zoom-face');
+  const figure = get('#figure');
+  let showBody = false;
   function sourcePlate(entry: Entry, label?: string) {
     const source = document.createElement('div');
     source.className = 'source';
@@ -1045,9 +1093,21 @@ export function boot(makeWorker: () => Worker) {
   }
   // The reference is read-only. Only the illustration on the right gets a vote.
   function framePrints(zoom: boolean, reference: boolean) {
+    const useBody = showBody && !reference && current.some(e => e.body);
+    const whole = useBody && !zoom;
+    viewer.querySelectorAll<HTMLElement>(':scope > div:not(.source) .model').forEach((pic, i) => {
+      if (current[i].body) showPrint(pic, current[i], whole);
+    });
+    const first = current[0];
+    get<HTMLAnchorElement>('#full-print').href = (whole && first.body || first.image)!;
+    figure.hidden = !current.some(e => e.body) || reference;
+    pressed(figure, whole);
+    figure.textContent = whole ? 'Original portrait' : 'Full figure';
     viewer.classList.toggle('portraits', zoom);
     pressed(zoomFace, zoom);
-    zoomFace.textContent = zoom ? 'Full portrait' : 'Face detail';
+    zoomFace.textContent = zoom ? (useBody || first.tall ? 'Full figure' : 'Full portrait')
+      : first.tall ? 'Detail' : 'Face detail';
+    if (zoom && useBody) figure.hidden = true;
     const paired = reference && current.length === 1 && !!atrium?.artwork;
     pressed(compareArt, paired);
     compareArt.textContent = paired ? 'Hide Atrium' : 'Compare with Atrium';
@@ -1229,6 +1289,7 @@ export function boot(makeWorker: () => Worker) {
     get('#index').textContent = [kind, entry.family, entry.artStyle, entry.tone, ...traits].filter(Boolean).join(' / ');
     get('#story').hidden = entry.pending;
     get('.keys .cycle').hidden = entry.pending || (!!entry.image && !get('#poses').childElementCount);
+    get('.keys .cycle span').textContent = entry.image ? 'Next description' : 'Next state';
     get('#try').hidden = !!entry.image || entry.pending;
     get('#idea').textContent = entry.pending ? 'This study is still in progress.' : entry.idea;
   }
@@ -1308,6 +1369,8 @@ export function boot(makeWorker: () => Worker) {
         : pair ? 'Compare with ' + original.name + ' →' : 'View original · ' + original.name + ' →';
       get('#original').onclick = () => navigate(pair ? [original, entry] : [original]);
     }
+    // A framing change in the dialog follows arrow navigation without reloading the grid.
+    if (!dialog.open) showBody = bodies;
     viewer.replaceChildren();
     views = entries.map((e) => {
       const panel = document.createElement('div');
@@ -1315,7 +1378,7 @@ export function boot(makeWorker: () => Worker) {
       const picture = document.createElement('div');
       const canvas = document.createElement('canvas');
       picture.className = 'model';
-      if (e.image && !e.pending) concept(picture, e);
+      if (e.image && !e.pending) showPrint(picture, e, showBody);
       else picture.append(canvas);
       panel.append(picture);
       if (compare) panel.append(button(e.name, () => navigate([e])));
@@ -1404,6 +1467,10 @@ export function boot(makeWorker: () => Worker) {
     art.onclick = toggleArt;
     pair.onclick = () => changeVersion(version === 'pair' ? 'live' : 'pair');
     cropArt.onclick = () => get('#closeup').click();
+    figure.onclick = () => {
+      showBody = !showBody;
+      framePrints(false, false);
+    };
     zoomFace.onclick = () => framePrints(!viewer.classList.contains('portraits'), viewer.classList.contains('paired'));
     compareArt.onclick = () => {
       const reference = !viewer.classList.contains('paired');
