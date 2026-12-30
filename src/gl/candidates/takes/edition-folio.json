@@ -1,0 +1,22 @@
+{
+  "id": "edition-folio",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 8,
+  "family": "Edition",
+  "artStyle": "Hologram",
+  "redo": "lucius-edition",
+  "image": "edition-folio.webp",
+  "name": "Folio",
+  "idea": "He slides a single sheet of frosted glass out of a brass folio for you to read.",
+  "states": {
+    "arriving": "Gold dots gather above the puck from his shoes to the rims of his glasses.",
+    "idle": "He rests his weight on one leg with both hands still beneath the closed folio.",
+    "listening": "He turns his head toward you while keeping the folio level.",
+    "thinking": "A fine line of dots travels along the spine and gathers at the opening.",
+    "speaking": "The two covers part with each phrase and ease together in the pauses.",
+    "needs-you": "He slides one amber sheet beyond the edge of the folio and holds it there.",
+    "approved": "A mint glint crosses the card once as it slips back into the folio.",
+    "unbound": "While he is away, only the unlit brass puck remains."
+  }
+}

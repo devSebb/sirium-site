@@ -1,0 +1,22 @@
+{
+  "id": "cadence-baton",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 9,
+  "family": "Cadence",
+  "artStyle": "Hologram",
+  "redo": "lucius-cadence",
+  "image": "cadence-baton.webp",
+  "name": "Baton",
+  "idea": "Four agent lights rise in a shallow arc above a brass baton held level at her waist.",
+  "states": {
+    "arriving": "The coat takes shape from the hem up as four lights lift off the brass.",
+    "idle": "She holds the baton level and the four lights rest in a shallow arc.",
+    "listening": "She turns toward you and lowers the baton a fraction.",
+    "thinking": "Two lights trade places above the baton as she follows them with her head.",
+    "speaking": "The light at the tip lifts gently with the stresses in her voice.",
+    "needs-you": "She extends the baton and holds one amber light clear of her body.",
+    "approved": "The four lights meet in a single mint flash and settle back into place.",
+    "unbound": "The lights file into the tip of the baton and her outline folds into a gold line."
+  }
+}

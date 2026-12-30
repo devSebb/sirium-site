@@ -23,13 +23,16 @@ Treat the local brief and research as earlier background. Their push toward frie
 
 The owner rejected **all 36** concepts in Forms of attention as creepy and unpleasant to see every day. The batch was removed after commit `a2c4b23`. Preserve its No votes in the local file and never recycle the IDs. The owner kept the original five references and Aureole. They asked for a new exploration based specifically on three of those references.
 
-The test is whether you would be glad to have this colleague in the room on an ordinary morning. Keep an adult silhouette and let the head and shoulders turn toward the visitor. The interview favoured a faceless turn. This round also tests drawn expressions, given the request for animation and believable stylisation. The owner has not picked a face treatment. Avoid toy proportions, visors, stiff ceremonial poses, literal butler costumes and almost-real faces. Keep champagne as the identifying light, amber for a decision and mint #7DF5C4 for approval.
+In **Good company**, the owner liked Survey and Edition, found Edition far too animated and saw some potential in Cadence. The other 18 designs were rejected. Treat the request to move away from a Disney look as applying to the drawing as well as the acting. A still can already feel overacted through a swoop of hair, a lifted eyebrow or a theatrical lean. The owner also asked to see robots and designs specific to Sirium. Nothing has been selected for production.
 
-- **Datum** wears a long wrap coat made of level sections of light. Try letting the sections become useful, such as a seat or a small model of the building.
-- **Lucius** has swept hair, projected gold contours and a host's timing. Pause over an ordinary task to acknowledge a visitor. Try one clean gesture before adding another.
-- **Rainkeeper** is the dry space inside falling light. Check that the rain describes the character. Some variants deliberately test how much of a person can become visible before that idea is lost.
+The following are design hypotheses for **At Sirium**. Compare each new card with the earlier concept to see what changed.
 
-Think about the moment after the greeting. A book stays open, a chair holds still, a cup cools. Give the owner room to work. A dramatic arrival needs a much quieter idle pose.
+- **Survey** keeps the long diagonal coat and its thin sections of light. Test whether carrying the hall's model table makes the Steward's job clearer than holding a single ring.
+- **Edition** keeps a single handoff. Lower the elbows and give the visitor time to read. Try the arch as a cutout in the work itself. A loose corner can carry the rhythm of speech while the shoulders stay still.
+- **Cadence** makes the team visible. Count the agents at thumbnail size and watch which one leaves. The first pass lost small lights against the stone. Keep daylight between the lights and use a darker surface behind them.
+- **Robots** use the same three actions. Give them weight, an obvious way to turn toward someone and a small task for their hands. The hall supplies the proportions of the arch, the flutes on a column and the joints between warm materials. An empty hoop in place of a head can read as a missing part. Avoid exaggerated boots, toy proportions, armour, dark visors with paired eyes, butler costumes and almost-real faces.
+
+The test is whether you would be glad to share the room on an ordinary morning. Let the head and shoulders turn toward the visitor, then stop. Keep champagne as the identifying light, amber for a decision and mint #7DF5C4 for approval. Check each change of state in greyscale.
 
 ### What the earlier rounds taught us
 
@@ -50,7 +53,9 @@ In the workshop's distance view the folded letter and single question stroke sep
 
 ## Review loop
 
-[Good company](http://192.168.68.134:5210/companions.html?batch=Good%20company) has seven variants each of Datum, Lucius and Rainkeeper. Filter by family or art style and share the resulting URL. Open a card and use **Compare with** to put the original 3D reference next to the new illustration. Select either name to return to a single card. **Space** highlights the next written gesture on a concept. The illustrations show one pose in an imagined hall. Only 3D studies can be tested under the real hall lighting. The [art prompts](../workshop/good-company-prompts.json) are keyed by ID.
+[At Sirium](http://192.168.68.134:5210/companions.html?batch=At%20Sirium) groups the new designs by Survey, Edition and Cadence. The [robot filter](http://192.168.68.134:5210/companions.html?batch=At%20Sirium&artStyle=Robot) puts the three machines together. Use **Compare with** to inspect the previous concept beside its successor. Select either name to return to a single card. **Space** highlights the next written gesture. Each illustration shows one pose in an imagined hall. Only 3D studies can be tested under the real hall lighting.
+
+The landing grid starts with **Hide rejected** on. Clear it or open [Good company](http://192.168.68.134:5210/companions.html?batch=Good%20company) directly to inspect the previous 21. Image prompts for [At Sirium](../workshop/at-sirium-prompts.json) and [Good company](../workshop/good-company-prompts.json) are keyed by ID. Keep notes from a conversation distinct from explicit Love or Maybe votes.
 
 Stop after presenting concepts. Only Love and Maybe qualify for 3D studies. Check each selected study in the real hall by day and night, through travel, arrival and all seven states. Take two or three owner favourites to the final round and inspect frame sequences for every transition. Keep independent critiques separate from owner votes.
 
@@ -122,6 +127,7 @@ mkdir -p .vite
 node tools/shoot-hall.mjs .vite/hall.png lucius3
 node tools/contact-sheet.mjs .vite/references.png reference
 node tools/contact-sheet.mjs .vite/good-company.png "Good company"
+node tools/contact-sheet.mjs .vite/at-sirium.png "At Sirium"
 node tools/shoot.mjs .vite/day.png "sheet=fold"
 node tools/shoot.mjs .vite/night.png "sheet=fold&night=1"
 node tools/shoot.mjs .vite/gesture.png "sheet=fold&at=0.35"

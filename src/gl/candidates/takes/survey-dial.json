@@ -1,0 +1,22 @@
+{
+  "id": "survey-dial",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 4,
+  "family": "Survey",
+  "artStyle": "Robot",
+  "redo": "datum-survey",
+  "image": "survey-dial.webp",
+  "name": "Dial",
+  "idea": "Dial turns a map above one palm to bring the active agent to the front.",
+  "states": {
+    "arriving": "Dial steps into the light and opens one hand to unfold the office map.",
+    "idle": "The palm stays level and the slim light rests low in its brass groove.",
+    "listening": "Dial turns toward you and lifts the light to the top of the groove.",
+    "thinking": "A slight tilt of the wrist brings the active agent to the front of the map.",
+    "speaking": "The bright seam across the brass grille lengthens with each phrase.",
+    "needs-you": "Dial extends a palm away from the body and holds an amber request above the fingertips.",
+    "approved": "A mint ring closes once around the chosen agent and sinks into the map.",
+    "unbound": "Dial folds the plan into one palm and walks back through the arch."
+  }
+}

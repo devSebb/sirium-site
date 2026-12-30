@@ -1,0 +1,22 @@
+{
+  "id": "edition-binding",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 5,
+  "family": "Edition",
+  "artStyle": "Robot",
+  "redo": "lucius-edition",
+  "image": "edition-binding.webp",
+  "name": "Binding",
+  "idea": "A single agent light hangs in the doorway of the glass brief that Binding offers you.",
+  "states": {
+    "arriving": "Binding takes one short step and turns the card face up.",
+    "idle": "The wrist rests level and the gold point hangs still inside the arch.",
+    "listening": "Binding turns the brass grille toward you and tips the head slightly.",
+    "thinking": "The point glides up the inner edge of the arch and pauses at the crown.",
+    "speaking": "The point lifts on each stressed word and settles between phrases.",
+    "needs-you": "Binding holds the amber card clear of the body and angles its arch toward you.",
+    "approved": "The gold point drops once through the arch, leaving a mint trail that quickly fades.",
+    "unbound": "While away, Binding faces the hall with the dark card lowered against one leg."
+  }
+}

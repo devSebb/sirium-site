@@ -1,0 +1,22 @@
+{
+  "id": "edition-index",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 2,
+  "family": "Edition",
+  "artStyle": "Hologram",
+  "redo": "lucius-edition",
+  "image": "edition-index.webp",
+  "name": "Index",
+  "idea": "She offers one bright card with Sirium’s doorway cut through it.",
+  "states": {
+    "arriving": "Light traces her glasses first, then fills the glass figure down to her shoes.",
+    "idle": "She rests the card edgewise against the seam of her trousers.",
+    "listening": "She turns toward you until both round lenses catch the light.",
+    "thinking": "She slowly turns the card edge-on until the arch becomes a single line.",
+    "speaking": "The card bends slightly on stressed words and lies flat in each pause.",
+    "needs-you": "She holds the amber card level and clear of her body with the arch facing you.",
+    "approved": "A mint line closes the doorway once and she pockets the card.",
+    "unbound": "She steps away and the last reflection of her glasses fades."
+  }
+}

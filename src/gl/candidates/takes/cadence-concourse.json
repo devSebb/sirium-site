@@ -1,0 +1,22 @@
+{
+  "id": "cadence-concourse",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 3,
+  "family": "Cadence",
+  "artStyle": "Hologram",
+  "redo": "lucius-cadence",
+  "image": "cadence-concourse.webp",
+  "name": "Concourse",
+  "idea": "A fingertip sends one of five agent lights out of orbit to take on a task.",
+  "states": {
+    "arriving": "A gold arc closes around his waist as five pearls settle along its front edge.",
+    "idle": "His hands rest at his sides and the five pearls hang still.",
+    "listening": "He turns toward you and the nearest pearl slides to the middle of the arc.",
+    "thinking": "Two pearls draw together under his lowered gaze and pause a finger’s width apart.",
+    "speaking": "The nearest light rises above the orbit on each stressed word and drops back.",
+    "needs-you": "He holds an amber pearl clear of his side while the other four stay in place.",
+    "approved": "He taps once from above and a single mint flash fades as the pearl slips free.",
+    "unbound": "The pearls leave together and his outline fades as he steps away."
+  }
+}

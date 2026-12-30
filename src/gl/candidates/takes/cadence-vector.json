@@ -1,0 +1,22 @@
+{
+  "id": "cadence-vector",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 6,
+  "family": "Cadence",
+  "artStyle": "Robot",
+  "redo": "lucius-cadence",
+  "image": "cadence-vector.webp",
+  "name": "Vector",
+  "idea": "Three agent lights balance on a thread between Vector’s titanium hands.",
+  "states": {
+    "arriving": "Vector opens both hands and draws three suns out along a thread of light.",
+    "idle": "Three suns rest in a straight line between still hands.",
+    "listening": "Vector turns toward you and tips one brass ear closer.",
+    "thinking": "The middle sun lifts a handspan as the two outer suns slide closer together.",
+    "speaking": "The thread bows with each phrase and straightens in the pauses.",
+    "needs-you": "Vector extends one palm to the side and holds an amber sun clear of the body.",
+    "approved": "The three suns meet in one mint flash and settle back into line.",
+    "unbound": "Vector catches the three lights in one hand and turns its back to the table."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "survey-contour",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 7,
+  "family": "Survey",
+  "artStyle": "Hologram",
+  "redo": "datum-survey",
+  "image": "survey-contour.webp",
+  "name": "Contour",
+  "idea": "He keeps a small copy of the floor ring level as he turns to greet you.",
+  "states": {
+    "arriving": "Fine lines rise from the floor circle to sketch him from shoes to crown.",
+    "idle": "He rests on one leg with the ring perfectly still above his palm.",
+    "listening": "He turns his head and shoulders toward you, keeping the ring level.",
+    "thinking": "The ring splits into three arcs that slide past each other above his hand.",
+    "speaking": "The ring widens slightly with the stress of his voice and settles between phrases.",
+    "needs-you": "He reaches out and holds an upright amber ring clear of his coat.",
+    "approved": "A mint arc closes the ring once and the ring settles flat over his palm.",
+    "unbound": "While he is away, only the empty brass circle remains on the floor."
+  }
+}

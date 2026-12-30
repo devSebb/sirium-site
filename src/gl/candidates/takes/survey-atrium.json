@@ -1,0 +1,22 @@
+{
+  "id": "survey-atrium",
+  "date": "2026-12-29",
+  "batch": "At Sirium",
+  "order": 1,
+  "family": "Survey",
+  "artStyle": "Hologram",
+  "redo": "datum-survey",
+  "image": "survey-atrium.webp",
+  "name": "Atrium",
+  "idea": "He carries a working model of the hall with a light for each active room.",
+  "states": {
+    "arriving": "His coat takes shape from the hem up as he steps into view with the hall.",
+    "idle": "He rests both hands under the model and holds the little arch level.",
+    "listening": "He turns his head toward you and keeps the hall steady.",
+    "thinking": "He glances down as a point of light traces a path between the buildings.",
+    "speaking": "His thumb lifts one row of rooms in time with the phrase, then eases it down.",
+    "needs-you": "He slides one amber room past the edge of the model and waits.",
+    "approved": "The room glides back into place as a mint arc closes once above the door.",
+    "unbound": "He walks away with the hall, the last fold of his coat fading behind him."
+  }
+}
